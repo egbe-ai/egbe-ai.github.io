@@ -80,7 +80,11 @@
     function clearTraces() {
         try {
             localStorage.removeItem('egbe_vid');
+            localStorage.removeItem('egbe_first_touch');
         } catch (e) {}
+        // attribution.js keeps the first touch for egbe.ai and its subdomains.
+        document.cookie = 'egbe_first_touch=; Max-Age=0; path=/';
+        document.cookie = 'egbe_first_touch=; Max-Age=0; path=/; domain=.egbe.ai';
         document.cookie.split('; ').forEach(function (pair) {
             var name = pair.split('=')[0];
             if (name.indexOf('_ga') !== 0) return;
