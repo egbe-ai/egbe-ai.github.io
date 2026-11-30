@@ -116,7 +116,7 @@
         box.setAttribute('role', 'dialog');
         box.setAttribute('aria-labelledby', 'egbe-consent-text');
         box.innerHTML =
-            '<p id="egbe-consent-text">We use analytics and session recordings to improve this site, and a cookie that remembers which ad or site brought you to credit your sign-up. ' +
+            '<p id="egbe-consent-text">We use analytics and session recordings to improve this site. ' +
             '<a href="/privacy/">Privacy Policy</a></p>' +
             '<div class="choices">' +
             '<button type="button" data-choice="granted">Accept</button>' +
