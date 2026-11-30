@@ -288,6 +288,23 @@
         .head.is-wide { max-width: 58rem; } /* for a head whose two lines are whole sentences */
         .head p { color: var(--ink-2); margin-top: 20px; font-size: 1.125rem; text-wrap: pretty; }
 
+        /* install — the plugin command for the agent the visitor already uses; sign-up happens on first sign-in */
+        .install .head { margin-bottom: 32px; }
+        .tabs { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
+        .tab { height: 38px; padding: 0 18px; border-radius: 99px; border: 1px solid var(--line-2); background: var(--bg); color: var(--ink-2); font: 500 0.9375rem var(--sans); cursor: pointer; transition: background-color 0.15s, border-color 0.15s, color 0.15s; }
+        .tab:hover { border-color: var(--ghost); color: var(--ink); }
+        .tab[aria-selected="true"] { background: var(--accent-soft); border-color: var(--accent-soft); color: var(--accent-2); }
+        .install-panel { max-width: 46rem; margin: 0 auto; background: var(--alt); border-radius: 24px; padding: clamp(20px, 3vw, 32px); }
+        .install-panel ol { list-style: none; counter-reset: step; display: grid; gap: 18px; }
+        .install-panel li { counter-increment: step; display: grid; grid-template-columns: 1.6em minmax(0, 1fr); gap: 4px 10px; color: var(--ink-2); font-size: 1rem; }
+        .install-panel li::before { content: counter(step); font-family: var(--mono); font-size: 0.875rem; color: var(--accent-2); padding-top: 2px; }
+        .cmd { grid-column: 2; display: flex; align-items: center; gap: 10px; margin-top: 8px; background: var(--night); color: var(--on-night); border-radius: 14px; padding: 12px 12px 12px 16px; }
+        .cmd code { flex: 1; min-width: 0; font: 0.875rem/1.5 var(--mono); overflow-wrap: anywhere; }
+        .copy { flex: none; height: 32px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--night-line); background: transparent; color: var(--on-night); font: 500 0.875rem var(--sans); cursor: pointer; }
+        .copy:hover { border-color: var(--on-night-2); }
+        .install-panel li > span code { font: 0.9375rem var(--mono); color: var(--ink); }
+        .install-note { margin-top: 20px; text-align: center; color: var(--ink-3); font-size: 0.9375rem; text-wrap: pretty; }
+
         /* how it works — chapters: what happens on one side, what it looks like on the other */
         .chapter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 6vw, 96px); align-items: center; padding: clamp(24px, 3.2vw, 44px) 0; }
         .chapter:nth-child(even) .chapter-copy { order: 2; }
@@ -519,6 +536,41 @@
                 </ol>
             </figure>
             </div>
+        </div>
+    </section>
+
+    <!-- Install: the Egbe plugin from the agent the visitor already uses. No account is needed first:
+         the plugin's first sign-in creates one, and the agent starts the founder's first business.
+         The commands are the Dashboard's (claw-swarm dashboard/lib/agent-oauth/claude.ts and codex.ts)
+         and docs.egbe.ai's agent pages: change them together. -->
+    <section class="section" id="install">
+        <div class="wrap install">
+            <div class="head is-wide">
+                <span class="label">Start from your agent</span>
+                <h2><span class="dim blk">Already use Claude Code or Codex?</span><span class="blk">Install Egbe with one command.</span></h2>
+            </div>
+            <div class="tabs" role="tablist" aria-label="Your agent">
+                <button type="button" class="tab" role="tab" id="tab-claude-code" aria-controls="install-claude-code" aria-selected="true" data-umami-event="install_tab_claude_code">Claude Code</button>
+                <button type="button" class="tab" role="tab" id="tab-codex" aria-controls="install-codex" aria-selected="false" tabindex="-1" data-umami-event="install_tab_codex">Codex</button>
+            </div>
+            <div class="install-panel" role="tabpanel" id="install-claude-code" aria-labelledby="tab-claude-code">
+                <ol>
+                    <li><span>In your project folder, or an empty one for a new business, run:</span>
+                        <div class="cmd"><code>claude plugin marketplace add egbe-ai/egbe-plugins; claude plugin install egbe@egbe</code><button type="button" class="copy" data-umami-event="install_copy_claude_code">Copy</button></div></li>
+                    <li><span>Start <code>claude</code> and ask it to set up Egbe. Sign in when your browser opens: that creates your free account.</span></li>
+                    <li><span>Tell Claude what you want to build. It starts your first business.</span></li>
+                </ol>
+            </div>
+            <div class="install-panel" role="tabpanel" id="install-codex" aria-labelledby="tab-codex" hidden>
+                <ol>
+                    <li><span>In your project folder, or an empty one for a new business, run:</span>
+                        <div class="cmd"><code>codex plugin marketplace add egbe-ai/egbe-plugins &amp;&amp; codex plugin add egbe@egbe</code><button type="button" class="copy" data-umami-event="install_copy_codex">Copy</button></div></li>
+                    <li><span>Sign in to Egbe. Your browser opens, and signing in creates your free account:</span>
+                        <div class="cmd"><code>codex mcp login egbe</code><button type="button" class="copy" data-umami-event="install_copy_codex_sign_in">Copy</button></div></li>
+                    <li><span>Start <code>codex</code>, ask it to set up Egbe and tell it what you want to build. It starts your first business.</span></li>
+                </ol>
+            </div>
+            <p class="install-note">Using the Claude app, Hermes, OpenClaw or another agent? <a class="link" href="https://docs.egbe.ai/start/connect-agent/" data-umami-event="install_other_agents">See how to connect it</a>.</p>
         </div>
     </section>
 
@@ -777,7 +829,7 @@
 </details>
 <details>
     <summary>How do I connect my agent?</summary>
-    <p>Create a project in the Egbe dashboard. Open your project folder in your agent, give it the project’s Egbe address and key, and ask it to connect. It installs Egbe’s skills and tells you what it can do for your project. The key stays in your project, out of Git.</p>
+    <p>Install the Egbe plugin in your agent with <a href="#install">one command</a> and ask it to set up Egbe. Your browser opens to sign in: that also creates your Egbe account, and your agent starts your first business. You don’t copy a key. For other agents, see <a href="https://docs.egbe.ai/start/connect-agent/" target="_blank" rel="noopener">how to connect</a>.</p>
 </details>
 <details>
     <summary>Do I need to know how to code?</summary>
@@ -831,6 +883,40 @@
         </nav>
     </div>
 </footer>
+
+<script>
+// install: one panel per agent; arrow keys move between tabs; Copy puts the command on the clipboard
+(function () {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('#install [role="tab"]'));
+    function select(tab) {
+        tabs.forEach(function (t) {
+            var on = t === tab;
+            t.setAttribute('aria-selected', on ? 'true' : 'false');
+            t.tabIndex = on ? 0 : -1;
+            document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+        });
+    }
+    tabs.forEach(function (tab, i) {
+        tab.addEventListener('click', function () { select(tab); });
+        tab.addEventListener('keydown', function (e) {
+            var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+            if (!step) return;
+            var next = tabs[(i + step + tabs.length) % tabs.length];
+            select(next); next.focus(); e.preventDefault();
+        });
+    });
+    document.querySelectorAll('#install .copy').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var text = button.previousElementSibling.textContent;
+            var done = function () { button.textContent = 'Copied'; setTimeout(function () { button.textContent = 'Copy'; }, 1600); };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done, function () { selectText(button.previousElementSibling); });
+            } else { selectText(button.previousElementSibling); }
+        });
+    });
+    function selectText(el) { var r = document.createRange(); r.selectNodeContents(el); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+})();
+</script>
 
 <script>
 // nav hairline once the page has scrolled
