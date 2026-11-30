@@ -81,13 +81,20 @@
       var saved = JSON.parse(localStorage.getItem("egbe_consent"));
       if (saved && saved.choice === "granted" && saved.at) {
         var left = Math.floor(KEEP_FOR - (Date.now() - saved.at) / 1000);
-        return Math.max(0, Math.min(KEEP_FOR, left));
+        // An expired choice is not asked again outside the EEA/UK: consent is assumed there.
+        if (left > 0) return Math.min(KEEP_FOR, left);
       }
     } catch (e) {}
     return KEEP_FOR;
   }
 
+  // `exp` (epoch ms) is set when the first touch is kept, so rewriting the
+  // cookie (to add the visitor ID) never extends its life.
   function store(touch) {
+    var left = consentLeft();
+    if (typeof touch.exp === "number") left = Math.min(left, Math.floor((touch.exp - Date.now()) / 1000));
+    else touch.exp = Date.now() + left * 1000;
+    if (left <= 0) return;
     var domain = /(^|\.)egbe\.ai$/.test(location.hostname)
       ? "; Domain=.egbe.ai"
       : "";
@@ -98,7 +105,7 @@
       encodeURIComponent(JSON.stringify(touch)) +
       domain +
       "; Path=/; Max-Age=" +
-      consentLeft() +
+      left +
       "; SameSite=Lax" +
       secure;
   }
@@ -120,8 +127,22 @@
     return visit;
   }
 
+  // Without consent nothing about the visit leaves egbe.ai, including tags a
+  // redirect copied from this page's own address (the /p/<promo> links).
+  function untagged(href) {
+    try {
+      var url = new URL(href);
+      TAGS.concat(["egbe_ref"]).forEach(function (name) {
+        url.searchParams.delete(name);
+      });
+      return url.toString();
+    } catch (e) {
+      return href;
+    }
+  }
+
   function tagged(href) {
-    if (!consented) return href;
+    if (!consented) return untagged(href);
     var touch = chosen();
     if (empty(touch)) return href;
     try {
