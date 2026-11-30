@@ -1,10 +1,10 @@
-/* Sign-up attribution.
-   Every link to the dashboard carries this visit's campaign tags (utm_*, ad click IDs) and the
-   site that sent the visitor (egbe_ref), so the sign-up is credited to the visit that led to it.
-   With consent (see consent.js) the first visit that brought any tag or referring site is also
-   kept in a cookie for egbe.ai and its subdomains, together with the visitor ID. The dashboard
-   reads it at sign-in, which also covers a founder whose agent opens the sign-in page, and a
-   returning visitor's links fall back to it. Without consent nothing is stored or read back. */
+/* Sign-up attribution, only with consent (see consent.js; outside the EEA/UK consent is assumed).
+   Every link to the dashboard then carries this visit's campaign tags (utm_*, ad click IDs) and
+   the site that sent the visitor (egbe_ref), so the sign-up is credited to the visit that led to
+   it. The first visit that brought any tag or referring site is also kept in a cookie for egbe.ai
+   and its subdomains, together with the visitor ID. The dashboard reads it at sign-in, which also
+   covers a founder whose agent opens the sign-in page, and a returning visitor's links fall back
+   to it. Without consent links stay as they are and nothing is stored or read back. */
 (function () {
   var COOKIE = "egbe_first_touch";
   var KEEP_FOR = 180 * 24 * 60 * 60; // seconds, as long as a consent choice
@@ -121,6 +121,7 @@
   }
 
   function tagged(href) {
+    if (!consented) return href;
     var touch = chosen();
     if (empty(touch)) return href;
     try {
