@@ -80,6 +80,7 @@
     function clearTraces() {
         try {
             localStorage.removeItem('egbe_vid');
+            localStorage.removeItem('egbe_first_touch');
         } catch (e) {}
         document.cookie.split('; ').forEach(function (pair) {
             var name = pair.split('=')[0];
