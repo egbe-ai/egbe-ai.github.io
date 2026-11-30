@@ -44,7 +44,9 @@
             params.set("promo", promoValue);
             target.search = params.toString();
             target.hash = window.location.hash;
-            window.location.replace(target.toString());
+            // attribution.js adds the visit's campaign tags and referring site.
+            var href = target.toString();
+            window.location.replace(window.egbeDashboardUrl ? window.egbeDashboardUrl(href) : href);
         }());
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">

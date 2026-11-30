@@ -1,11 +1,13 @@
-/* Sign-up attribution. The dashboard records where a founder came from by reading its own
-   URL at sign-up, so every link to it carries the visit's campaign tags and the site that
-   sent the visitor here. Without consent nothing is stored: the tags and the referring site
-   of the page being viewed are passed on and forgotten. With consent (see consent.js) the
-   first visit's touch is kept, so a founder who comes back later is still credited to the
-   campaign that first brought them. */
+/* Sign-up attribution.
+   Every link to the dashboard carries this visit's campaign tags (utm_*, ad click IDs) and the
+   site that sent the visitor (egbe_ref), so the sign-up is credited to the visit that led to it.
+   With consent (see consent.js) the first visit that brought any tag or referring site is also
+   kept in a cookie for egbe.ai and its subdomains, together with the visitor ID. The dashboard
+   reads it at sign-in, which also covers a founder whose agent opens the sign-in page, and a
+   returning visitor's links fall back to it. Without consent nothing is stored or read back. */
 (function () {
-  var STORE = "egbe_first_touch";
+  var COOKIE = "egbe_first_touch";
+  var KEEP_FOR = 180 * 24 * 60 * 60; // seconds, as long as a consent choice
   var TAGS = [
     "utm_source",
     "utm_medium",
@@ -18,6 +20,16 @@
     "ttclid",
   ];
   var DASHBOARD = 'a[href^="https://dashboard.egbe.ai"]';
+  var consented = false;
+
+  // Egbe's own sites (egbe.ai, docs, dashboard) never count as where a visitor came from.
+  function ownHost(host) {
+    return (
+      host === "egbe.ai" ||
+      /\.egbe\.ai$/.test(host) ||
+      host === location.hostname
+    );
+  }
 
   function thisVisit() {
     var touch = {};
@@ -30,36 +42,74 @@
     } catch (e) {}
     try {
       var host = document.referrer
-        ? new URL(document.referrer).hostname.replace(/^www\./, "")
+        ? new URL(document.referrer).hostname
+            .toLowerCase()
+            .replace(/^www\./, "")
         : "";
-      // A move between egbe.ai pages says nothing about where the visitor came from.
-      if (host && host !== location.hostname.replace(/^www\./, ""))
-        touch.egbe_ref = host.slice(0, 200);
+      if (host && !ownHost(host)) touch.egbe_ref = host.slice(0, 200);
     } catch (e) {}
     return touch;
   }
 
+  var empty = function (touch) {
+    return !touch || Object.keys(touch).length === 0;
+  };
+  var hasTags = function (touch) {
+    return TAGS.some(function (name) {
+      return touch && touch[name];
+    });
+  };
+
   function stored() {
+    if (!consented) return null;
     try {
-      var touch = JSON.parse(localStorage.getItem(STORE));
+      var pair = document.cookie.split("; ").filter(function (part) {
+        return part.indexOf(COOKIE + "=") === 0;
+      })[0];
+      if (!pair) return null;
+      var touch = JSON.parse(decodeURIComponent(pair.slice(COOKIE.length + 1)));
       return touch && typeof touch === "object" ? touch : null;
     } catch (e) {
       return null;
     }
   }
 
+  function store(touch) {
+    var domain = /(^|\.)egbe\.ai$/.test(location.hostname)
+      ? "; Domain=.egbe.ai"
+      : "";
+    var secure = location.protocol === "https:" ? "; Secure" : "";
+    document.cookie =
+      COOKIE +
+      "=" +
+      encodeURIComponent(JSON.stringify(touch)) +
+      domain +
+      "; Path=/; Max-Age=" +
+      KEEP_FOR +
+      "; SameSite=Lax" +
+      secure;
+  }
+
   var visit = thisVisit();
-  var empty = function (touch) {
-    return !touch || Object.keys(touch).length === 0;
-  };
-  var touch = function () {
+
+  // This visit's tags win: they are the campaign that led to this click. A visit without
+  // tags falls back to the kept first touch, then to whatever this visit has.
+  function chosen() {
+    if (hasTags(visit)) return visit;
     var first = stored();
-    return empty(first) ? visit : first;
-  };
+    if (!empty(first)) {
+      var fromFirst = {};
+      TAGS.concat(["egbe_ref"]).forEach(function (name) {
+        if (first[name]) fromFirst[name] = String(first[name]).slice(0, 200);
+      });
+      if (!empty(fromFirst)) return fromFirst;
+    }
+    return visit;
+  }
 
   function tagged(href) {
-    var chosen = touch();
-    if (empty(chosen)) return href;
+    var touch = chosen();
+    if (empty(touch)) return href;
     try {
       var url = new URL(href);
       // A link that already names a campaign keeps it.
@@ -69,8 +119,8 @@
         })
       )
         return href;
-      Object.keys(chosen).forEach(function (name) {
-        url.searchParams.set(name, chosen[name]);
+      Object.keys(touch).forEach(function (name) {
+        url.searchParams.set(name, touch[name]);
       });
       return url.toString();
     } catch (e) {
@@ -90,11 +140,21 @@
     document.querySelectorAll(DASHBOARD).forEach(tag);
   }
 
-  // Runs only after consent; keeps the first visit that brought any touch at all.
+  // Runs only after consent: keeps the first visit that brought any tag or referring site,
+  // with the visitor ID, and lets later links fall back to it.
   window.egbeRememberTouch = function () {
+    consented = true;
     try {
-      if (empty(stored()) && !empty(visit))
-        localStorage.setItem(STORE, JSON.stringify(visit));
+      if (empty(stored()) && !empty(visit)) {
+        var first = {};
+        Object.keys(visit).forEach(function (name) {
+          first[name] = visit[name];
+        });
+        var vid = localStorage.getItem("egbe_vid");
+        if (vid) first.vid = vid.slice(0, 120);
+        first.seen_at = new Date().toISOString();
+        store(first);
+      }
     } catch (e) {}
     tagAll();
   };
