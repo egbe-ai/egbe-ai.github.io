@@ -74,6 +74,19 @@
     }
   }
 
+  // The cookie never outlives the consent choice that allowed it (consent.js
+  // asks again after KEEP_FOR); consent assumed outside the EEA/UK lasts KEEP_FOR.
+  function consentLeft() {
+    try {
+      var saved = JSON.parse(localStorage.getItem("egbe_consent"));
+      if (saved && saved.choice === "granted" && saved.at) {
+        var left = Math.floor(KEEP_FOR - (Date.now() - saved.at) / 1000);
+        return Math.max(0, Math.min(KEEP_FOR, left));
+      }
+    } catch (e) {}
+    return KEEP_FOR;
+  }
+
   function store(touch) {
     var domain = /(^|\.)egbe\.ai$/.test(location.hostname)
       ? "; Domain=.egbe.ai"
@@ -85,7 +98,7 @@
       encodeURIComponent(JSON.stringify(touch)) +
       domain +
       "; Path=/; Max-Age=" +
-      KEEP_FOR +
+      consentLeft() +
       "; SameSite=Lax" +
       secure;
   }
@@ -112,13 +125,19 @@
     if (empty(touch)) return href;
     try {
       var url = new URL(href);
-      // A link that already names a campaign keeps it.
+      // A link that already names a campaign keeps it, and still says which
+      // site sent the visitor.
       if (
         TAGS.some(function (name) {
           return url.searchParams.has(name);
         })
-      )
-        return href;
+      ) {
+        if (touch.egbe_ref && !url.searchParams.has("egbe_ref"))
+          url.searchParams.set("egbe_ref", touch.egbe_ref);
+        return url.toString();
+      }
+      // One touch per link: drop what an earlier tagging of this link added.
+      url.searchParams.delete("egbe_ref");
       Object.keys(touch).forEach(function (name) {
         url.searchParams.set(name, touch[name]);
       });
@@ -145,15 +164,20 @@
   window.egbeRememberTouch = function () {
     consented = true;
     try {
-      if (empty(stored()) && !empty(visit)) {
+      var vid = (localStorage.getItem("egbe_vid") || "").slice(0, 120);
+      var kept = stored();
+      if (empty(kept) && !empty(visit)) {
         var first = {};
         Object.keys(visit).forEach(function (name) {
           first[name] = visit[name];
         });
-        var vid = localStorage.getItem("egbe_vid");
-        if (vid) first.vid = vid.slice(0, 120);
+        if (vid) first.vid = vid;
         first.seen_at = new Date().toISOString();
         store(first);
+      } else if (!empty(kept) && !kept.vid && vid) {
+        // First kept on a page without the visitor ID: add it once it exists.
+        kept.vid = vid;
+        store(kept);
       }
     } catch (e) {}
     tagAll();
