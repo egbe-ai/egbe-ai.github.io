@@ -300,7 +300,6 @@
         .install-msg { background: var(--alt); border-radius: 14px; padding: 14px 16px; color: var(--ink); font-size: 0.9375rem; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
         .install-copy { width: 100%; margin-top: 14px; }
         .install-send { margin-top: 16px; color: var(--ink-3); font-size: 0.9375rem; line-height: 1.5; text-wrap: pretty; }
-        .nav-actions { display: flex; gap: 10px; }
         .faces { display: inline-flex; margin-right: 2px; }
         .faces svg { width: 26px; height: 26px; padding: 4px; border-radius: 99px; background: #fff; color: var(--ink); box-shadow: 0 0 0 2px var(--accent); }
         .faces svg + svg { margin-left: -7px; }
@@ -428,7 +427,7 @@
 
         @media (max-width: 960px) {
             .nav-links { display: none; }
-            .nav-actions { margin-left: auto; }
+            .nav .btn { margin-left: auto; }
             .products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; }
             .chapter, .faq-grid { grid-template-columns: 1fr; }
             .chapter:nth-child(even) .chapter-copy { order: 0; }
@@ -440,7 +439,6 @@
             .panel { margin: 0 6px; border-radius: 22px; }
             .actions .btn { width: 100%; }
             .install-wrap { width: 100%; }
-            .nav-install { display: none; } /* the hero's button is the phone's way in */
             .send-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
             /* the dawn scene, scaled for a phone */
@@ -519,10 +517,7 @@
             <a href="#mission">Mission</a>
             <a href="#team">Team</a>
         </nav>
-        <div class="nav-actions">
-            <a href="https://dashboard.egbe.ai" class="btn btn-line btn-sm" data-umami-event="nav_sign_in">Sign in</a>
-            <a href="#top" class="btn btn-accent btn-sm nav-install" data-install-open data-umami-event="nav_install_with_agent">Install with your agent</a>
-        </div>
+        <a href="https://dashboard.egbe.ai" class="btn btn-accent btn-sm" data-umami-event="nav_start_building">Sign up</a>
     </div>
 </header>
 
