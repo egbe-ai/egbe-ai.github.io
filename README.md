@@ -1,0 +1,75 @@
+# Egbe landing and blog
+
+`egbe.ai` uses Next.js App Router with static export. It does not need a Next.js
+server in production. The homepage, blog hub and articles are generated as HTML
+before deployment. While GitHub Pages still serves the repository root, keep
+the existing site intact there. The build reuses its career and legal pages,
+tracker scripts and static assets at their original URLs.
+
+## Run locally
+
+Requires Node.js 22+.
+
+```sh
+npm ci
+npm run dev
+```
+
+To preview the production output, including the GitHub Pages fallback for
+`/p/<code>` and the existing `/iia/` redirect:
+
+```sh
+npm run build
+npm run preview
+```
+
+Open [the export preview](http://127.0.0.1:4173/). `PORT` can override the default.
+
+```sh
+npm test
+npx playwright install chromium
+npm run test:browser
+```
+
+Browser tests stub analytics, session recording, fonts, and Dashboard
+navigation; they do not send analytics events or start a real sign-up.
+
+## Blog publishing
+
+- Create an English article in `content/blog/` and register it in `lib/blog.ts`.
+  The post record supplies the public slug, metadata, card, contents and
+  sitemap. Use one stable slug and a distinct title and description.
+- Date the article with its actual first-publication date. Set `modifiedAt`
+  only for a meaningful editorial update. The build does not refresh dates.
+- Start with a useful answer, explain what to do next, and link to current
+  first-party instructions rather than copying setup commands. Only create a
+  category, search view or archive when the content and reader need justify it.
+- Store the visible illustration and a 1200×630 PNG suitable for share previews
+  under `public/blog-media/`. If editing the first cover SVG, regenerate its
+  PNG with `node -e 'require("sharp")("public/blog-media/bring-your-own-ai-agent.svg").png().toFile("public/blog-media/bring-your-own-ai-agent.png")'`.
+- Use the existing metadata helpers: canonical, Open Graph, Twitter, author,
+  and `BlogPosting` and breadcrumb JSON-LD should agree with what readers see.
+  The sitemap omits promo routes, verification files, and the 404. See
+  [Google's AI search guidance](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)
+  and its [article markup guide](https://developers.google.com/search/docs/appearance/structured-data/article).
+
+## GitHub Pages cutover
+
+Merging this PR does not deploy Next.js. The Pages workflow builds and tests
+PRs and pushes to `main`; the live site still comes from the unchanged files
+in the repository root.
+
+When ready to release, update the article date if needed. Someone with
+repository Settings access changes **Settings → Pages → Build and deployment
+→ Source** from **Deploy from a branch** to **GitHub Actions**, keeping the
+`egbe.ai` custom domain and HTTPS setting. Then run **Build and deploy Egbe
+Pages** manually on `main`. The artifact includes `.well-known/` and the
+original `404.html` so promo links still redirect with their attribution.
+While the old root site remains, restoring branch publishing from `main`
+is a rollback option. Remove the old homepage only after the cutover works.
+
+After deployment check the homepage, blog, first article, sitemap, robots, both
+`.well-known/` verification paths, career/legal pages, and the existing promo
+and consent behavior. Submit the canonical sitemap in existing Search Console
+and Bing Webmaster Tools as appropriate; indexing and AI citations are not
+guaranteed by the markup.

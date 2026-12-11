@@ -77,6 +77,23 @@ web_modules/
 # Next.js build output
 .next
 out
+next-env.d.ts
+
+# Legacy Pages assets copied into the Next.js public directory before builds.
+/public/.nojekyll
+/public/.well-known/
+/public/CNAME
+/public/assets/
+/public/attribution.js
+/public/career/
+/public/consent.js
+/public/favicon.svg
+/public/iia/
+/public/logos/
+/public/og-image.png
+/public/privacy/
+/public/shots/
+/public/terms/
 
 # Nuxt.js build / generate output
 .nuxt

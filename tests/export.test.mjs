@@ -1,0 +1,69 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+
+const site = "https://egbe.ai";
+const articlePath = "/blog/bring-your-own-ai-agent/";
+const get = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
+
+function structuredData(document) {
+  return [...document.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)]
+    .flatMap(([, value]) => { const data = JSON.parse(value); return data["@graph"] ?? data; });
+}
+
+test("original routes, promo redirect, public verification and assets survive export", async () => {
+  for (const path of [
+    "CNAME", ".nojekyll", ".well-known/glama.json", ".well-known/mcp-registry-auth",
+    "attribution.js", "consent.js", "iia/index.html", "career/index.html",
+    "career/ai-engineer/index.html", "privacy/index.html", "terms/index.html", "logos/index.html",
+  ]) {
+    assert.equal(await get(`out/${path}`), await get(path), path);
+  }
+  assert.equal(await get("out/404.html"), await get("404.html"));
+  assert.match(await get("out/404.html"), /name="robots" content="noindex"/);
+  assert.match(await get("out/404.html"), /var prefix = "\/p\/"/);
+});
+
+test("landing stays HTML-first and only consent-eligible tracker tags are emitted", async () => {
+  const home = await get("out/index.html");
+  assert.match(home, /<h1>.*Give your AI agent the tools.*to find customers on autopilot\.<\/span><\/h1>/);
+  assert.match(home, /<link rel="canonical" href="https:\/\/egbe\.ai\/"\/>/);
+  for (const label of ["Primary", "Footer"]) {
+    const nav = home.match(new RegExp(`<nav[^>]*aria-label="${label}"[^>]*>([\\s\\S]*?)<\\/nav>`))?.[1];
+    assert.match(nav ?? "", /href="\/blog\/"[^>]*>Blog<\/a>/, label);
+  }
+  assert.match(home, /data-umami-event="hero_install_with_agent"/);
+  assert.match(home, /href="https:\/\/calendly\.com\/azamat-khalilov-egbe\/30min"/);
+  assert.equal((home.match(/<script\b[^>]*type="text\/plain"[^>]*data-consent/g) ?? []).length, 6);
+  assert.equal(structuredData(home).find((data) => data["@type"] === "Organization").name, "Egbe");
+});
+
+test("blog pages are discoverable and their structured data matches the article", async () => {
+  const [hub, post, sitemap, robots] = await Promise.all([
+    get("out/blog/index.html"),
+    get(`out${articlePath}index.html`),
+    get("out/sitemap.xml"),
+    get("out/robots.txt"),
+  ]);
+  assert.match(hub, /<h1>Egbe Blog/);
+  assert.ok(hub.includes(`href="${articlePath}"`));
+  assert.ok(post.includes(`rel="canonical" href="${site}${articlePath}"`));
+  assert.ok(post.includes('property="og:type" content="article"'));
+  assert.ok(post.includes("Don’t publish anything, contact anyone, or spend money."));
+  assert.ok(post.includes('href="https://docs.egbe.ai/start/connect-agent/"'));
+  const allData = structuredData(post);
+  const article = allData.find((data) => data["@type"] === "BlogPosting");
+  assert.equal(article.mainEntityOfPage, site + articlePath);
+  assert.equal(article.author.name, "Egbe");
+  assert.ok(post.toLowerCase().includes(`datetime="${article.datePublished}"`));
+  assert.match(article.image, /^https:\/\/egbe\.ai\/blog-media\/.+\.png$/);
+  const image = await readFile(new URL(`../out${new URL(article.image).pathname}`, import.meta.url));
+  assert.equal(image.readUInt32BE(16), 1200);
+  assert.equal(image.readUInt32BE(20), 630);
+  const breadcrumbs = allData.find((data) => data["@type"] === "BreadcrumbList");
+  assert.equal(breadcrumbs.itemListElement.at(-1).item, site + articlePath);
+  assert.ok(sitemap.includes(`<loc>${site}${articlePath}</loc>`));
+  assert.ok(sitemap.includes(`<loc>${site}/blog/</loc>`));
+  assert.doesNotMatch(sitemap, /\/p\/|\/iia\/|\/404|\.well-known|\/career\/ai-engineer/);
+  assert.ok(robots.includes(`Sitemap: ${site}/sitemap.xml`));
+});
