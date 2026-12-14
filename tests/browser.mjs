@@ -136,7 +136,7 @@ test("GitHub Pages fallback keeps promo redirects and search attribution", async
 
 test("the planning study keeps figures and downloads readable on mobile and supports exploring drafts", async (t) => {
   const path = "/blog/one-plan-100-codex-runs/";
-  const { page } = await openPage(t, { viewport: { width: 390, height: 844 } });
+  const { page } = await openPage(t, { timezoneId: "Europe/Lisbon", viewport: { width: 390, height: 844 } });
   await page.goto(base + "/blog/");
   const link = page.locator('a[href="' + path + '"]');
   assert.equal(await link.count(), 1);
