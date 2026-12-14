@@ -23,8 +23,8 @@ export default function BlogPage() {
         <h1>Egbe Blog<span>.</span></h1>
         <p>{description}</p>
       </header>
-      <section className="blog-hub" aria-labelledby="latest-guides">
-        <h2 className="blog-section-title" id="latest-guides">Latest guides</h2>
+      <section className="blog-hub" aria-labelledby="latest-articles">
+        <h2 className="blog-section-title" id="latest-articles">Latest articles</h2>
         <div className="blog-post-list">
           {posts.map((post) => (
             <article key={post.slug}>
@@ -32,14 +32,14 @@ export default function BlogPage() {
                 <img src={post.cover.illustration} alt="" width={post.cover.width} height={post.cover.height} />
                 <div className="blog-card-body">
                   <p className="blog-kicker">{post.category}</p>
-                  <h3>{post.title}</h3>
+                  <h3>{post.heading ?? post.title}</h3>
                   <p>{post.description}</p>
                   <div className="blog-card-date">
-                    <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+                    {post.publishedAt ? <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time> : <span>Draft</span>}
                     <span aria-hidden="true">·</span>
                     <span>{post.minutes} min read</span>
                   </div>
-                  <span className="blog-read-more">Read the guide <span aria-hidden="true">↗</span></span>
+                  <span className="blog-read-more">Read the article <span aria-hidden="true">↗</span></span>
                 </div>
               </a>
             </article>

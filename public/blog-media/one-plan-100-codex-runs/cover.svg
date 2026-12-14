@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">One plan. 100 runs.</title>
+  <desc id="description">Draft 20 had 8,697 words and draft 100 had 51,012.</desc>
+  <rect width="1200" height="630" fill="#1b1c2e"/>
+  <g font-family="Helvetica, Arial, sans-serif">
+    <text x="74" y="101" fill="#bbc3ff" font-size="26" letter-spacing="2">EGBE LAB</text>
+    <text x="68" y="313" fill="#fff" font-size="100" font-weight="600" letter-spacing="-5">One plan.</text>
+    <text x="68" y="419" fill="#d2d7ff" font-size="100" font-weight="600" letter-spacing="-5">100 runs.</text>
+    <g transform="translate(665 253)" fill="#f3f4ff">
+      <text y="0" font-size="28">Draft 20</text>
+      <text x="434" y="0" text-anchor="end" font-size="28">8,697 words</text>
+      <rect y="20" width="434" height="18" rx="3" fill="#383b54"/>
+      <rect y="20" width="74" height="18" rx="3" fill="#aebaff"/>
+      <text y="118" font-size="28">Draft 100</text>
+      <text x="434" y="118" text-anchor="end" font-size="28">51,012 words</text>
+      <rect y="138" width="434" height="18" rx="3" fill="#aebaff"/>
+    </g>
+  </g>
+</svg>

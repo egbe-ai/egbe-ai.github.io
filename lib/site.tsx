@@ -45,7 +45,7 @@ export function getMetadata({
   description: string;
   image?: typeof homeImage;
   socialDescription?: string;
-  article?: { publishedTime: string; modifiedTime?: string };
+  article?: { publishedTime?: string; modifiedTime?: string };
 }): Metadata {
   const social = { title, description, url: path, siteName: "Egbe", locale: "en_US", images: [image] };
   return {

@@ -1,0 +1,2 @@
+# The study uses empty TSV fields for metrics that do not apply at baseline.
+public/blog-media/one-plan-100-codex-runs/*.tsv whitespace=-blank-at-eol

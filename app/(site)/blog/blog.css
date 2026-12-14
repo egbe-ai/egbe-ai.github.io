@@ -73,6 +73,7 @@ body:has(.blog) { margin: 0; }
 .blog-toc a:hover { color: var(--accent); text-decoration: underline; }
 .blog-prose { grid-column: 1; grid-row: 1; min-width: 0; font-size: 1.09rem; line-height: 1.7; }
 .blog-prose section { scroll-margin-block: 1.5rem; margin-bottom: 2.5rem; }
+.blog-prose > p + section { margin-block-start: 2.5rem; }
 .blog-prose h2 { font-size: clamp(1.6rem, 3.8vw, 2.1rem); line-height: 1.15; font-weight: 600; letter-spacing: -.032em; }
 .blog-prose h3 { margin-top: 1.2rem; font-size: 1.18rem; line-height: 1.3; }
 .blog-prose p, .blog-prose ol, .blog-prose dl { margin-top: .7rem; color: var(--muted); }
@@ -99,4 +100,85 @@ body:has(.blog) { margin: 0; }
   .blog-article-grid { display: block; }
   .blog-toc { position: static; border: 1px solid var(--line); border-radius: 1rem; margin-bottom: 1.6rem; padding: .9rem 1rem; background: var(--surface); }
   .blog-toc a { padding-block: .44rem; }
+}
+
+.blog-toc-mobile { display: none; }
+
+/* One plan, 100 Codex runs */
+.blog-article-header h1:has(strong) { font-size: clamp(1.9rem, 8vw, 3.6rem); font-weight: 400; line-height: 1.08; }
+.blog-article-header h1 strong, .blog-card-body h3 strong { display: block; font-weight: 600; text-wrap: balance; }
+.blog-card-body h3:has(strong) { font-size: clamp(1.5rem, 3.4vw, 2.05rem); font-weight: 400; text-wrap: balance; }
+.planning-chart {
+  margin: 1.8rem 0 2rem;
+  padding-block: 1.1rem;
+  border-block: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.planning-chart figcaption { font-size: 1.22rem; font-weight: 600; line-height: 1.35; letter-spacing: -.02em; }
+.planning-chart p, .planning-methods p { font-size: .93rem; line-height: 1.55; }
+.planning-methods { margin-top: 1rem; padding: 1rem; background: var(--surface); border-radius: .75rem; }
+.planning-methods summary, .blog-toc-mobile summary { font-weight: 600; cursor: pointer; }
+.plan-timeline { --series: #4657b3; font-size: .93rem; line-height: 1.4; margin: 1rem 0; }
+.plan-plot + .plan-plot { --series: #007667; margin-top: 1.7rem; }
+.plan-plot-header, .plan-selector > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .25rem .75rem;
+  color: var(--muted);
+}
+.plan-plot-header strong { font-size: 1.2rem; }
+.plan-plot-field { position: relative; margin: 1rem .9rem 2rem 2.45rem; height: 9.5rem; color: var(--series); }
+.plan-plot:only-of-type .plan-plot-field { height: 12rem; }
+.plan-plot-field svg { position: absolute; width: 100%; height: 100%; inset: 0; }
+.plan-gridline { position: absolute; width: 100%; height: 1px; background: var(--line); }
+.plan-gridline span, .plan-tick { position: absolute; font-size: .82rem; color: var(--muted); }
+.plan-gridline span { right: calc(100% + .55rem); transform: translateY(-50%); }
+.plan-tick { top: calc(100% + .35rem); transform: translateX(-50%); }
+.plan-marker { position: absolute; height: 100%; width: 1px; background: currentColor; }
+.plan-marker span { position: absolute; width: .85rem; height: .85rem; border-radius: 50%; background: currentColor; border: 2px solid white; transform: translate(-45%,50%); }
+.plan-selector { display: flex; flex-direction: column-reverse; gap: .12rem; cursor: pointer; }
+.plan-selector input { cursor: pointer; margin: 0 0 0 1.9rem; height: 2rem; accent-color: var(--series); }
+.plan-copy { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .85rem; margin-top: .85rem; font-size: .9rem; }
+.plan-copy button { background: white; color: var(--accent); border: 1px solid #bec6fa; border-radius: .55rem; min-height: 44px; padding: .5rem .85rem; font: inherit; font-weight: 600; cursor: pointer; }
+.plan-copy button:hover { border-color: var(--accent); }
+@media (scripting: none) {
+  .plan-selector input, .plan-copy { display: none; }
+  .plan-selector { cursor: auto; }
+}
+.planning-scores, .plan-cafe, .plan-cuts { width: 100%; margin-block: 1.25rem 1rem; font-size: .95rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.planning-scores caption, .plan-cafe caption, .plan-cuts caption { font-size: 1rem; font-weight: 600; text-align: left; padding-bottom: .6rem; }
+.planning-scores { border-spacing: 3px; table-layout: fixed; font-size: .88rem; }
+.planning-scores th, .planning-scores td { text-align: center; padding: .38rem 0; font-weight: 500; }
+.planning-scores th:first-child { width: 31%; text-align: left; padding-right: .25rem; }
+.planning-scores td { background: var(--surface); border-radius: .16rem; }
+.planning-scores td[data-score="1"] { background: #e4e9fc; }
+.planning-scores td[data-score="2"] { background: #c9d2fa; }
+.planning-scores td[data-score="3"] { background: #96a6e9; }
+.planning-scores td[data-score="4"] { color: white; background: #364893; }
+.plan-cafe, .plan-cuts { border-collapse: collapse; }
+.plan-cafe th, .plan-cafe td, .plan-cuts th, .plan-cuts td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); padding: .75rem .65rem; }
+.plan-cafe thead { background: var(--surface); }
+.plan-cafe td { width: 45%; color: var(--muted); }
+.plan-cafe tbody tr:nth-child(2) { background: #f5f6ff; }
+.plan-cuts td, .plan-cuts th:not(:first-child) { text-align: right; }
+.plan-bars { margin: 1.2rem 0; padding: 0; list-style: none; font-size: .93rem; line-height: 1.4; }
+.plan-bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .25rem .7rem; padding-block: .2rem; }
+.plan-bars li span:nth-child(2) { color: var(--muted); margin-left: auto; white-space: nowrap; }
+.plan-bar { grid-column: 1 / -1; height: .75rem; background: #4657b3; border-radius: 0 .1rem .1rem 0; }
+.plan-bars li:first-child .plan-bar { background: #007667; }
+.plan-brief { padding: .25rem 1.1rem; border-radius: .75rem; background: var(--surface); }
+.blog-prose .plan-brief > div:first-child { border-top: 0; }
+@media (max-width: 46rem) {
+  .blog-toc-desktop { display: none; }
+  .blog-toc-mobile { display: block; }
+  .plan-selector input { height: 2.75rem; }
+}
+@media (max-width: 32rem) {
+  .planning-scores { border-spacing: 1px 3px; font-size: .75rem; }
+  .planning-scores th:first-child { width: 28%; overflow-wrap: anywhere; }
+  .planning-scores th:last-child { width: 9%; }
+  .plan-cafe { font-size: .88rem; }
+  .plan-cafe td, .plan-cafe th { padding: .65rem .32rem; }
 }

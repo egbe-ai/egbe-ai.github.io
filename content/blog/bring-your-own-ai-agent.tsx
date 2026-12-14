@@ -1,5 +1,5 @@
 import type { Post } from "../../lib/blog";
-import { docsUrl } from "../../lib/site";
+import { dashboardUrl, docsUrl } from "../../lib/site";
 
 const connectionGuide = `${docsUrl}start/connect-agent/`;
 const quickstart = `${docsUrl}start/quickstart/`;
@@ -94,6 +94,12 @@ function Article() {
         <h3>Does connecting my agent authorize spending?</h3>
         <p>Connecting gives the agent access to the selected business. Before a task that could spend money, agree with your agent on the allowed actions and budget, and check <a href={accessAndCosts}>which services and costs apply</a>.</p>
       </section>
+
+      <aside className="blog-article-cta" aria-label="Next step">
+        <h2>Ready to connect your agent?</h2>
+        <p>Choose the business your agent will work with or create your first one in Egbe.</p>
+        <a className="blog-button" href={dashboardUrl} data-umami-event="blog_byoa_connect_agent">Connect your agent to Egbe</a>
+      </aside>
     </>
   );
 }

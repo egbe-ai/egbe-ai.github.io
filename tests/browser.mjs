@@ -101,7 +101,11 @@ test("blog hub and full article can be read and navigated on mobile without JS",
   await page.getByRole("navigation", { name: "On this page" }).getByRole("link", { name: "Verify with a real task" }).click();
   assert.equal(new URL(page.url()).hash, "#verify-your-setup");
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
-  assert.equal(await page.getByRole("link", { name: "Read the Quickstart" }).getAttribute("href"), "https://docs.egbe.ai/start/quickstart/");
+  assert.equal(await page.getByRole("link", { name: "Egbe Quickstart" }).getAttribute("href"), "https://docs.egbe.ai/start/quickstart/");
+  const cta = page.getByRole("link", { name: "Connect your agent to Egbe" });
+  assert.equal(await cta.getAttribute("href"), "https://dashboard.egbe.ai/");
+  await cta.click();
+  assert.equal(page.url(), "https://dashboard.egbe.ai/");
 });
 
 test("GitHub Pages fallback keeps promo redirects and search attribution", async (t) => {
@@ -128,4 +132,64 @@ test("GitHub Pages fallback keeps promo redirects and search attribution", async
   const iia = new URL(page.url());
   assert.equal(iia.searchParams.get("promo"), "IIA");
   assert.equal(iia.searchParams.get("utm_source"), "workshop");
+});
+
+test("the planning study keeps figures and downloads readable on mobile and supports exploring drafts", async (t) => {
+  const path = "/blog/one-plan-100-codex-runs/";
+  const { page } = await openPage(t, { timezoneId: "Europe/Lisbon", viewport: { width: 390, height: 844 } });
+  await page.goto(base + "/blog/");
+  const link = page.locator('a[href="' + path + '"]');
+  assert.equal(await link.count(), 1);
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: base });
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await link.click();
+  await page.getByRole("heading", { name: "We asked Codex to improve one plan 100 times. When should we have stopped?", level: 1 }).waitFor();
+  await page.getByRole("button", { name: "Decline" }).click();
+  const figures = page.locator(".planning-chart");
+  assert.equal(await figures.count(), 3);
+  assert.equal(await page.locator(".planning-scores tbody td").count(), 60);
+  assert.equal(await page.locator('.planning-scores [data-score=""]').count(), 2);
+  assert.equal(await page.locator(".plan-bars li").count(), 5);
+  const words = page.getByRole("slider", { name: "Draft for plan length" });
+  const mentions = page.getByRole("slider", { name: "Draft for version mentions" });
+  const length = figures.first().locator(".plan-plot-header strong");
+  assert.equal(await length.textContent(), "24,756");
+  await words.press("Home");
+  assert.equal(await length.textContent(), "684");
+  await words.press("End");
+  assert.equal(await length.textContent(), "51,012");
+  assert.equal(await figures.last().locator(".plan-plot-header strong").last().textContent(), "4.61%");
+  await mentions.press("End");
+  assert.deepEqual(await figures.last().locator(".plan-plot-header strong").allTextContents(), ["98", "3.66%"]);
+  for (const [slider, draft] of [[words, 77], [mentions, 95]]) {
+    await slider.fill(String(draft));
+    assert.ok((await slider.getAttribute("aria-valuetext")).includes("Same as draft " + (draft - 1)));
+  }
+  await page.getByText("Did cutting words remove those references?").click();
+  assert.equal(await page.locator(".plan-cuts tbody tr").count(), 4);
+  await page.getByRole("button", { name: "Copy prompt" }).click();
+  await page.getByText("Copied", { exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await page.locator("#pilot blockquote p").innerText());
+  for (const width of [320, 390, 768, 1200]) {
+    await page.setViewportSize({ width, height: 844 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  }
+  assert.deepEqual(errors, []);
+
+  const { page: staticPage } = await openPage(t, { javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
+  await staticPage.goto(base + path);
+  assert.equal(await staticPage.locator(".plan-plot polyline").count(), 3);
+  assert.equal(await staticPage.getByRole("slider").count(), 0);
+  assert.equal(await staticPage.getByRole("button", { name: "Copy prompt" }).count(), 0);
+  await staticPage.locator(".blog-toc-mobile summary").click();
+  await staticPage.getByRole("link", { name: "A brief for the next run" }).click();
+  assert.equal(new URL(staticPage.url()).hash, "#pilot");
+  for (const href of await staticPage.locator(".blog-prose a[href^='/blog-media/']").evaluateAll(a => a.map(link => link.href))) {
+    assert.equal((await staticPage.request.head(href)).status(), 200, href);
+  }
+  const cta = staticPage.getByRole("link", { name: "Test your offer with Egbe" });
+  assert.equal(await cta.getAttribute("href"), "https://dashboard.egbe.ai/");
+  await cta.click();
+  assert.equal(staticPage.url(), "https://dashboard.egbe.ai/");
 });

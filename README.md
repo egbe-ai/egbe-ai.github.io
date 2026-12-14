@@ -39,6 +39,7 @@ navigation; they do not send analytics events or start a real sign-up.
 - Create an English article in `content/blog/` and register it in `lib/blog.ts`.
   The post record supplies the public slug, metadata, card, contents and
   sitemap. Use one stable slug and a distinct title and description.
+- An article without `publishedAt` is a draft. Preview it with `npm run dev` or build a local preview with `BLOG_PREVIEW_DRAFTS=1 npm run build`.
 - Date the article with its actual first-publication date. Set `modifiedAt`
   only for a meaningful editorial update. The build does not refresh dates.
 - Start with a useful answer, explain what to do next, and link to current
@@ -52,6 +53,28 @@ navigation; they do not send analytics events or start a real sign-up.
   The sitemap omits promo routes, verification files, and the 404. See
   [Google's AI search guidance](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)
   and its [article markup guide](https://developers.google.com/search/docs/appearance/structured-data/article).
+
+## Updating the 100-run study
+
+The blog reads the English study tables at build time. After regenerating the
+figures in Egbe Lab, refresh the local downloads from the same revision.
+From the site root with a sibling checkout of Egbe Lab, run
+
+```sh
+study=one-plan-100-codex-runs
+source_dir="../egbe-lab/studies/$study/article"
+dest="public/blog-media/$study"
+cp "$source_dir"/{by-draft,runs,scores,version-rules,version-rule-labels,reviewed-matches}.tsv "$dest/"
+cp "$source_dir"/{growth-and-ratings,section-growth,version-mentions}.png "$dest/"
+BLOG_PREVIEW_DRAFTS=1 npm run build
+npm test
+npm run test:browser
+```
+
+Check the article and cover against the refreshed counts. The HTML plots use
+`by-draft.tsv`, the rating matrix uses `scores.tsv`, and the full-size figures
+link to the PNG files. Confirm the linked study is available on Egbe Lab's
+main branch before dating the article.
 
 ## GitHub Pages cutover
 
