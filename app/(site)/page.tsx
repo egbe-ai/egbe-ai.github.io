@@ -1,5 +1,5 @@
 import Script from "next/script";
-import { AgentMarks, LandingContent, LandingFooter, LandingHeader } from "../../components/landing";
+import { AgentMarks, LandingContent, LandingFooter, LandingHeader, ScanCard } from "../../components/landing";
 import { getMetadata, JsonLd, organization, organizationId, siteUrl } from "../../lib/site";
 import "./landing.css";
 
@@ -26,6 +26,7 @@ export default function Home() {
       <LandingHeader />
       <LandingContent />
       <LandingFooter />
+      <ScanCard />
       <Script src="/landing.js" strategy="afterInteractive" />
     </>
   );
