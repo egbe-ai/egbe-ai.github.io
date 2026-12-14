@@ -25,8 +25,8 @@ export default function Home() {
       <AgentMarks />
       <LandingHeader />
       <LandingContent />
-      <LandingFooter />
       <ScanCard />
+      <LandingFooter />
       <Script src="/landing.js" strategy="afterInteractive" />
     </>
   );

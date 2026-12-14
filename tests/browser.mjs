@@ -101,8 +101,8 @@ test("the scan card waits for consent and scroll, returns every visit and stops 
   };
   const readOn = () => page.evaluate(() => document.getElementById("product").scrollIntoView({ behavior: "instant" }));
   const newVisit = () => page.evaluate(() => sessionStorage.clear());
-  const followScan = async () => {
-    const [scan] = await Promise.all([page.context().waitForEvent("page"), card.getByRole("link", { name: "Get a free growth scan" }).click()]);
+  const followScan = async (button = "left") => {
+    const [scan] = await Promise.all([page.context().waitForEvent("page"), card.getByRole("link", { name: "Get a free growth scan" }).click({ button })]);
     const url = new URL(scan.url());
     await scan.close();
     return url;
@@ -118,7 +118,18 @@ test("the scan card waits for consent and scroll, returns every visit and stops 
   await card.waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
 
-  await card.getByRole("button", { name: "Close" }).click();
+  const footer = page.getByRole("navigation", { name: "Footer" });
+  await footer.scrollIntoViewIfNeeded();
+  await card.waitFor({ state: "hidden" });
+  await readOn();
+  await card.waitFor();
+
+  const lastButton = page.getByRole("link", { name: "Book a demo" }).last();
+  await lastButton.evaluate((link) => link.focus({ preventScroll: true }));
+  await card.getByRole("button", { name: "Close" }).focus();
+  await page.keyboard.press("Enter");
+  await card.waitFor({ state: "hidden" });
+  assert.equal(await lastButton.evaluate((link) => link === document.activeElement), true, "focus returns");
   await open();
   await readOn();
   await page.waitForTimeout(200);
@@ -149,7 +160,9 @@ test("the scan card waits for consent and scroll, returns every visit and stops 
   await page.waitForFunction(() => Boolean(window.__egbeVid));
   await readOn();
   await card.waitFor();
-  assert.equal((await followScan()).searchParams.get("utm_source"), "landing-test");
+  assert.equal((await followScan("middle")).searchParams.get("utm_source"), "landing-test");
+  await card.waitFor({ state: "hidden" });
+  assert.equal(await page.evaluate(() => localStorage.getItem("egbe_scan_opened")), "1");
 
   await page.evaluate(() => localStorage.removeItem("egbe_scan_opened"));
   await newVisit();

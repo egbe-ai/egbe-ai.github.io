@@ -80,15 +80,36 @@ addEventListener('click', function (e) {
         if (url.search) link.href = url.href;
     }
 
-    card.querySelector('.install-close').addEventListener('click', function () { flag('sessionStorage', HIDDEN, true); hide(); });
+    function openScan(link) { keepCampaign(link); flag('localStorage', OPENED, true); hide(); }
+
+    // Closed from the keyboard, the card gives focus back to where it came from.
+    var cameFrom = null;
+    card.addEventListener('focusin', function (e) { if (!card.contains(e.relatedTarget)) cameFrom = e.relatedTarget; });
+    card.querySelector('.install-close').addEventListener('click', function (e) {
+        flag('sessionStorage', HIDDEN, true); hide();
+        if (e.detail) return; // a pointer, not the keyboard
+        if (!cameFrom) { cameFrom = after; after.tabIndex = -1; }
+        cameFrom.focus({ preventScroll: true });
+    });
+    // A middle click or "open in new tab" fires no click, so the link is ready before either.
+    ['pointerdown', 'contextmenu'].forEach(function (type) {
+        document.addEventListener(type, function (e) { var scan = e.target.closest('[data-scan-link]'); if (scan) keepCampaign(scan); });
+    });
+    document.addEventListener('auxclick', function (e) {
+        var scan = e.button === 1 && e.target.closest('[data-scan-link]');
+        if (scan) openScan(scan);
+    });
     document.addEventListener('click', function (e) {
         var scan = e.target.closest('[data-scan-link]');
-        if (scan) { keepCampaign(scan); flag('localStorage', OPENED, true); hide(); return; }
+        if (scan) { openScan(scan); return; }
         if (e.target.closest('#install-open, [data-install-open], a[href^="https://calendly.com"], a[href^="https://dashboard.egbe.ai"]')) {
             flag('sessionStorage', HIDDEN, true); hide();
         }
     });
     if (flag('localStorage', OPENED) || flag('sessionStorage', HIDDEN)) { done = true; return; }
+    new IntersectionObserver(function (seen) {
+        card.classList.toggle('at-footer', seen[seen.length - 1].isIntersecting);
+    }).observe(document.querySelector('footer'));
     addEventListener('scroll', check, { passive: true });
     check();
 })();

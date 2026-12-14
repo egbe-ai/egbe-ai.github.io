@@ -21,6 +21,7 @@ export default function BlogLayout({ children }: { children: ReactNode }) {
         <a className="blog-wordmark" href="/" aria-label="Egbe — home">Egbe<span>.</span></a>
         <nav aria-label="Footer">
           <a href={docsUrl}>Docs</a>
+          <a href="https://scan.egbe.ai/?utm_source=egbe.ai&utm_medium=referral&utm_campaign=blog_footer" target="_blank" rel="noopener" data-umami-event="blog_footer_scan_open">Free growth scan</a>
           <a href="/privacy/">Privacy</a>
           <a href="/terms/">Terms</a>
           <a href="#" data-consent-settings="" hidden>Cookie settings</a>
