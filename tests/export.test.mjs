@@ -47,6 +47,7 @@ test("blog pages are discoverable and their structured data matches the article"
   ]);
   assert.match(hub, /<h1>Egbe Blog/);
   assert.ok(hub.includes(`href="${articlePath}"`));
+  for (const page of [hub, post]) assert.match(page, /href="https:\/\/scan\.egbe\.ai\/[^"]*"[^>]*>Free growth scan<\/a>/);
   assert.ok(post.includes(`rel="canonical" href="${site}${articlePath}"`));
   assert.ok(post.includes('property="og:type" content="article"'));
   assert.ok(post.includes("Don’t publish anything, contact anyone, or spend money."));

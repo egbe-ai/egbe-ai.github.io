@@ -90,6 +90,91 @@ test("the landing preserves the install flow, consent, attribution and Umami ide
   assert.deepEqual(errors, []);
 });
 
+test("the scan card waits for consent and scroll, returns every visit and stops once the scan is opened", async (t) => {
+  const { page } = await openPage(t, { timezoneId: "Europe/Lisbon", viewport: { width: 375, height: 812 } });
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  const card = page.getByRole("complementary", { name: "Not sure how Egbe can help?" });
+  const open = async (query = "") => {
+    await page.goto(base + "/" + query);
+    await page.waitForFunction(() => typeof window.openLinkedFaq === "function" && typeof window.egbeDashboardUrl === "function");
+  };
+  const readOn = () => page.evaluate(() => document.getElementById("product").scrollIntoView({ behavior: "instant" }));
+  const newVisit = () => page.evaluate(() => sessionStorage.clear());
+  const followScan = async (button = "left") => {
+    const [scan] = await Promise.all([page.context().waitForEvent("page"), card.getByRole("link", { name: "Get a free growth scan" }).click({ button })]);
+    const url = new URL(scan.url());
+    await scan.close();
+    return url;
+  };
+  await page.context().route("https://scan.egbe.ai/**", (route) => route.fulfill({ contentType: "text/html", body: "<title>Mock scan</title>" }));
+
+  await open("?utm_source=landing-test");
+  await page.getByRole("dialog", { name: /We use analytics/ }).waitFor();
+  await readOn();
+  await page.waitForFunction(() => !document.getElementById("scan-card").hidden);
+  assert.equal(await card.isVisible(), false, "the cookie banner comes first");
+  await page.getByRole("button", { name: "Decline" }).click();
+  await card.waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+
+  const footer = page.getByRole("navigation", { name: "Footer" });
+  await footer.scrollIntoViewIfNeeded();
+  await card.waitFor({ state: "hidden" });
+  await readOn();
+  await card.waitFor();
+
+  const lastButton = page.getByRole("link", { name: "Book a demo" }).last();
+  await lastButton.evaluate((link) => link.focus({ preventScroll: true }));
+  await card.getByRole("button", { name: "Close" }).focus();
+  await page.keyboard.press("Enter");
+  await card.waitFor({ state: "hidden" });
+  assert.equal(await lastButton.evaluate((link) => link === document.activeElement), true, "focus returns");
+  await open();
+  await readOn();
+  await page.waitForTimeout(200);
+  assert.equal(await card.isVisible(), false, "closed for this visit");
+
+  await newVisit();
+  await open("?utm_source=landing-test");
+  await page.waitForTimeout(200);
+  assert.equal(await card.isVisible(), false, "hidden at the top of the page");
+  await readOn();
+  await card.waitFor();
+  const declined = await followScan();
+  assert.equal(declined.searchParams.get("utm_source"), "egbe.ai", "no visit tags without consent");
+  assert.equal(declined.searchParams.get("utm_campaign"), "home_scan_card");
+
+  await newVisit();
+  await open();
+  await readOn();
+  await page.waitForTimeout(200);
+  assert.equal(await card.isVisible(), false, "the scan was opened before");
+
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem("egbe_consent", JSON.stringify({ choice: "granted", at: Date.now() }));
+  });
+  await newVisit();
+  await open("?utm_source=landing-test");
+  await page.waitForFunction(() => Boolean(window.__egbeVid));
+  await readOn();
+  await card.waitFor();
+  assert.equal((await followScan("middle")).searchParams.get("utm_source"), "landing-test");
+  await card.waitFor({ state: "hidden" });
+  assert.equal(await page.evaluate(() => localStorage.getItem("egbe_scan_opened")), "1");
+
+  await page.evaluate(() => localStorage.removeItem("egbe_scan_opened"));
+  await newVisit();
+  await open();
+  await page.getByRole("button", { name: "Install with your agent" }).click();
+  await page.keyboard.press("Escape");
+  await readOn();
+  await page.waitForTimeout(200);
+  assert.equal(await card.isVisible(), false, "the visitor chose to install");
+  assert.deepEqual(errors, []);
+});
+
 test("blog hub and full article can be read and navigated on mobile without JS", async (t) => {
   const { page } = await openPage(t, { javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
   await page.goto(base + "/");

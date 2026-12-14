@@ -362,6 +362,21 @@ export function LandingContent() {
   );
 }
 
+// The free growth scan, for visitors not yet sure Egbe is for them. public/landing.js decides when it shows.
+export function ScanCard() {
+  return (
+    <aside className="scan-card" id="scan-card" aria-labelledby="scan-card-title" hidden>
+      <div className="scan-card-h">
+        <p className="scan-card-title" id="scan-card-title">Not sure how Egbe can help?</p>
+        <button type="button" className="install-close" aria-label="Close" data-umami-event="scan_card_close">×</button>
+      </div>
+      <p>See what’s holding your product page back and how to find your next customers.</p>
+      <a href="https://scan.egbe.ai/?utm_source=egbe.ai&utm_medium=referral&utm_campaign=home_scan_card" className="btn btn-accent" target="_blank" rel="noopener" data-scan-link="" data-umami-event="scan_card_open">Get a free growth scan</a>
+      <p className="scan-card-note">Built on Egbe playbooks. About two minutes.</p>
+    </aside>
+  );
+}
+
 export function LandingFooter() {
   return (
 <footer>{"\n    "}
@@ -371,6 +386,7 @@ export function LandingFooter() {
             <a href={"https://www.linkedin.com/company/egbe-ai/"} target={"_blank"} rel={"noopener"}>{"LinkedIn"}</a>{"\n            "}
             <a href={"https://x.com/Egbe_ai"} target={"_blank"} rel={"noopener"}>{"X"}</a>{"\n            "}
             <a href="/blog/">Blog</a>
+            <a href="https://scan.egbe.ai/?utm_source=egbe.ai&utm_medium=referral&utm_campaign=footer" target="_blank" rel="noopener" data-scan-link="" data-umami-event="footer_scan_open">Free growth scan</a>
             <a href={"/career/"}>{"Careers"}</a>{"\n            "}
             <a href={"/privacy/"}>{"Privacy"}</a>{"\n            "}
             <a href={"/terms/"}>{"Terms"}</a>{"\n            "}
