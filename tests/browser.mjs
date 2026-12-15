@@ -217,6 +217,12 @@ test("GitHub Pages fallback keeps promo redirects and search attribution", async
   const iia = new URL(page.url());
   assert.equal(iia.searchParams.get("promo"), "IIA");
   assert.equal(iia.searchParams.get("utm_source"), "workshop");
+
+  await page.goto(base + "/research/");
+  await page.waitForURL(base + "/blog/market-research-for-founders/**");
+  const research = new URL(page.url());
+  assert.equal(research.searchParams.get("utm_source"), "linkedin");
+  assert.equal(research.searchParams.get("utm_content"), "first-comment");
 });
 
 test("the planning study keeps figures and downloads readable on mobile and supports exploring drafts", async (t) => {
