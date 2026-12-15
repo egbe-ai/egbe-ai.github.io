@@ -5,7 +5,7 @@ import { PlanTimeline } from "./plan-timeline";
 export const planSlug = "one-plan-100-codex-runs";
 export const media = "/blog-media/" + planSlug;
 
-// These two numerical tables are copied from Egbe Lab. A blank rating is inapplicable.
+// These two numerical tables are copied from Egbe Labs. A blank rating is inapplicable.
 function table(file: string) {
   const text = readFileSync(join(process.cwd(), "public", media, file), "utf8");
   const [header, ...lines] = text.trimEnd().split(/\r?\n/);

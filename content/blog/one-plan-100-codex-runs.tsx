@@ -3,9 +3,9 @@ import { dashboardUrl } from "../../lib/site";
 import { getPlanFigures, media, planSlug } from "./plan-figures";
 import { PlanPrompt } from "./plan-prompt";
 
-const lab = "https://github.com/egbe-ai/egbe-lab/";
+const labs = "https://github.com/egbe-ai/egbe-labs/";
 const path = "main/studies/" + planSlug;
-const files = lab + "blob/" + path;
+const files = labs + "blob/" + path;
 const history = files + "/data/planner-history/";
 const log = files + "/data/RUNS.MD";
 const sections = [
@@ -25,7 +25,7 @@ export const onePlan: Post = {
   title: premise + " " + question,
   heading: <><strong>{premise}</strong> {question}</>,
   description: "Drafts 20 and 100 earned the same six scores. One of the first things we’d build came from draft 57.",
-  category: "Egbe Lab",
+  category: "Egbe Labs",
   publishedAt: "2026-12-14",
   minutes: 7,
   cover: {
@@ -128,7 +128,7 @@ function Article() {
 
       <section id="methods">
         <h2>Methods and data</h2>
-        <p><a href={lab + "tree/" + path}>Egbe Lab</a> includes all 101 snapshots of the same plan and the scripts behind the charts. The café pilot is our proposal for what to test next.</p>
+        <p><a href={labs + "tree/" + path}>Egbe Labs</a> includes all 101 snapshots of the same plan and the scripts behind the charts. The café pilot is our proposal for what to test next.</p>
         <details className="planning-methods">
           <summary>Run conditions, scoring and downloads</summary>
           <p>Each session used Codex CLI 0.176.0-alpha.10 with gpt-6.2-sol at xhigh reasoning effort. The only accessible project file was PLAN.MD. Runs 77 and 95 repeat the preceding snapshot, leaving 98 edits for comparison.</p>
