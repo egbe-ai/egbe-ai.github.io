@@ -49,6 +49,58 @@ async function openPage(t, options) {
   return { page, outside };
 }
 
+test("a consented article entry carries its public path and source to owned sign-in links", async (t) => {
+  const context = await browser.newContext({ timezoneId: "Europe/Lisbon" });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  const article = "/blog/market-research-for-founders/";
+  await context.route(/^https:\/\//, async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === "https://egbe.ai") {
+      const local = await route.fetch({ url: base + url.pathname + url.search });
+      await route.fulfill({ response: local });
+    } else if (url.origin === "https://dashboard.egbe.ai" || url.origin === "https://docs.egbe.ai") {
+      await route.fulfill({ contentType: "text/html", body: "<title>Owned receiver</title>" });
+    } else {
+      await route.fulfill({ contentType: "text/javascript", body: "" });
+    }
+  });
+
+  await page.goto(`https://egbe.ai${article}?utm_source=guide&gclid=synthetic&email=private@example.test#summary`, {
+    referer: "https://chatgpt.com/",
+  });
+  await page.getByRole("button", { name: "Accept" }).click();
+  const cookies = await context.cookies("https://dashboard.egbe.ai");
+  const saved = cookies.find(({ name }) => name === "egbe_first_touch");
+  assert.ok(saved);
+  const first = JSON.parse(decodeURIComponent(saved.value));
+  assert.equal(first.landing_path, article.slice(0, -1));
+  assert.equal(first.egbe_ref, "chatgpt.com");
+  assert.equal(first.gclid, "synthetic");
+  assert.doesNotMatch(saved.value, /private|summary/);
+
+  await context.clearCookies({ name: "egbe_first_touch" });
+  await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Docs" }).click();
+  const docs = new URL(page.url());
+  assert.equal(docs.origin, "https://docs.egbe.ai");
+  const forwarded = JSON.parse(docs.searchParams.get("egbe_entry"));
+  assert.deepEqual(Object.keys(forwarded).sort(), ["egbe_ref", "landing_path", "seen_at", "sent_at"]);
+  assert.equal(forwarded.landing_path, first.landing_path);
+  assert.equal(forwarded.egbe_ref, first.egbe_ref);
+  assert.equal(forwarded.seen_at, first.seen_at);
+
+  await page.goBack();
+  await page.getByRole("link", { name: "Sign up" }).first().click();
+  assert.equal(new URL(page.url()).origin, "https://dashboard.egbe.ai");
+  assert.equal(JSON.parse(new URL(page.url()).searchParams.get("egbe_entry")).landing_path, first.landing_path);
+  await page.goBack();
+  await page.getByRole("link", { name: "Cookie settings" }).click();
+  await page.getByRole("button", { name: "Decline" }).click();
+  await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Docs" }).click();
+  assert.equal(new URL(page.url()).searchParams.has("egbe_entry"), false);
+  assert.equal((await context.cookies("https://dashboard.egbe.ai")).some(({ name }) => name === "egbe_first_touch"), false);
+});
+
 test("the landing preserves the install flow, consent, attribution and Umami identity", async (t) => {
   const { page, outside } = await openPage(t, { timezoneId: "Europe/Lisbon" });
   const errors = [];
