@@ -18,7 +18,12 @@ before(async () => {
   const [line] = await once(reader, "line", { signal: AbortSignal.timeout(10_000) });
   base = line.match(/http:\/\/127\.0\.0\.1:(\d+)/)?.[0];
   assert.ok(base);
-  browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  browser = await chromium.launch({
+    channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined,
+    // Include a real scrollbar gutter when checking viewport-relative layouts.
+    ignoreDefaultArgs: ["--hide-scrollbars"],
+    args: ["--disable-features=OverlayScrollbar"],
+  });
 });
 
 after(async () => {
@@ -71,11 +76,17 @@ test("the landing preserves the install flow, consent, attribution and Umami ide
   const dialog = page.getByRole("dialog", { name: "Give your agent Egbe" });
   await dialog.getByRole("button", { name: "Copy message" }).click();
   await dialog.getByRole("button", { name: "Copied" }).waitFor();
-  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /docs\.egbe\.ai\/start\/connect-agent\.md/);
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  assert.match(copied, /docs\.egbe\.ai\/start\/connect-agent\.md/);
+  await dialog.getByRole("button", { name: "OpenClaw" }).click();
+  await dialog.getByRole("status").filter({ hasText: /OpenClaw browser dashboard.*Egbe Dashboard connection code/ }).waitFor();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), copied);
   await page.keyboard.press("Escape");
   await dialog.waitFor({ state: "hidden" });
   await page.getByRole("link", { name: "No agent yet?" }).click();
-  assert.equal(await page.locator("#no-agent").evaluate((detail) => detail.open), true);
+  const faq = page.locator("#no-agent");
+  assert.equal(await faq.evaluate((detail) => detail.open), true);
+  assert.match(await faq.textContent(), /https:\/\/egbe\.dev\/mcp.*Add connector in Claude.*Start setup in Cowork/s);
 
   await page.getByRole("link", { name: "Cookie settings" }).click();
   await banner.getByRole("button", { name: "Accept" }).click();
@@ -88,6 +99,75 @@ test("the landing preserves the install flow, consent, attribution and Umami ide
     assert.equal(trackers().filter((request) => request === uri).length, 1, uri);
   }
   assert.deepEqual(errors, []);
+});
+
+test("the install window opens within the viewport and returns focus to the invoking control", async (t) => {
+  const { page } = await openPage(t, { timezoneId: "Europe/Lisbon", viewport: { width: 390, height: 844 } });
+  await page.goto(base + "/");
+  await page.waitForFunction(() => typeof window.openLinkedFaq === "function");
+  await page.getByRole("dialog", { name: /We use analytics/ }).waitFor();
+  const hero = page.locator("#install-open");
+  const dialog = page.locator("#install-pop");
+  const copy = dialog.getByRole("button", { name: "Copy message" });
+  for (const [width, height] of [[390, 844], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    assert.ok(await page.evaluate(() => document.documentElement.clientWidth < window.innerWidth));
+    await hero.press("Enter");
+    // Measure before clicking a control, which would scroll it into view.
+    const clientWidth = await page.evaluate(() => document.documentElement.clientWidth);
+    const box = await dialog.boundingBox();
+    assert.ok(box.x >= 16 && Math.abs(box.x - (clientWidth - box.x - box.width)) < 1);
+    assert.ok(box.y >= 16 && box.y + box.height <= height - 16);
+    assert.ok(await copy.evaluate(button => button === document.activeElement));
+    for (const control of [copy, dialog.locator(".send-grid")]) {
+      const bounds = await control.boundingBox();
+      assert.ok(bounds.y >= box.y && bounds.y + bounds.height <= box.y + box.height);
+    }
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    assert.ok(await hero.evaluate(button => button === document.activeElement));
+  }
+
+  await page.getByRole("button", { name: "Decline" }).click();
+  await page.setViewportSize({ width: 320, height: 568 });
+  const secondary = page.locator("[data-install-open]").last();
+  await secondary.scrollIntoViewIfNeeded();
+  const scrollY = await page.evaluate(() => window.scrollY);
+  await secondary.click();
+  assert.equal(await page.evaluate(() => window.scrollY), scrollY);
+  const button = await copy.boundingBox();
+  assert.ok(button.y >= 0 && button.y + button.height <= 568);
+  await page.keyboard.press("Shift+Tab");
+  assert.ok(await page.locator("#install-msg").evaluate(msg => msg === document.activeElement && msg.scrollHeight > msg.clientHeight));
+  await dialog.getByRole("button", { name: "Close" }).click();
+  assert.ok(await secondary.evaluate(link => link === document.activeElement));
+  await secondary.click();
+  await page.mouse.click(4, 4);
+  await dialog.waitFor({ state: "hidden" });
+  assert.ok(await secondary.evaluate(link => link === document.activeElement));
+});
+
+test("when clipboard access fails, the install dialog selects the full message for manual copy", async (t) => {
+  const { page } = await openPage(t);
+  await page.goto(base + "/");
+  await page.waitForFunction(() => typeof window.openLinkedFaq === "function");
+  await page.locator("#install-open").click();
+  const message = await page.locator("#install-msg").textContent();
+  await page.evaluate(() => { navigator.clipboard.writeText = async () => {}; });
+  await page.locator("#install-copy").click();
+  assert.equal(await page.locator("#install-copy").textContent(), "Copied");
+  await page.evaluate(() => { navigator.clipboard.writeText = async () => { throw new Error("Denied"); }; });
+  await page.locator("#install-copy").click();
+  assert.equal(await page.locator("#install-copy").textContent(), "Copy message");
+  assert.equal(await page.evaluate(() => getSelection().toString()), message);
+  assert.match(await page.locator("#install-hint").textContent(), /Message selected/);
+  await page.evaluate(() => {
+    getSelection().removeAllRanges();
+    Object.defineProperty(navigator, "clipboard", { value: undefined });
+  });
+  await page.locator('[data-agent="OpenClaw"]').click();
+  assert.equal(await page.evaluate(() => getSelection().toString()), message);
+  assert.match(await page.locator("#install-hint").textContent(), /Message selected/);
 });
 
 test("the scan card waits for consent and scroll, returns every visit and stops once the scan is opened", async (t) => {

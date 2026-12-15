@@ -312,11 +312,12 @@ export function LandingContent() {
 </details>{"\n"}
 <details id={"no-agent"}>{"\n    "}
     <summary>{"I don’t have an AI agent yet. Where do I start?"}</summary>{"\n    "}
-    <p>{"Start with Claude. Create an account at "}<a href={"https://claude.ai"} target={"_blank"} rel={"noopener"}>{"claude.ai"}</a>{", then sign up for Egbe and choose "}<strong>{"Connect to Claude"}</strong>{". Approve Egbe in Claude, then choose "}<strong>{"Start setup in Claude"}</strong>{" and send the message that’s ready there. There’s nothing to copy or install, and you talk to it in plain language in your browser."}</p>{"\n"}
+    <p>{"Start at "}<a href={"https://claude.ai"} target={"_blank"} rel={"noopener"}>{"claude.ai"}</a>{". In Claude’s connector settings, add "}<code>{"https://egbe.dev/mcp"}</code>{" as a custom connector. Sign in to Egbe, approve the connection and start a new Claude conversation. Ask Claude to set up Egbe."}</p>{"\n"}
+    <p>{"If you use the Cowork desktop app, open your business in Egbe Dashboard and choose "}<strong>{"Connect your agent"}</strong>{", then the "}<strong>{"Claude Cowork"}</strong>{" tab. Select "}<strong>{"Add connector in Claude"}</strong>{" and approve it in Claude. Back in Dashboard, "}<strong>{"Start setup in Cowork"}</strong>{" opens the Claude desktop app with your setup message. "}<a href={"https://docs.egbe.ai/agents/claude-cowork/"}>{"Claude connection guide"}</a>{"."}</p>{"\n"}
 </details>{"\n"}
 <details>{"\n    "}
     <summary>{"How do I connect my agent?"}</summary>{"\n    "}
-    <p>{"Choose "}<a href={"#top"} data-install-open={""}>{"Install with your agent"}</a>{" at the top of this page, copy the message and send it to your agent. It installs Egbe and asks you to sign in. Signing in also creates your Egbe account. You don’t copy a key. For other agents, see "}<a href={"https://docs.egbe.ai/start/connect-agent/"} target={"_blank"} rel={"noopener"}>{"how to connect"}</a>{"."}</p>{"\n"}
+    <p>{"Choose "}<a href={"#top"} data-install-open={""}>{"Install with your agent"}</a>{", copy the message and send it to your agent. Follow its sign-in instructions. Browser sign-in can create your Egbe account. For details by agent, see "}<a href={"https://docs.egbe.ai/start/connect-agent/"} target={"_blank"} rel={"noopener"}>{"how to connect"}</a>{"."}</p>{"\n"}
 </details>{"\n"}
 <details>{"\n    "}
     <summary>{"Do I need to be a marketer?"}</summary>{"\n    "}
@@ -342,12 +343,12 @@ export function LandingContent() {
             <p className={"works"}>{"Works with any AI agent, like "}<b>{"Claude Code"}</b>{", "}<b>{"Codex"}</b>{", "}<b>{"OpenCode"}</b>{", "}<b>{"Hermes"}</b>{", "}<b>{"OpenClaw"}</b>{" and "}<b>{"Devin"}</b></p>{"\n        "}
         </div>{"\n    "}
     </section>{"\n    "}
-    {/* Install with your agent: placed under the hero button by script; outside the hero, which clips overflow. */}{"\n    "}
-    <div className={"install-pop"} id={"install-pop"} role={"dialog"} aria-labelledby={"install-title"} hidden>{"\n        "}
+    {/* Install dialog shared by the landing page's setup links. */}{"\n    "}
+    <dialog className={"install-pop"} id={"install-pop"} aria-labelledby={"install-title"}>{"\n        "}
         <div className={"install-pop-h"}><h2 id={"install-title"}>{"Give your agent Egbe"}</h2><button type={"button"} className={"install-close"} aria-label={"Close"}>{"×"}</button></div>{"\n        "}
-        <p className={"install-msg"} id={"install-msg"}>{"Connect me to Egbe, the business stack for AI agents. Read https://docs.egbe.ai/start/connect-agent.md and follow its “If you are an AI agent” section.\n\nIf you run on my computer, install Egbe for yourself and tell me when to restart you. If you’re a chat app, tell me how to add Egbe as a connector.\n\nWhen Egbe asks me to sign in, I’ll sign in or create my account. Then ask me what I want to build."}</p>{"\n        "}
+        <p className={"install-msg"} id={"install-msg"} tabIndex={0}>{"Connect me to Egbe, the business stack for AI agents. Read https://docs.egbe.ai/start/connect-agent.md and follow its “If you are an AI agent” section.\n\nIf you run on my computer, install Egbe and follow the sign-in and restart steps for your agent. If you’re a chat app, tell me how to add Egbe as a connector.\n\nWhen Egbe asks me to sign in, I’ll sign in or create my account. Then ask me what I want to build."}</p>{"\n        "}
         <button type={"button"} className={"btn btn-accent install-copy"} id={"install-copy"} data-umami-event={"install_copy_message"}>{"Copy message"}</button>{"\n        "}
-        <p className={"install-send"}>{"Then send it to your agent. No Egbe account needed yet: signing in creates one."}</p>{"\n        "}
+        <p className={"install-send"}>{"Send the message to your agent. Browser sign-in can create your Egbe account. For chat-only OpenClaw, get a connection code for your business in Egbe Dashboard."}</p>{"\n        "}
         <div className={"send-grid"}>{"\n            "}
             <button type={"button"} className={"send-tile"} data-agent={"Claude Code"} data-umami-event={"install_send_claudecode"}><svg aria-hidden={"true"}><use href={"#i-claudecode"} /></svg><span>{"Claude Code"}</span></button>{"\n            "}
             <button type={"button"} className={"send-tile"} data-agent={"Codex"} data-umami-event={"install_send_codex"}><svg aria-hidden={"true"}><use href={"#i-codex"} /></svg><span>{"Codex"}</span></button>{"\n            "}
@@ -357,7 +358,7 @@ export function LandingContent() {
             <a className={"send-tile"} href={"https://docs.egbe.ai/start/connect-agent/"} target={"_blank"} rel={"noopener"} data-umami-event={"install_send_other"}><svg aria-hidden={"true"}><use href={"#i-more"} /></svg><span>{"Other"}</span></a>{"\n        "}
         </div>{"\n        "}
         <p className={"install-hint"} id={"install-hint"} role={"status"} aria-live={"polite"}></p>{"\n    "}
-    </div>{"\n"}
+    </dialog>{"\n"}
 </main>
   );
 }

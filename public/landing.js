@@ -8,41 +8,61 @@ addEventListener('click', function (e) {
     if (d && d.tagName === 'DETAILS') d.open = true;
 });
 
-// install with your agent: the popover opens from the hero (or a link with data-install-open),
-// closes on Esc, outside click or ×; Copy puts the message on the clipboard
+// The native dialog handles Escape and keeps focus inside while it is open.
 (function () {
-    var open = document.getElementById('install-open'), pop = document.getElementById('install-pop');
+    var pop = document.getElementById('install-pop'), hint = document.getElementById('install-hint');
     var msg = document.getElementById('install-msg'), copy = document.getElementById('install-copy');
-    function place() {
-        var r = open.getBoundingClientRect(), w = pop.offsetWidth, doc = document.documentElement.clientWidth;
-        var left = Math.min(Math.max(16, r.left + r.width / 2 - w / 2), doc - w - 16);
-        pop.style.left = left + scrollX + 'px'; pop.style.top = r.bottom + scrollY + 12 + 'px';
+    var copyTimer;
+    function resetFeedback() {
+        clearTimeout(copyTimer);
+        copy.textContent = 'Copy message';
+        hint.textContent = '';
+        var sel = getSelection();
+        if (msg.contains(sel.anchorNode)) sel.removeAllRanges();
     }
-    function show(on) {
-        pop.hidden = !on; open.setAttribute('aria-expanded', on ? 'true' : 'false');
-        if (on) { place(); copy.focus({ preventScroll: true }); }
-    }
-    addEventListener('resize', function () { if (!pop.hidden) place(); });
-    open.addEventListener('click', function () { show(pop.hidden); });
-    pop.querySelector('.install-close').addEventListener('click', function () { show(false); open.focus(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) { show(false); open.focus(); } });
-    document.addEventListener('click', function (e) { if (!pop.hidden && !pop.contains(e.target) && e.target !== open && !e.target.closest('[data-install-open]')) show(false); });
-    document.querySelectorAll('[data-install-open]').forEach(function (a) {
-        a.addEventListener('click', function (e) { e.preventDefault(); scrollTo({ top: 0, behavior: 'instant' }); show(true); });
+    document.querySelectorAll('#install-open, [data-install-open]').forEach(function (trigger) {
+        trigger.addEventListener('click', function (e) {
+            e.preventDefault();
+            trigger.setAttribute('aria-expanded', 'true');
+            resetFeedback();
+            pop.showModal();
+            pop.scrollTop = msg.scrollTop = 0;
+            copy.focus({ preventScroll: true });
+            pop.addEventListener('close', function () {
+                trigger.setAttribute('aria-expanded', 'false');
+                trigger.focus({ preventScroll: true });
+            }, { once: true });
+        });
     });
-    var hint = document.getElementById('install-hint');
+    pop.querySelector('.install-close').addEventListener('click', function () { pop.close(); });
+    pop.addEventListener('click', function (e) {
+        // Backdrop clicks target the dialog, just like clicks on its padding.
+        if (e.target !== pop) return;
+        var r = pop.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) pop.close();
+    });
     function copyMessage(done) {
-        var select = function () { var r = document.createRange(); r.selectNodeContents(msg); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); };
+        resetFeedback();
+        function select() {
+            var r = document.createRange(), sel = getSelection();
+            r.selectNodeContents(msg);
+            sel.removeAllRanges();
+            sel.addRange(r);
+            hint.textContent = 'Message selected. Use your browser or keyboard to copy it.';
+        }
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg.textContent).then(done, select); else select();
     }
     copy.addEventListener('click', function () {
-        copyMessage(function () { copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy message'; }, 1600); });
+        copyMessage(function () {
+            copy.textContent = 'Copied';
+            copyTimer = setTimeout(function () { copy.textContent = 'Copy message'; }, 1600);
+        });
     });
     pop.querySelectorAll('.send-tile[data-agent]').forEach(function (tile) {
         tile.addEventListener('click', function () {
             var name = tile.getAttribute('data-agent');
             copyMessage(function () {
-                hint.textContent = name === 'OpenClaw' ? 'Message copied. Send it to OpenClaw in any of its chats.'
+                hint.textContent = name === 'OpenClaw' ? 'Message copied. Sign in through the OpenClaw browser dashboard, or get an Egbe Dashboard connection code for your business if you use OpenClaw only in chat.'
                     : 'Message copied. Paste it into ' + name + ' in your project folder.';
             });
         });
