@@ -57,12 +57,13 @@ navigation; they do not send analytics events or start a real sign-up.
 ## Updating the 100-run study
 
 The blog reads the English study tables at build time. After regenerating the
-figures in Egbe Lab, refresh the local downloads from the same revision.
-From the site root with a sibling checkout of Egbe Lab, run
+figures in [Egbe Labs](https://github.com/egbe-ai/egbe-labs), refresh the local
+downloads from the same revision. From the site root, run:
 
 ```sh
 study=one-plan-100-codex-runs
-source_dir="../egbe-lab/studies/$study/article"
+labs_checkout="../egbe-labs" # Adjust if your checkout is in a different location.
+source_dir="$labs_checkout/studies/$study/article"
 dest="public/blog-media/$study"
 cp "$source_dir"/{by-draft,runs,scores,version-rules,version-rule-labels,reviewed-matches}.tsv "$dest/"
 cp "$source_dir"/{growth-and-ratings,section-growth,version-mentions}.png "$dest/"
@@ -73,7 +74,7 @@ npm run test:browser
 
 Check the article and cover against the refreshed counts. The HTML plots use
 `by-draft.tsv`, the rating matrix uses `scores.tsv`, and the full-size figures
-link to the PNG files. Confirm the linked study is available on Egbe Lab's
+link to the PNG files. Confirm the linked study is available on the Egbe Labs
 main branch before dating the article.
 
 ## GitHub Pages cutover
