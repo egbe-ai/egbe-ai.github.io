@@ -232,13 +232,21 @@ test("GitHub Pages fallback keeps promo redirects and search attribution", async
   assert.equal(x.searchParams.get("utm_medium"), "social");
   assert.equal(x.searchParams.get("utm_campaign"), "profile");
 
-  await page.goto(base + "/threads/");
+  await page.goto(base + "/t/");
   await page.waitForURL(base + "/?**");
   const threads = new URL(page.url());
   assert.equal(threads.pathname, "/");
   assert.equal(threads.searchParams.get("utm_source"), "threads");
   assert.equal(threads.searchParams.get("utm_campaign"), "profile");
   assert.equal(threads.searchParams.get("utm_content"), "link_in_bio");
+
+  await page.goto(base + "/y/");
+  await page.waitForURL(base + "/?**");
+  const youtube = new URL(page.url());
+  assert.equal(youtube.pathname, "/");
+  assert.equal(youtube.searchParams.get("utm_source"), "youtube");
+  assert.equal(youtube.searchParams.get("utm_medium"), "social");
+  assert.equal(youtube.searchParams.get("utm_campaign"), "profile");
 });
 
 test("the planning study keeps figures and downloads readable on mobile and supports exploring drafts", async (t) => {

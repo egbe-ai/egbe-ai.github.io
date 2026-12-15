@@ -16,7 +16,7 @@ npm run dev
 ```
 
 To preview the production output, including the GitHub Pages fallback for
-`/p/<code>` and the `/iia/`, `/research/`, `/threads/` and `/x/` redirects:
+`/p/<code>` and the `/iia/`, `/research/`, `/t/`, `/x/` and `/y/` redirects:
 
 ```sh
 npm run build
