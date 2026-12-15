@@ -4,7 +4,7 @@ import { cp } from "node:fs/promises";
 // Reuse them at the same URLs in Next.js without tracking a second copy.
 const paths = [
   ".nojekyll", ".well-known", "CNAME", "assets", "attribution.js", "career",
-  "consent.js", "favicon.svg", "iia", "logos", "og-image.png", "privacy", "research", "shots", "terms",
+  "consent.js", "favicon.svg", "iia", "logos", "og-image.png", "privacy", "research", "shots", "t", "terms", "x", "y",
 ];
 
 await Promise.all(paths.map((path) => cp(
