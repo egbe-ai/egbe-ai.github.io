@@ -6,7 +6,9 @@
    here, so this file goes after them in <head>. A decline is respected in any time zone. */
 (function () {
     var KEY = 'egbe_consent';
+    var SHARED_KEY = 'egbe_attribution_consent';
     var KEEP_FOR = 180 * 24 * 60 * 60 * 1000; // ask again after about six months
+    var attributionOnly = document.currentScript?.hasAttribute('data-egbe-attribution-only');
     var ZONES = [
         // EU, with its outermost regions
         'Africa/Ceuta', 'America/Cayenne', 'America/Guadeloupe', 'America/Marigot', 'America/Martinique',
@@ -48,19 +50,64 @@
         }
     }
 
-    function savedChoice() {
+    function validDecision(saved) {
+        return saved && (saved.choice === 'granted' || saved.choice === 'denied') &&
+            Number.isSafeInteger(saved.at) && saved.at <= Date.now() && Date.now() - saved.at < KEEP_FOR
+            ? saved : null;
+    }
+
+    function localDecision() {
         try {
-            var saved = JSON.parse(localStorage.getItem(KEY));
-            return saved && Date.now() - saved.at < KEEP_FOR ? saved.choice : null;
+            return validDecision(JSON.parse(localStorage.getItem(KEY)));
         } catch (e) {
             return null;
         }
     }
 
-    function saveChoice(choice) {
+    function sharedDecision() {
         try {
-            localStorage.setItem(KEY, JSON.stringify({ choice: choice, at: Date.now() }));
+            var pair = document.cookie.split(/;\s*/).find(function (entry) {
+                return entry.indexOf(SHARED_KEY + '=') === 0;
+            });
+            var parts = pair?.slice(SHARED_KEY.length + 1).split('.');
+            return parts?.length === 2 ? validDecision({ choice: parts[0], at: Number(parts[1]) }) : null;
+        } catch (e) { return null; }
+    }
+
+    function saveSharedDecision(decision) {
+        if (!/(^|\.)egbe\.ai$/.test(location.hostname) || location.protocol !== 'https:') return;
+        try {
+            var seconds = Math.floor((decision.at + KEEP_FOR - Date.now()) / 1000);
+            if (seconds > 0) document.cookie = SHARED_KEY + '=' + decision.choice + '.' + decision.at +
+                '; Domain=egbe.ai; Path=/; Max-Age=' + seconds + '; SameSite=Lax; Secure';
         } catch (e) {}
+    }
+
+    function savedChoice() {
+        var local = localDecision();
+        var shared = sharedDecision();
+        return !shared || (local && (local.at > shared.at ||
+            (local.at === shared.at && local.choice === 'denied'))) ? local : shared;
+    }
+
+    window.egbeAttributionDecision = function () {
+        return savedChoice()?.choice || null;
+    };
+
+    window.egbeAttributionConsentTime = function () {
+        return savedChoice()?.at || null;
+    };
+
+    window.egbeHasSharedAttributionConsent = function () {
+        return sharedDecision()?.choice === 'granted' && savedChoice()?.choice === 'granted';
+    };
+
+    function saveChoice(choice) {
+        var decision = { choice: choice, at: Date.now() };
+        try {
+            localStorage.setItem(KEY, JSON.stringify(decision));
+        } catch (e) {}
+        saveSharedDecision(decision);
     }
 
     // Scripts only execute when created by script, so each held tag is swapped for a live copy.
@@ -116,8 +163,10 @@
         box.setAttribute('role', 'dialog');
         box.setAttribute('aria-labelledby', 'egbe-consent-text');
         box.innerHTML =
-            '<p id="egbe-consent-text">We use analytics and session recordings to improve this site. ' +
-            '<a href="/privacy/">Privacy Policy</a></p>' +
+            '<p id="egbe-consent-text">' + (attributionOnly
+                ? 'Allow Egbe to remember how you found these docs when you sign in? '
+                : 'We use analytics and session recordings to improve this site. ') +
+            '<a href="https://egbe.ai/privacy/">Privacy Policy</a></p>' +
             '<div class="choices">' +
             '<button type="button" data-choice="granted">Accept</button>' +
             '<button type="button" data-choice="denied">Decline</button>' +
@@ -140,10 +189,14 @@
         if (!choice) showBanner();
     }
 
-    var asked = inRegion();
-    var choice = savedChoice();
+    var asked = attributionOnly || inRegion();
+    var decision = savedChoice();
+    var choice = decision?.choice || null;
+    var shared = sharedDecision();
+    if (decision && (decision.at !== shared?.at || choice !== shared?.choice)) saveSharedDecision(decision);
 
     if (choice === 'granted' || (!asked && choice !== 'denied')) runTrackers();
+    if (choice === 'denied') clearTraces();
     if (!asked && !choice) return;
 
     document.addEventListener('click', function (event) {
