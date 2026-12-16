@@ -49,6 +49,7 @@ function Article() {
       <section id={sections[1][0]}>
         <h2>{sections[1][1]}</h2>
         <p>If you already have product code, plans or research, open the agent in that project rather than starting in your Downloads folder or a blank chat. If you have only an idea, a dedicated empty folder is enough to start.</p>
+        <p>Already running a product on Polsia? <a href="/blog/polsia-alternatives/">Compare four ways to handle your next task</a>.</p>
         <p>For a full setup, choose a workspace that keeps its files between sessions and lets the agent read project instructions, run shell commands, use Python 3.10 or later, and make HTTPS requests. A persistent remote workspace can work as well as a local folder. A chat connector alone doesn’t give the chat a terminal or persistent project files.</p>
       </section>
 
@@ -76,12 +77,14 @@ function Article() {
           <li><strong>A decision you can inspect.</strong> The recommendation distinguishes what is known from what needs checking. A channel suggestion alone is not evidence that it will work.</li>
           <li><strong>A useful handoff.</strong> The agent can point to where it will keep the agreed plan, so another session can pick it up.</li>
         </ol>
+        <p>Already have a campaign that brought in paying customers? <a href="/blog/claude-code-for-marketing/">Draft a repeat test with Claude Code</a> using your last results and one change to the ad.</p>
         <p>If the agent cannot find its tools, check that you reopened the session after installation and approved the correct connection. For environment-specific problems, follow the <a href={quickstart}>Egbe Quickstart</a> for your workspace.</p>
       </section>
 
       <section id={sections[4][0]}>
         <h2>{sections[4][1]}</h2>
         <p>To switch agents or machines, bring across the repository and the project artifacts that explain what’s underway. Connect the new environment to the same Egbe business and verify that it can read the right project. Don’t rely on a chat transcript as the only record of a plan.</p>
+        <p>For a recurring report, <a href="/blog/marketing-stack-for-ai-agents/">trace first payments to their sources</a> and keep the counting rule with your project.</p>
         <p>If the old setup has a recurring task, check where it runs before enabling a replacement. Otherwise two agents can act on the same work. Use the <a href={`${connectionGuide}#continue-with-another-agent-or-computer`}>connection guide’s handoff steps</a> for the switch.</p>
       </section>
 

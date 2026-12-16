@@ -1,3 +1,4 @@
+import styles from "./comparison.module.css";
 import type { Post } from "../../lib/blog";
 import { dashboardUrl, docsUrl } from "../../lib/site";
 import { PlanPrompt } from "./plan-prompt";
@@ -130,10 +131,11 @@ const decisions = [
 export const marketResearch: Post = {
   slug,
   title: "Which part of your launch plan is still a guess?",
-  description: "Five decisions you can check with Egbe Market Research before you spend a month building or a week chasing the wrong buyers.",
+  description: "Choose among five market research questions, then use Codex to compare two customer segments with evidence from your first sales and interviews.",
   category: "Market research",
   publishedAt: "2026-12-14",
-  minutes: 6,
+  modifiedAt: "2026-12-16",
+  minutes: 9,
   cover: {
     url: "/blog-media/" + slug + ".png",
     illustration: "/blog-media/" + slug + ".svg",
@@ -146,6 +148,7 @@ export const marketResearch: Post = {
     ["start", "Start in Egbe"],
     ["brief", "Who to call first"],
     ["example", "What to charge"],
+    ["segment-after-sales", "Which buyers to focus on"],
   ],
   Content: Article,
 };
@@ -172,6 +175,9 @@ function QuestionMap() {
                   </dl>
                 </div>
               ))}
+              {topic.id === "channels" && <p>Already have paying customers? <a href="/blog/next-acquisition-channel/">Compare two channels with a 14-day test</a>.</p>}
+              {topic.id === "audience" && <p>Have interview notes? <a href="/blog/find-more-customers-like-your-first-buyers/">Compare two communities where buyers ask for help</a>.</p>}
+              {topic.id === "pricing" && <p>Already have paying users? <a href="/blog/ai-agent-google-ads/">Work out a Google Ads budget from your first payments</a>.</p>}
               <h3>A prompt for your agent</h3>
               <div className="research-prompts" role="group" aria-label={topic.question}>
                 <label><input type="radio" name={topic.id} defaultChecked /> Research request</label>
@@ -193,6 +199,8 @@ function Article() {
     <>
       <p>Freelancers and small agencies both liked your demo of a tool that turns spreadsheets into client reports. You can spend the next two weeks selling to one group. <strong>Who gets your next call?</strong></p>
       <p>With <strong>Egbe Market Research</strong>, your AI agent can compare your demo notes with what customers say in public reviews, what competitors charge and what buyers search for. You can ask for a recommendation with sources, then reuse the research in your project when the next decision comes up.</p>
+
+      <p>Already have paying customers? <a href="#segment-after-sales">Use Codex to compare two segments</a>.</p>
 
       <QuestionMap />
 
@@ -240,10 +248,36 @@ function Article() {
         <p>Ask your agent to save the comparison in your Egbe project with links to the pricing pages, billing terms and the date checked. When a competitor changes a plan, you can update the affected rows before your next demo.</p>
       </section>
 
+      <section id="segment-after-sales">
+        <h2>How to use Codex to choose a customer segment after your first sales</h2>
+        <p>Once you have paying customers, you can ask a more specific version of <a href="#audience">Who should I sell to first?</a> <strong>Which buyers had a reason to pay that you could show someone else in a demo?</strong></p>
+        <p>Suppose you sell a grocery app to US households. Your next demo could go two ways. One is how a couple can update the same shopping list. The other is how a cook can combine duplicate ingredients from several recipes into one grocery list. You have time to film one.</p>
+        <h3>Look past the larger group</h3>
+        <p>These are illustrative sales and interview notes. Each of the ten households paid $20 for a year. You grouped them by the main task they selected at signup and interviewed three buyers in each group.</p>
+        <table role="table" className={styles.comparison}>
+          <caption>Ten purchases and six interviews by main task</caption>
+          <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Main task</th><th role="columnheader" scope="col">First purchases</th><th role="columnheader" scope="col">What happened just before payment?</th></tr></thead>
+          <tbody role="rowgroup">
+            <tr role="row"><th role="rowheader" scope="row">Share a list with a partner</th><td role="cell"><span aria-hidden="true">First purchases</span>6 × $20 = $120</td><td role="cell"><span aria-hidden="true">What happened just before payment?</span>Two buyers said their shared note still worked. One wanted to avoid buying duplicates.</td></tr>
+            <tr role="row"><th role="rowheader" scope="row">Shop from saved recipes</th><td role="cell"><span aria-hidden="true">First purchases</span>4 × $20 = $80</td><td role="cell"><span aria-hidden="true">What happened just before payment?</span>All three had been copying ingredients by hand before the weekly shop. Two paid while planning that week’s meals so they could combine several recipes.</td></tr>
+          </tbody>
+        </table>
+        <p>If you went by sales alone, you’d film the shared list. <strong>Film the recipe demo first.</strong> Two buyers described the same moment when paying helped them finish a task. Show three saved recipes with onions on each one, then show the combined quantity on a single list. Make sure your app can do that before you promise it.</p>
+        <p>Try this offer for the demo — <strong>Turn three dinner recipes into one grocery list before you leave for the store.</strong></p>
+        <p>Six interviews leave four buyers unheard. The other households might tell a different story. Ask the next shared-list buyer what happened on the last shopping trip before they paid. If several describe paying after both partners bought the same groceries, you have a concrete scene for the other demo.</p>
+        <h3>Check the reason for paying against a competitor review</h3>
+        <p>A <a href="https://apps.apple.com/us/app/anylist-grocery-shopping-list/id522167641" target="_blank" rel="noopener">US App Store review of AnyList from November 23, 2022</a> describes a couple who tried sharing a note, installed the free app and later upgraded. They also describe using recipes to plan meals together.</p>
+        <p>That one account complicates the comparison. A household can start with list sharing and use recipes later. The review leaves open which feature earned the payment. Add a question to your interviews — <strong>What were you trying to finish when you decided to pay?</strong> If the buyer names a different task, update your grouping before you record the demo.</p>
+        <h3>Give Codex the same decision</h3>
+        <p>Follow the <a href="https://docs.egbe.ai/agents/codex/" target="_blank" rel="noopener">Codex connection guide</a> in your project folder and confirm the business. Choose <strong>Estimate first</strong> under the audience question. Adapt that request with the prompt below for a first pass with <strong>Target audience</strong>. Include only anonymous totals and short summaries. The guide explains when session logging starts.</p>
+        <PlanPrompt>{"Draft a segment recommendation for [product] in the US. Use only these\ninputs. Sales by main task and price [totals]. Interviews by task [counts\nand paraphrases]. Features I can demonstrate [list]. Optional competitor\nreview [link, date and my summary]. No external lookups.\n\nUse Egbe Market Research's Target audience questions. Rank the groups\nby sales first. Then compare what brought buyers in, what they did before\npaying and what they say made them pay. Keep missing answers unknown.\nShow the arithmetic. Cite the input behind each inference. Treat the\nreview as a separate check and say whether it changes the choice.\n\nDraft one offer, a demo I can film and one question that could reverse\nthe pick. Explain what Competitor reviews could add and flag unknown\ncosts. Do not start research services, spend, contact anyone, publish or\nlaunch anything. Stop at this draft."}</PlanPrompt>
+        <p>If you already have enough evidence to pick a demo, stop there. Before asking for fresh reviews, check <a href="https://docs.egbe.ai/reference/access-and-costs/" target="_blank" rel="noopener">which services you can access and what they cost</a>. Decide whether another review could change what you’ll film.</p>
+      </section>
+
       <aside className="blog-article-cta" aria-label="Next step">
-        <h2>What’s on your launch plan this week?</h2>
-        <p>Pick one decision you’d reconsider if you had better evidence. Connect your agent to Egbe and start there.</p>
-        <a className="blog-button" href={dashboardUrl} target="_blank" rel="noopener" data-umami-event="blog_market_research_start">Research your market with Egbe</a>
+        <h2>Which customers will you focus on this week?</h2>
+        <p>Open your business, connect Codex and paste your summary into the project chat.</p>
+        <a className="blog-button" href={dashboardUrl} target="_blank" rel="noopener" data-umami-event="blog_market_research_start">Open Egbe Dashboard to compare customer segments</a>
       </aside>
     </>
   );
