@@ -10,16 +10,18 @@
   var HANDOFF = "egbe_entry";
   var KEEP_FOR = 180 * 24 * 60 * 60; // seconds, as long as a consent choice
   var HANDOFF_AGE = 10 * 60 * 1000;
+  var MAX_HANDOFF_QUERY_LENGTH = 6200;
+  var MAX_DESTINATION_LENGTH = 7500;
   var TAGS = [
-    "utm_source",
-    "utm_medium",
     "utm_campaign",
-    "utm_content",
-    "utm_term",
     "gclid",
     "fbclid",
     "msclkid",
     "ttclid",
+    "utm_source",
+    "utm_medium",
+    "utm_content",
+    "utm_term",
   ];
   var DASHBOARD = 'a[href^="https://dashboard.egbe.ai"]';
   var consented = false;
@@ -84,7 +86,8 @@
   };
 
   function mayUseAttribution() {
-    return consented && window.egbeAttributionDecision?.() !== "denied";
+    return consented && window.egbeAttributionDecision?.() !== "denied" &&
+      window.egbeWebsiteTrackingAllowed?.() !== false;
   }
 
   function canHandoff() {
@@ -92,23 +95,43 @@
   }
 
   function localFirstTouch() {
-    return rememberedConsentTime === (window.egbeAttributionConsentTime?.() || null) && mayUseAttribution()
+    return rememberedConsentTime === (window.egbeAttributionConsentTime?.() || null) && mayUseAttribution() && freshTouch(remembered)
       ? remembered : null;
+  }
+
+  function freshTouch(touch) {
+    var refusedAt = window.egbeLatestAttributionRefusalTime?.() || 0;
+    return touch && (!refusedAt || Date.parse(touch.seen_at) > refusedAt);
+  }
+
+  function campaignTags(values) {
+    var tags = {};
+    TAGS.forEach(function (name) {
+      var value = typeof values?.[name] === "string" ? values[name].trim() : "";
+      if (value && value.length <= 200 && !/[\x00-\x1f\x7f]/.test(value)) tags[name] = value;
+    });
+    return tags;
+  }
+
+  function fitsHandoff(raw) {
+    return raw.length <= MAX_HANDOFF_QUERY_LENGTH &&
+      new URLSearchParams({ [HANDOFF]: raw }).toString().length <= MAX_HANDOFF_QUERY_LENGTH;
   }
 
   function incomingEntry() {
     if (!canHandoff() || location.hostname !== "docs.egbe.ai" || visit.egbe_ref) return null;
     try {
       var raw = new URLSearchParams(location.search).get(HANDOFF);
-      if (!raw || raw.length > 450) return null;
+      if (!raw || !fitsHandoff(raw)) return null;
       var entry = JSON.parse(raw);
       var now = Date.now();
       var seen = Date.parse(entry.seen_at);
       var landing = publicPath(entry.landing_path);
       var host = externalHost(entry.egbe_ref);
-      if (!landing || !host || !(seen <= entry.sent_at && seen > now - KEEP_FOR * 1000) ||
+      var tags = campaignTags(entry.tags);
+      if (!landing || (!host && empty(tags)) || !freshTouch(entry) || !(seen <= entry.sent_at && seen > now - KEEP_FOR * 1000) ||
         !Number.isSafeInteger(entry.sent_at) || entry.sent_at > now || now - entry.sent_at > HANDOFF_AGE) return null;
-      return { landing_path: landing, egbe_ref: host, seen_at: new Date(seen).toISOString() };
+      return { ...tags, landing_path: landing, ...(host ? { egbe_ref: host } : {}), seen_at: new Date(seen).toISOString() };
     } catch (e) { return null; }
   }
 
@@ -120,7 +143,7 @@
       })[0];
       if (!pair) return null;
       var touch = JSON.parse(decodeURIComponent(pair.slice(COOKIE.length + 1)));
-      return touch && typeof touch === "object" ? touch : null;
+      return typeof touch === "object" && freshTouch(touch) ? touch : null;
     } catch (e) {
       return null;
     }
@@ -181,7 +204,7 @@
   function untagged(href) {
     try {
       var url = new URL(href);
-      TAGS.concat(["egbe_ref", HANDOFF]).forEach(function (name) {
+      TAGS.concat(["egbe_ref", "vid", HANDOFF]).forEach(function (name) {
         url.searchParams.delete(name);
       });
       return url.toString();
@@ -231,6 +254,29 @@
     if (location.hostname !== "docs.egbe.ai") document.querySelectorAll(DASHBOARD).forEach(tag);
   }
 
+  function addHandoff(url, first) {
+    var landing = publicPath(first?.landing_path);
+    if (!landing || !Number.isFinite(Date.parse(first.seen_at))) return;
+    var host = externalHost(first.egbe_ref);
+    var tags = campaignTags(first);
+    var fields = Object.keys(tags);
+    var entry = { landing_path: landing, seen_at: first.seen_at, sent_at: Date.now() };
+    if (host) entry.egbe_ref = host;
+    while (host || fields.length) {
+      if (fields.length) entry.tags = tags;
+      else delete entry.tags;
+      var raw = JSON.stringify(entry);
+      if (fitsHandoff(raw)) {
+        url.searchParams.set(HANDOFF, raw);
+        if (url.href.length <= MAX_DESTINATION_LENGTH) return;
+        url.searchParams.delete(HANDOFF);
+      }
+      if (!fields.length) return;
+      // Prefer the campaign and click IDs. Omit whole excess fields rather than truncating their values.
+      delete tags[fields.pop()];
+    }
+  }
+
   // Runs only after consent: keeps the first visit that brought any tag or referring site,
   // with the visitor ID, and lets later links fall back to it.
   window.egbeRememberTouch = function () {
@@ -271,22 +317,13 @@
       if (url.origin === "https://dashboard.egbe.ai") {
         // The Docs hop has no third-party trackers or independent campaign decoration.
         if (location.hostname !== "docs.egbe.ai") tag(link);
-        url = new URL(link.href);
+        url = new URL(mayUseAttribution() ? link.href : untagged(link.href));
       } else if (url.origin !== "https://docs.egbe.ai" || location.hostname === "docs.egbe.ai") {
         return;
       }
 
       url.searchParams.delete(HANDOFF);
-      if (canHandoff()) {
-        var first = stored() || localFirstTouch();
-        var host = externalHost(first?.egbe_ref);
-        var path = publicPath(first?.landing_path);
-        if (host && path && Number.isFinite(Date.parse(first.seen_at))) {
-          url.searchParams.set(HANDOFF, JSON.stringify({
-            egbe_ref: host, landing_path: path, seen_at: first.seen_at, sent_at: Date.now(),
-          }));
-        }
-      }
+      if (canHandoff()) addHandoff(url, stored() || localFirstTouch());
       if (link.href !== url.href) link.href = url.href;
     },
     true,

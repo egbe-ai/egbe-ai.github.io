@@ -7,6 +7,7 @@
 (function () {
     var KEY = 'egbe_consent';
     var SHARED_KEY = 'egbe_attribution_consent';
+    var REFUSAL_KEY = 'egbe_attribution_refusal';
     var KEEP_FOR = 180 * 24 * 60 * 60 * 1000; // ask again after about six months
     var attributionOnly = document.currentScript?.hasAttribute('data-egbe-attribution-only');
     var ZONES = [
@@ -40,6 +41,7 @@
         '#egbe-consent :focus-visible { outline: 2px solid #5266EB; outline-offset: 3px; }';
 
     var running = false;
+    var pageDecision = null;
 
     function inRegion() {
         try {
@@ -56,39 +58,81 @@
             ? saved : null;
     }
 
-    function localDecision() {
+    // At equal timestamps, a refusal always takes precedence.
+    function latest(first, second) {
+        return !second || (first && (first.at > second.at ||
+            (first.at === second.at && first.choice === 'denied'))) ? first : second;
+    }
+
+    function storedDecision(storage) {
         try {
-            return validDecision(JSON.parse(localStorage.getItem(KEY)));
+            return validDecision(JSON.parse(window[storage].getItem(KEY)));
         } catch (e) {
             return null;
         }
     }
 
-    function sharedDecision() {
+    function localDecision() {
+        return latest(pageDecision, latest(storedDecision('localStorage'), storedDecision('sessionStorage')));
+    }
+
+    function cookieDecision(key) {
         try {
             var pair = document.cookie.split(/;\s*/).find(function (entry) {
-                return entry.indexOf(SHARED_KEY + '=') === 0;
+                return entry.indexOf(key + '=') === 0;
             });
-            var parts = pair?.slice(SHARED_KEY.length + 1).split('.');
+            var parts = pair?.slice(key.length + 1).split('.');
             return parts?.length === 2 ? validDecision({ choice: parts[0], at: Number(parts[1]) }) : null;
         } catch (e) { return null; }
     }
 
-    function saveSharedDecision(decision) {
+    function sharedDecision() {
+        return cookieDecision(SHARED_KEY);
+    }
+
+    function writeDecisionCookie(key, decision) {
         if (!/(^|\.)egbe\.ai$/.test(location.hostname) || location.protocol !== 'https:') return;
         try {
             var seconds = Math.floor((decision.at + KEEP_FOR - Date.now()) / 1000);
-            if (seconds > 0) document.cookie = SHARED_KEY + '=' + decision.choice + '.' + decision.at +
+            if (seconds > 0) document.cookie = key + '=' + decision.choice + '.' + decision.at +
                 '; Domain=egbe.ai; Path=/; Max-Age=' + seconds + '; SameSite=Lax; Secure';
         } catch (e) {}
     }
 
-    function savedChoice() {
-        var local = localDecision();
-        var shared = sharedDecision();
-        return !shared || (local && (local.at > shared.at ||
-            (local.at === shared.at && local.choice === 'denied'))) ? local : shared;
+    function rememberRefusal(decision) {
+        var retained = cookieDecision(REFUSAL_KEY);
+        if (retained?.choice === 'denied' && retained.at >= decision.at) return true;
+        writeDecisionCookie(REFUSAL_KEY, decision);
+        retained = cookieDecision(REFUSAL_KEY);
+        return retained?.choice === 'denied' && retained.at >= decision.at;
     }
+
+    function saveSharedDecision(decision) {
+        var previous = sharedDecision();
+        if (decision.choice === 'denied') rememberRefusal(decision);
+        // A referral grant can replace a legacy denial only after the refusal has its own durable record.
+        if (decision.choice === 'granted' && previous?.choice === 'denied' && !rememberRefusal(previous)) return;
+        writeDecisionCookie(SHARED_KEY, decision);
+    }
+
+    function savedChoice() {
+        return latest(localDecision(), sharedDecision());
+    }
+
+    function refusedAt() {
+        return [localDecision(), sharedDecision(), cookieDecision(REFUSAL_KEY)].reduce(function (at, decision) {
+            return decision?.choice === 'denied' ? Math.max(at, decision.at) : at;
+        }, 0);
+    }
+
+    function websiteTrackingAllowed() {
+        var local = localDecision();
+        if (local) return local.choice === 'granted' && local.at > refusedAt();
+        return !inRegion() && !sharedDecision() && !refusedAt();
+    }
+
+    if (!attributionOnly) window.egbeWebsiteTrackingAllowed = websiteTrackingAllowed;
+    window.egbeLatestAttributionRefusalTime = refusedAt;
 
     window.egbeAttributionDecision = function () {
         return savedChoice()?.choice || null;
@@ -104,14 +148,19 @@
 
     function saveChoice(choice) {
         var decision = { choice: choice, at: Date.now() };
+        pageDecision = decision;
         try {
             localStorage.setItem(KEY, JSON.stringify(decision));
-        } catch (e) {}
+            try { sessionStorage.removeItem(KEY); } catch (e) {}
+        } catch (e) {
+            try { sessionStorage.setItem(KEY, JSON.stringify(decision)); } catch (e) {}
+        }
         saveSharedDecision(decision);
     }
 
     // Scripts only execute when created by script, so each held tag is swapped for a live copy.
     function runTrackers() {
+        if (running) return;
         running = true;
         document.querySelectorAll('script[type="text/plain"][data-consent]').forEach(function (held) {
             var script = document.createElement('script');
@@ -142,12 +191,14 @@
 
     function choose(choice) {
         saveChoice(choice);
-        if (choice === 'granted') {
-            runTrackers();
-            return;
-        }
-        clearTraces();
-        if (running) location.reload(); // trackers already on this page can only stop with it
+        if (choice === 'denied') clearTraces();
+        applyChoice();
+    }
+
+    function applyChoice() {
+        var allowed = attributionOnly ? savedChoice()?.choice === 'granted' : websiteTrackingAllowed();
+        if (allowed) runTrackers();
+        else if (running) location.reload(); // trackers already on this page can only stop with it
     }
 
     function showBanner(opener) {
@@ -183,21 +234,27 @@
     }
 
     function onPageReady() {
+        var choice = attributionOnly ? savedChoice()?.choice : localDecision()?.choice;
+        if (!attributionOnly && !choice && websiteTrackingAllowed()) return;
         document.querySelectorAll('[data-consent-settings]').forEach(function (link) {
             link.hidden = false;
         });
-        if (!choice) showBanner();
+        if (!choice || (!attributionOnly && choice === 'granted' && !websiteTrackingAllowed())) showBanner();
     }
 
-    var asked = attributionOnly || inRegion();
     var decision = savedChoice();
-    var choice = decision?.choice || null;
     var shared = sharedDecision();
-    if (decision && (decision.at !== shared?.at || choice !== shared?.choice)) saveSharedDecision(decision);
+    if (decision && (decision.at !== shared?.at || decision.choice !== shared?.choice)) saveSharedDecision(decision);
+    if (decision?.choice === 'denied') clearTraces();
+    applyChoice();
 
-    if (choice === 'granted' || (!asked && choice !== 'denied')) runTrackers();
-    if (choice === 'denied') clearTraces();
-    if (!asked && !choice) return;
+    window.addEventListener('pageshow', applyChoice);
+    window.addEventListener('storage', function (event) {
+        if (event.key === KEY || event.key === null) applyChoice();
+    });
+    document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) applyChoice();
+    });
 
     document.addEventListener('click', function (event) {
         var link = event.target.closest('[data-consent-settings]');
