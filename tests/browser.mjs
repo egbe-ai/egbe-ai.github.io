@@ -84,10 +84,11 @@ test("a consented article entry carries its public path and source to owned sign
   const docs = new URL(page.url());
   assert.equal(docs.origin, "https://docs.egbe.ai");
   const forwarded = JSON.parse(docs.searchParams.get("egbe_entry"));
-  assert.deepEqual(Object.keys(forwarded).sort(), ["egbe_ref", "landing_path", "seen_at", "sent_at"]);
+  assert.deepEqual(Object.keys(forwarded).sort(), ["egbe_ref", "landing_path", "seen_at", "sent_at", "tags"]);
   assert.equal(forwarded.landing_path, first.landing_path);
   assert.equal(forwarded.egbe_ref, first.egbe_ref);
   assert.equal(forwarded.seen_at, first.seen_at);
+  assert.deepEqual(forwarded.tags, { gclid: "synthetic", utm_source: "guide" });
 
   await page.goBack();
   await page.getByRole("link", { name: "Sign up" }).first().click();
@@ -99,6 +100,43 @@ test("a consented article entry carries its public path and source to owned sign
   await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Docs" }).click();
   assert.equal(new URL(page.url()).searchParams.has("egbe_entry"), false);
   assert.equal((await context.cookies("https://dashboard.egbe.ai")).some(({ name }) => name === "egbe_first_touch"), false);
+});
+
+test("a Docs referral grant does not authorize or restore Website trackers", async (t) => {
+  const context = await browser.newContext({ timezoneId: "Europe/Lisbon", serviceWorkers: "block" });
+  t.after(() => context.close());
+  let trackingRequests = 0;
+  await context.route(/^https:\/\//, async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === "https://egbe.ai") {
+      await route.fulfill({ response: await route.fetch({ url: base + url.pathname + url.search }) });
+    } else if (url.origin === "https://docs.egbe.ai") {
+      await route.fulfill({ contentType: "text/html", body: `<!doctype html>
+        <script defer src="https://egbe.ai/consent.js" data-egbe-attribution-only></script>
+        <button data-consent-settings hidden>Cookie settings</button>` });
+    } else {
+      if (url.hostname === "www.googletagmanager.com" || url.hostname === "analytics.hz.egbe.dev") trackingRequests++;
+      await route.fulfill({ contentType: "text/javascript", body: "" });
+    }
+  });
+  const page = await context.newPage();
+  await page.goto("https://docs.egbe.ai/");
+  await page.getByRole("button", { name: "Accept" }).click();
+  await page.goto("https://egbe.ai/", { waitUntil: "networkidle" });
+  assert.equal(trackingRequests, 0);
+  const activated = page.waitForRequest("https://analytics.hz.egbe.dev/recorder.js");
+  await page.getByRole("button", { name: "Accept" }).click();
+  await activated;
+  await page.waitForLoadState("networkidle");
+  assert.equal(trackingRequests, 3);
+
+  await page.goto("https://docs.egbe.ai/");
+  await page.getByRole("button", { name: "Cookie settings" }).click();
+  await page.getByRole("button", { name: "Decline" }).click();
+  await page.getByRole("button", { name: "Cookie settings" }).click();
+  await page.getByRole("button", { name: "Accept" }).click();
+  await page.goto("https://egbe.ai/", { waitUntil: "networkidle" });
+  assert.equal(trackingRequests, 3);
 });
 
 test("the landing preserves the install flow, consent, attribution and Umami identity", async (t) => {

@@ -2,10 +2,10 @@
 // Tracking tags stay inert until consent.js decides whether to activate them.
 (function () {
     var attribution = document.createElement('script');
-    attribution.src = '/attribution.js';
+    attribution.src = '/attribution.js?v=3';
     function startConsent() {
         var consent = document.createElement('script');
-        consent.src = '/consent.js';
+        consent.src = '/consent.js?v=3';
         document.head.appendChild(consent);
     }
     attribution.addEventListener('load', startConsent, { once: true });
