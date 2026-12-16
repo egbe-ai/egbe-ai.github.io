@@ -57,6 +57,7 @@ function Article() {
         <p>If you want scheduled work, compare the last run you can inspect in Polsia with the controls in <a href="https://www.nanocorp.so/mcp" target="_blank" rel="noopener">NanoCorp’s connection guide</a>. NanoCorp documents how a connected assistant can check progress and pause or resume scheduled work. It also says a message to a business starts a turn that uses credits. Check the plan and the cost of a repeat before sending a test message. You can look for those controls in the documentation first.</p>
         <h3>When Replit belongs on the list</h3>
         <p>If Friday’s real question is whether a bug exists in the current build, start with the code. <a href="https://docs.replit.com/build/import-from-providers" target="_blank" rel="noopener">Replit documents imports</a> from GitHub and ZIP files. If all you have is a public address, first check whether the owner has a suitable project archive. Neither code import establishes that your customer accounts or active subscriptions will follow.</p>
+        <p>If you’re considering a change of host, <a href="/blog/migrate-from-polsia/">check whether returning subscribers will keep access</a>.</p>
       </section>
       <section id="a-trial-task">
         <h2>Try one Friday decision before you sign up</h2>
