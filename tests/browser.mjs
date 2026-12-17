@@ -177,15 +177,46 @@ test("first public entry survives an untagged visit and keeps later AI arrival s
   assert.equal(await lost.entry(), null, "reaffirming the grant cannot turn a later visit into a first entry");
 
   const paid = await journey();
-  await paid.land(`${firstPath}/?gclid=synthetic`);
+  await paid.land(`${firstPath}/?gclid=synthetic`, "https://chatgpt.com/");
   await paid.page.getByRole("button", { name: "Accept" }).click();
   assert.equal((await paid.entry()).paid, true);
+  assert.equal((await paid.entry()).entry_signal, "google_ads");
   assert.doesNotMatch(JSON.stringify(await paid.entry()), /synthetic/);
   await paid.land(`${aiPath}/`, "https://chatgpt.com/");
   assert.equal((await paid.entry()).later_referral.egbe_ref, "chatgpt.com");
   await paid.page.getByRole("link", { name: "Cookie settings" }).click();
   await paid.page.getByRole("button", { name: "Decline" }).click();
   assert.equal(await paid.entry(), null);
+
+  const x = await journey();
+  const xLink = "/?utm_source=x&utm_medium=social&utm_campaign=profile";
+  await x.land(xLink, "https://t.co/");
+  assert.equal(await x.entry(), null);
+  await x.page.getByRole("button", { name: "Accept" }).click();
+  assert.equal((await x.entry()).entry_signal, "x_profile");
+  assert.doesNotMatch(JSON.stringify(await x.entry()), /utm_source|utm_medium|utm_campaign/);
+  await x.land(`${aiPath}/?gclid=synthetic-later`, "https://chatgpt.com/");
+  assert.equal((await x.entry()).entry_signal, "x_profile");
+
+  const directory = await journey();
+  await directory.land("/?utm_source=peerpush", "https://peerpush.com/");
+  await directory.page.getByRole("button", { name: "Accept" }).click();
+  assert.equal((await directory.entry()).entry_signal, "peerpush");
+
+  for (const [path, referrer] of [
+    [xLink, "https://egbe.ai/x/"],
+    [xLink, "https://chatgpt.com/"],
+    [xLink + "&utm_campaign=unverified", "https://t.co/"],
+    ["/?utm_source=threads&utm_medium=social&utm_campaign=profile", "https://l.threads.com/"],
+    ["/?utm_source=peerpush", undefined],
+    ["/?fbclid=ambiguous", "https://facebook.com/"],
+    ["/?utm_source=google&utm_medium=cpc", "https://google.com/"],
+  ]) {
+    const unverified = await journey();
+    await unverified.land(path, referrer);
+    await unverified.page.getByRole("button", { name: "Accept" }).click();
+    assert.equal((await unverified.entry())?.entry_signal, undefined);
+  }
 
   if (process.env.EGBE_FIRST_ENTRY_BROWSER_FIXTURE) {
     await writeFile(process.env.EGBE_FIRST_ENTRY_BROWSER_FIXTURE, JSON.stringify({ initial, returned, fresh }));

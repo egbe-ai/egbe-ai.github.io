@@ -62,7 +62,7 @@ export function SiteTracking() {
   return (
     <>
       <div hidden aria-hidden="true" dangerouslySetInnerHTML={{ __html: heldTags }} />
-      <Script src="/site-integrations.js?v=4" strategy="afterInteractive" />
+      <Script src="/site-integrations.js?v=5" strategy="afterInteractive" />
     </>
   );
 }

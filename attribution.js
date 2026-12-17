@@ -191,6 +191,34 @@
       /^(?:cpc|ppc|cpm|cpv|paidsearch|paidsocial|paid(?:[-_][a-z0-9]+)*)$/i.test(visit.utm_medium || ""));
   }
 
+  function entrySignal(path) {
+    var params = new URLSearchParams(location.search);
+    if (TAGS.some(function (name) { return params.getAll(name).length > 1; })) return null;
+    var click = ["gclid", "msclkid", "ttclid", "fbclid"].filter(function (name) {
+      return params.has(name);
+    });
+    if (click.length) {
+      var ads = { gclid: "google_ads", msclkid: "bing_ads", ttclid: "tiktok_ads" };
+      return click.length === 1 && /^[A-Za-z0-9_-]{1,200}$/.test(params.get(click[0]))
+        ? ads[click[0]] || null : null;
+    }
+    if (path !== "/") return null;
+    var host = visit.egbe_ref;
+    var source = params.get("utm_source");
+    var medium = params.get("utm_medium");
+    var campaign = params.get("utm_campaign");
+    var content = params.get("utm_content");
+    if (params.has("utm_term")) return null;
+    if (source === "peerpush" && host === "peerpush.com" && medium === null && campaign === null && content === null)
+      return "peerpush";
+    if (medium !== "social" || campaign !== "profile") return null;
+    if (source === "x" && ["x.com", "twitter.com", "t.co"].includes(host) && content === null) return "x_profile";
+    if (source === "youtube" && ["youtube.com", "youtu.be"].includes(host) && content === null) return "youtube_profile";
+    if (source === "threads" && ["threads.com", "threads.net", "l.threads.com", "l.threads.net"].includes(host)
+      && content === "link_in_bio") return "threads_profile";
+    return null;
+  }
+
   function internalNavigation() {
     try { return ownHost(new URL(document.referrer).hostname); }
     catch (e) { return false; }
@@ -217,12 +245,15 @@
     }
     // A surviving grant without its entry cannot establish when this browser first arrived.
     if (!window.egbeStartedAttributionGrant?.() || earlierCampaign || internalNavigation()) return;
+    var path = canonicalEntryPath() || null;
+    var signal = entrySignal(path);
     store({
-      landing_path: canonicalEntryPath() || null,
+      landing_path: path,
       seen_at: seenAt,
       egbe_ref: visit.egbe_ref || null,
       paid: paid,
       campaign: hasTags(visit),
+      ...(signal ? { entry_signal: signal } : {}),
     }, PUBLIC_ENTRY_COOKIE);
   }
 
