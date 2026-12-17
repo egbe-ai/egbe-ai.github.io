@@ -392,6 +392,7 @@ export function LandingFooter() {
             <a href={"https://x.com/Egbe_ai"} target={"_blank"} rel={"noopener"}>{"X"}</a>{"\n            "}
             <a href="/blog/">Blog</a>
             <a href="https://scan.egbe.ai/?utm_source=egbe.ai&utm_medium=referral&utm_campaign=footer" target="_blank" rel="noopener" data-scan-link="" data-umami-event="footer_scan_open">Free growth scan</a>
+            <a href={"/pricing/"}>{"Pricing"}</a>{"\n            "}
             <a href={"/career/"}>{"Careers"}</a>{"\n            "}
             <a href={"/privacy/"}>{"Privacy"}</a>{"\n            "}
             <a href={"/terms/"}>{"Terms"}</a>{"\n            "}
