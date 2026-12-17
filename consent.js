@@ -146,8 +146,15 @@
         return sharedDecision()?.choice === 'granted' && savedChoice()?.choice === 'granted';
     };
 
+    var startedAttributionGrant = null;
+    window.egbeStartedAttributionGrant = function () {
+        return startedAttributionGrant !== null && startedAttributionGrant === window.egbeAttributionConsentTime();
+    };
+
     function saveChoice(choice) {
+        var previous = savedChoice();
         var decision = { choice: choice, at: Date.now() };
+        if (choice === 'granted' && previous?.choice !== 'granted') startedAttributionGrant = decision.at;
         pageDecision = decision;
         try {
             localStorage.setItem(KEY, JSON.stringify(decision));
@@ -178,9 +185,11 @@
             localStorage.removeItem('egbe_vid');
             localStorage.removeItem('egbe_first_touch');
         } catch (e) {}
-        // attribution.js keeps the first touch for egbe.ai and its subdomains.
-        document.cookie = 'egbe_first_touch=; Max-Age=0; path=/';
-        document.cookie = 'egbe_first_touch=; Max-Age=0; path=/; domain=.egbe.ai';
+        // attribution.js keeps these cookies shared across egbe.ai subdomains.
+        ['egbe_first_touch', 'egbe_first_public_entry'].forEach(function (name) {
+            document.cookie = name + '=; Max-Age=0; path=/';
+            document.cookie = name + '=; Max-Age=0; path=/; domain=.egbe.ai';
+        });
         document.cookie.split('; ').forEach(function (pair) {
             var name = pair.split('=')[0];
             if (name.indexOf('_ga') !== 0) return;

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
+import { writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
 import { after, before, test } from "node:test";
 import { chromium } from "playwright";
@@ -100,6 +101,95 @@ test("a consented article entry carries its public path and source to owned sign
   await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Docs" }).click();
   assert.equal(new URL(page.url()).searchParams.has("egbe_entry"), false);
   assert.equal((await context.cookies("https://dashboard.egbe.ai")).some(({ name }) => name === "egbe_first_touch"), false);
+});
+
+test("first public entry survives an untagged visit and keeps later AI arrival separate", async (t) => {
+  const firstPath = "/blog/market-research-for-founders";
+  const aiPath = "/blog/polsia-alternatives";
+  const cookieName = "egbe_first_public_entry";
+  async function journey() {
+    const context = await browser.newContext({ timezoneId: "Europe/Lisbon" });
+    t.after(() => context.close());
+    await context.route(/^https:\/\//, async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin === "https://egbe.ai") {
+        return route.fulfill({ response: await route.fetch({ url: base + url.pathname + url.search }) });
+      }
+      return route.fulfill({ contentType: url.hostname === "dashboard.egbe.ai" ? "text/html" : "text/javascript", body: "" });
+    });
+    const page = await context.newPage();
+    async function land(path, referrer) {
+      await page.goto(`https://egbe.ai${path}`, referrer ? { referer: referrer } : undefined);
+      await page.waitForFunction(() => typeof window.egbeAttributionDecision === "function");
+    }
+    async function entry() {
+      const cookie = (await context.cookies("https://dashboard.egbe.ai")).find(({ name }) => name === cookieName);
+      return cookie ? JSON.parse(decodeURIComponent(cookie.value)) : null;
+    }
+    async function snapshot({ click = true } = {}) {
+      if (click) await page.getByRole("link", { name: "Sign up" }).first().click();
+      const cookies = await context.cookies("https://dashboard.egbe.ai");
+      const attributionCookies = cookies.filter(({ name }) => name.startsWith("egbe_attribution_")
+        || name === cookieName || name === "egbe_first_touch");
+      return {
+        cookie: attributionCookies.map(({ name, value }) => `${name}=${value}`).join("; "),
+        url: click ? page.url() : "https://dashboard.egbe.ai/login",
+        referrer: click ? await page.evaluate(() => document.referrer) : "https://egbe.ai/",
+      };
+    }
+    return { context, page, land, entry, snapshot };
+  }
+
+  const returning = await journey();
+  await returning.land(`${firstPath}/?irrelevant=private#fragment`);
+  await returning.page.getByRole("button", { name: "Accept" }).click();
+  const recorded = await returning.entry();
+  assert.equal(recorded.landing_path, firstPath);
+  assert.equal(recorded.egbe_ref, null);
+  assert.doesNotMatch(JSON.stringify(recorded), /private|fragment/);
+  const initial = await returning.snapshot({ click: false });
+  await returning.land(`${aiPath}/`, "https://chatgpt.com/");
+  const later = await returning.entry();
+  assert.equal(later.seen_at, recorded.seen_at);
+  assert.equal(later.exp, recorded.exp);
+  assert.equal(later.later_referral.egbe_ref, "chatgpt.com");
+  const returned = await returning.snapshot();
+
+  const firstAi = await journey();
+  await firstAi.land(`${aiPath}/`, "https://chatgpt.com/");
+  await firstAi.page.getByRole("button", { name: "Accept" }).click();
+  const originalAi = await firstAi.entry();
+  assert.equal(originalAi.egbe_ref, "chatgpt.com");
+  await firstAi.page.reload();
+  await firstAi.page.waitForFunction(() => typeof window.egbeAttributionDecision === "function");
+  assert.deepEqual(await firstAi.entry(), originalAi);
+  const fresh = await firstAi.snapshot();
+
+  const lost = await journey();
+  await lost.land(`${firstPath}/`);
+  await lost.page.getByRole("button", { name: "Accept" }).click();
+  assert.ok(await lost.entry());
+  await lost.context.clearCookies({ name: cookieName });
+  await lost.land(`${aiPath}/`, "https://chatgpt.com/");
+  assert.equal(await lost.entry(), null);
+  await lost.page.getByRole("link", { name: "Cookie settings" }).click();
+  await lost.page.getByRole("button", { name: "Accept" }).click();
+  assert.equal(await lost.entry(), null, "reaffirming the grant cannot turn a later visit into a first entry");
+
+  const paid = await journey();
+  await paid.land(`${firstPath}/?gclid=synthetic`);
+  await paid.page.getByRole("button", { name: "Accept" }).click();
+  assert.equal((await paid.entry()).paid, true);
+  assert.doesNotMatch(JSON.stringify(await paid.entry()), /synthetic/);
+  await paid.land(`${aiPath}/`, "https://chatgpt.com/");
+  assert.equal((await paid.entry()).later_referral.egbe_ref, "chatgpt.com");
+  await paid.page.getByRole("link", { name: "Cookie settings" }).click();
+  await paid.page.getByRole("button", { name: "Decline" }).click();
+  assert.equal(await paid.entry(), null);
+
+  if (process.env.EGBE_FIRST_ENTRY_BROWSER_FIXTURE) {
+    await writeFile(process.env.EGBE_FIRST_ENTRY_BROWSER_FIXTURE, JSON.stringify({ initial, returned, fresh }));
+  }
 });
 
 test("a Docs referral grant does not authorize or restore Website trackers", async (t) => {

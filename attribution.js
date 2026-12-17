@@ -7,6 +7,7 @@
    to it. Without consent links stay as they are and nothing is stored or read back. */
 (function () {
   var COOKIE = "egbe_first_touch";
+  var PUBLIC_ENTRY_COOKIE = "egbe_first_public_entry";
   var HANDOFF = "egbe_entry";
   var KEEP_FOR = 180 * 24 * 60 * 60; // seconds, as long as a consent choice
   var HANDOFF_AGE = 10 * 60 * 1000;
@@ -27,6 +28,7 @@
   var consented = false;
   var remembered = null;
   var rememberedConsentTime = null;
+  var observedPublicConsentTime = null;
 
   // Egbe's own sites (egbe.ai, docs, dashboard) never count as where a visitor came from.
   function ownHost(host) {
@@ -135,14 +137,14 @@
     } catch (e) { return null; }
   }
 
-  function stored() {
+  function stored(name = COOKIE) {
     if (!mayUseAttribution()) return null;
     try {
       var pair = document.cookie.split("; ").filter(function (part) {
-        return part.indexOf(COOKIE + "=") === 0;
+        return part.indexOf(name + "=") === 0;
       })[0];
       if (!pair) return null;
-      var touch = JSON.parse(decodeURIComponent(pair.slice(COOKIE.length + 1)));
+      var touch = JSON.parse(decodeURIComponent(pair.slice(name.length + 1)));
       return typeof touch === "object" && freshTouch(touch) ? touch : null;
     } catch (e) {
       return null;
@@ -158,7 +160,7 @@
 
   // `exp` (epoch ms) is set when the first touch is kept, so rewriting the
   // cookie (to add the visitor ID) never extends its life.
-  function store(touch) {
+  function store(touch, name = COOKIE) {
     var left = consentLeft();
     if (typeof touch.exp === "number") left = Math.min(left, Math.floor((touch.exp - Date.now()) / 1000));
     else {
@@ -172,7 +174,7 @@
       : "";
     var secure = location.protocol === "https:" ? "; Secure" : "";
     document.cookie =
-      COOKIE +
+      name +
       "=" +
       encodeURIComponent(JSON.stringify(touch)) +
       domain +
@@ -183,6 +185,46 @@
   }
 
   var visit = thisVisit();
+
+  function paidArrival() {
+    return Boolean(visit.gclid || visit.fbclid || visit.msclkid || visit.ttclid ||
+      /^(?:cpc|ppc|cpm|cpv|paidsearch|paidsocial|paid(?:[-_][a-z0-9]+)*)$/i.test(visit.utm_medium || ""));
+  }
+
+  function internalNavigation() {
+    try { return ownHost(new URL(document.referrer).hostname); }
+    catch (e) { return false; }
+  }
+
+  function rememberPublicEntry(earlierCampaign) {
+    if (!canHandoff()) return;
+    var consentTime = window.egbeAttributionConsentTime?.();
+    if (!consentTime || consentTime === observedPublicConsentTime) return;
+    observedPublicConsentTime = consentTime;
+    var navigation = window.performance?.getEntriesByType("navigation")[0]?.type;
+    if (navigation === "reload" || navigation === "back_forward") return;
+
+    var entry = stored(PUBLIC_ENTRY_COOKIE);
+    var seenAt = new Date().toISOString();
+    var paid = paidArrival();
+    if (entry) {
+      // The public page provides a real incoming referrer. Dashboard links may replay a saved one.
+      if (visit.egbe_ref && !paid && Date.parse(seenAt) > Date.parse(entry.seen_at)) {
+        entry.later_referral = { egbe_ref: visit.egbe_ref, seen_at: seenAt };
+        store(entry, PUBLIC_ENTRY_COOKIE);
+      }
+      return;
+    }
+    // A surviving grant without its entry cannot establish when this browser first arrived.
+    if (!window.egbeStartedAttributionGrant?.() || earlierCampaign || internalNavigation()) return;
+    store({
+      landing_path: canonicalEntryPath() || null,
+      seen_at: seenAt,
+      egbe_ref: visit.egbe_ref || null,
+      paid: paid,
+      campaign: hasTags(visit),
+    }, PUBLIC_ENTRY_COOKIE);
+  }
 
   // This visit's tags win: they are the campaign that led to this click. A visit without
   // tags falls back to the kept first touch, then to whatever this visit has.
@@ -284,6 +326,7 @@
     try {
       var kept = stored();
       var first = kept || localFirstTouch() || incomingEntry();
+      rememberPublicEntry(first);
       if (!first && !empty(visit)) {
         first = { ...visit, seen_at: new Date().toISOString() };
         var path = canonicalEntryPath();
