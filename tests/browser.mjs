@@ -721,5 +721,11 @@ test("budget example and method remain usable without JavaScript", async t => {
   await page.goto(base + budgetPath);
   assert.ok(await page.getByText("Work it out by hand").isVisible());
   assert.ok(await page.getByText(/One more cent takes you/).isVisible());
+  const source = page.locator(".method").getByRole("link", { name: /method, code and tests in Egbe Labs/ });
+  assert.ok(await source.isVisible());
+  assert.equal(
+    await source.getAttribute("href"),
+    "https://github.com/egbe-ai/egbe-labs/tree/38ace1e3f860bc3c848a08c51e39ad9116e2addb/tools/google-ads-budget-calculator"
+  );
   assert.equal(await page.locator("#inputs").isVisible(), false);
 });
