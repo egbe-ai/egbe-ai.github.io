@@ -232,31 +232,35 @@ export function LandingContent() {
         </div>{"\n    "}
     </section>{"\n\n    "}
 
-    {/* Pricing: one card. $0 to start, 15% on paid usage, and one line of extras. */}{"\n    "}
-    <section className={"section"} id={"pricing"}>{"\n        "}
-        <div className={"wrap"}>{"\n            "}
-            <div className={"head"}>{"\n                "}
-                <span className={"label"}>{"Pricing"}</span>{"\n                "}
-                <h2><span className={"dim blk"}>{"One plan."}</span><span className={"blk"}>{"Free to start, pay as you go."}</span></h2>{"\n                "}
-                <p>{"No subscription and no card to sign up."}</p>{"\n            "}
-            </div>{"\n            "}
-            <div className={"plan is-one"}>{"\n                "}
-                <div className={"plan-half"}>{"\n                    "}
-                    <div className={"plan-fig"}>{"$0"}</div>{"\n                    "}
-                    <p className={"plan-cap"}>{"to connect your agent and plan your first campaign."}</p>{"\n                "}
-                </div>{"\n                "}
-                <div className={"plan-half"}>{"\n                    "}
-                    <div className={"plan-fig"}>{"15%"}</div>{"\n                    "}
-                    <p className={"plan-cap"}>{"service fee on paid usage: ad spend, research and outreach."}</p>{"\n                "}
-                </div>{"\n                "}
-                <p className={"plan-foot"}><span>{"$10 welcome credit, valid for 30 days"}</span><i aria-hidden={"true"}>{"·"}</i><span>{"Egbe takes 0% of your revenue"}</span></p>{"\n            "}
-            </div>{"\n            "}
-            <p className={"plan-links"}><a className={"link"} href={"/terms/#wallet"}>{"Pricing details"}</a></p>{"\n            "}
-            <div className={"actions"}>{"\n                "}
-                <a href={"#top"} className={"btn btn-accent btn-lg"} data-install-open={""} data-umami-event={"pricing_install_with_agent"}>{"Install with your agent"}</a>{"\n                "}
-                <a href={"https://calendly.com/azamat-khalilov-egbe/30min"} className={"btn btn-line btn-lg"} target={"_blank"} rel={"noopener"} data-umami-event={"pricing_book_demo"}>{"Book a demo"}</a>{"\n            "}
-            </div>{"\n        "}
-        </div>{"\n    "}
+    {/* Pricing: one card. What $0 gets you, then the two fees. Details live on /pricing/. */}
+    <section className={"section"} id={"pricing"}>
+        <div className={"wrap"}>
+            <div className={"head"}>
+                <span className={"label"}>{"Pricing"}</span>
+                <h2><span className={"dim blk"}>{"Free to start."}</span><span className={"blk"}>{"Pay when you use our services."}</span></h2>
+            </div>
+            <div className={"plan"}>
+                <div className={"plan-main"}>
+                    <div className={"plan-fig"}>{"$0"}<span>{"to start"}</span></div>
+                    <ul className={"plan-list"}>
+                        <li>{"Playbooks to find customers"}</li>
+                        <li>{"Skills to run ads and outreach"}</li>
+                        <li>{"Loops that repeat what works"}</li>
+                        <li>{"Landing pages with hosting"}</li>
+                        <li>{"Signup and sales tracking"}</li>
+                        <li>{"Ready-to-use ad accounts"}</li>
+                    </ul>
+                </div>
+                <div className={"plan-fees"}>
+                    <div className={"plan-fee"}><b>{"+15%"}</b><span>{"on ads, search and outreach you buy through Egbe"}</span></div>
+                    <div className={"plan-fee"}><b>{"0%"}</b><span>{"of your sales"}</span></div>
+                </div>
+            </div>
+            <div className={"actions"}>
+                <a href={"https://dashboard.egbe.ai/"} className={"btn btn-accent btn-lg"} data-umami-event={"pricing_get_credit"}>{"Get $10 to try it "}<span aria-hidden={"true"}>{"→"}</span></a>
+            </div>
+            <p className={"plan-links"}><a className={"link"} href={"/pricing/"} data-umami-event={"pricing_details"}>{"Pricing details"}</a></p>
+        </div>
     </section>{"\n\n    "}
 
     {/* Mission */}{"\n    "}
@@ -296,7 +300,7 @@ export function LandingContent() {
 </details>{"\n"}
 <details>{"\n    "}
     <summary>{"How much does a first test cost?"}</summary>{"\n    "}
-    <p>{"You set the budget. Your agent proposes a small test and you approve it. The spend comes from your Wallet with a 15% service fee, and a new founder starts with a $10 welcome credit."}</p>{"\n"}
+    <p>{"You set the budget. Your agent proposes a small test and you approve it. You pay the price of the ads or data plus 15%, and your first business starts with a $10 credit."}</p>{"\n"}
 </details>{"\n"}
 <details>{"\n    "}
     <summary>{"Will my agent spend money or publish anything without asking?"}</summary>{"\n    "}
@@ -388,6 +392,7 @@ export function LandingFooter() {
             <a href={"https://x.com/Egbe_ai"} target={"_blank"} rel={"noopener"}>{"X"}</a>{"\n            "}
             <a href="/blog/">Blog</a>
             <a href="https://scan.egbe.ai/?utm_source=egbe.ai&utm_medium=referral&utm_campaign=footer" target="_blank" rel="noopener" data-scan-link="" data-umami-event="footer_scan_open">Free growth scan</a>
+            <a href={"/pricing/"}>{"Pricing"}</a>{"\n            "}
             <a href={"/career/"}>{"Careers"}</a>{"\n            "}
             <a href={"/privacy/"}>{"Privacy"}</a>{"\n            "}
             <a href={"/terms/"}>{"Terms"}</a>{"\n            "}

@@ -5,7 +5,7 @@ import { siteUrl } from "../lib/site";
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["/", "/blog/", "/career/", "/privacy/", "/terms/"];
+  const pages = ["/", "/blog/", "/career/", "/pricing/", "/privacy/", "/terms/"];
   return [
     ...pages.map((path) => ({ url: siteUrl + path })),
     ...posts.map((post) => ({

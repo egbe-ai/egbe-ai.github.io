@@ -15,7 +15,7 @@ test("original routes, promo redirect, public verification and assets survive ex
   for (const path of [
     "CNAME", ".nojekyll", ".well-known/glama.json", ".well-known/mcp-registry-auth",
     "attribution.js", "consent.js", "iia/index.html", "career/index.html",
-    "career/ai-engineer/index.html", "privacy/index.html", "research/index.html", "terms/index.html", "t/index.html", "x/index.html", "y/index.html", "logos/index.html",
+    "career/ai-engineer/index.html", "pricing/index.html", "privacy/index.html", "research/index.html", "terms/index.html", "t/index.html", "x/index.html", "y/index.html", "logos/index.html",
   ]) {
     assert.equal(await get(`out/${path}`), await get(path), path);
   }
