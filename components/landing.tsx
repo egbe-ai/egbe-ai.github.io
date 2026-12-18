@@ -252,7 +252,7 @@ export function LandingContent() {
                     </ul>
                 </div>
                 <div className={"plan-fees"}>
-                    <div className={"plan-fee"}><b>{"+15%"}</b><span>{"on paid services like ads, search and outreach"}</span></div>
+                    <div className={"plan-fee"}><b>{"+15%"}</b><span>{"on ads, search and outreach you buy through Egbe"}</span></div>
                     <div className={"plan-fee"}><b>{"0%"}</b><span>{"of your sales"}</span></div>
                 </div>
             </div>
