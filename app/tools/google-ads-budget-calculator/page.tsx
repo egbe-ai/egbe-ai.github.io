@@ -246,6 +246,11 @@ export default function Calculator() {
             See why the daily average can exceed your plan.
           </a>
         </p>
+        <p>
+          <a href="https://github.com/egbe-ai/egbe-labs/tree/38ace1e3f860bc3c848a08c51e39ad9116e2addb/tools/google-ads-budget-calculator">
+            View the method, code and tests in Egbe Labs
+          </a>
+        </p>
         <h2>Review the plan with your agent</h2>
         <p>
           The numbers stay in this page. You can copy the brief yourself. The calculator cannot check an
