@@ -531,6 +531,14 @@ test("GitHub Pages fallback keeps promo redirects and search attribution", async
   assert.equal(threads.searchParams.get("utm_campaign"), "profile");
   assert.equal(threads.searchParams.get("utm_content"), "link_in_bio");
 
+  await page.goto(base + "/i/");
+  await page.waitForURL(base + "/?**");
+  const instagram = new URL(page.url());
+  assert.equal(instagram.pathname, "/");
+  assert.equal(instagram.searchParams.get("utm_source"), "instagram");
+  assert.equal(instagram.searchParams.get("utm_campaign"), "profile");
+  assert.equal(instagram.searchParams.get("utm_content"), "link_in_bio");
+
   await page.goto(base + "/y/");
   await page.waitForURL(base + "/?**");
   const youtube = new URL(page.url());
