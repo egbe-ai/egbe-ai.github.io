@@ -273,11 +273,13 @@ body:has(#egbe-consent) .scan-card, .scan-card.at-footer:not(:focus-within) { di
 .scan-card .btn { width: 100%; margin-top: 14px; }
 .scan-card-note { margin-top: 10px; color: var(--ink-3); font-size: 0.875rem; text-align: center; }
 
+@media (max-width: 1040px) {
+    .nav .wrap { gap: clamp(8px, 2.5vw, 24px); }
+    .nav-links { margin: 0 0 0 auto; gap: 14px; }
+    .nav-links a:not(.nav-blog, .nav-tools) { display: none; }
+    .nav-blog, .nav-tools { display: inline-flex; align-items: center; min-height: 44px; }
+}
 @media (max-width: 960px) {
-    .nav .wrap { gap: clamp(12px, 4vw, 36px); }
-    .nav-links { margin: 0 0 0 auto; }
-    .nav-links a:not(.nav-blog) { display: none; }
-    .nav-blog { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 8px; }
     .chapter, .faq-grid { grid-template-columns: 1fr; }
     .chapter:nth-child(even) .chapter-copy { order: 0; }
     .catalog, .plan { grid-template-columns: 1fr; max-width: 600px; margin: 0 auto; }

@@ -68,3 +68,24 @@ test("blog pages are discoverable and their structured data matches the article"
   assert.doesNotMatch(sitemap, /\/p\/|\/iia\/|\/research\/|\/i\/|\/t\/|\/x\/|\/y\/|\/404|\.well-known|\/career\/ai-engineer/);
   assert.ok(robots.includes(`Sitemap: ${site}/sitemap.xml`));
 });
+
+test("tools have static discovery, calculation guidance and no session recorder", async () => {
+  const catalog = "/tools/";
+  const calculator = catalog + "google-ads-budget-calculator/";
+  const [home, hub, tool, sitemap] = await Promise.all(
+    ["index.html", catalog.slice(1) + "index.html", calculator.slice(1) + "index.html", "sitemap.xml"].map(file => get("out/" + file))
+  );
+  assert.match(home, /href="\/tools\/">Tools/);
+  assert.ok(hub.includes('href="' + calculator + '"'));
+  assert.ok(hub.includes('href="https://scan.egbe.ai/"'));
+  for (const [path, html] of [[catalog, hub], [calculator, tool]]) {
+    assert.ok(html.includes('rel="canonical" href="' + site + path + '"'));
+    assert.equal(sitemap.split('<loc>' + site + path + '</loc>').length, 2);
+    assert.doesNotMatch(html, /recorder\.js|googletagmanager|Private preview|noindex/i);
+    assert.match(html, /data-auto-track="false"/);
+    assert.match(html, /name="description"/);
+  }
+  assert.ok(tool.includes('href="/tools/"'));
+  assert.ok(tool.includes("Work it out by hand") && tool.includes("$22.72") && tool.includes("$30.01"));
+  assert.equal(await get("out/tools/ads-budget.js"), await get("public/tools/ads-budget.js"));
+});
