@@ -48,6 +48,8 @@
   function publicPath(path) {
     if (typeof path !== "string" || path.length > 200) return "";
     if (path === "/") return path;
+    // Keep tool entries limited to the public catalog and published calculators.
+    if (/^\/tools(?:\/google-ads-budget-calculator)?\/?$/.test(path)) return path.replace(/\/$/, "");
     return /^\/(?:blog|start|agents|concepts|guides|infrastructure|events|reference)(?:\/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*\/?$/.test(path)
       ? path.replace(/\/$/, "") : "";
   }

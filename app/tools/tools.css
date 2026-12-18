@@ -1,0 +1,257 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  --ink: #1b1c2e;
+  --muted: #54566b;
+  --stroke: #e3e5ee;
+  --accent: #4153d4;
+  --mint: #a3f3d9;
+  margin: 0;
+  background: #f6f7fc;
+  color: var(--ink);
+  font:
+    16px/1.5 Figtree,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.wrap {
+  max-width: 1150px;
+  margin: auto;
+  padding: 0 36px;
+}
+header {
+  background: white;
+  border-bottom: 1px solid var(--stroke);
+}
+header .wrap,
+.row,
+.head,
+footer.wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+header .wrap {
+  height: 68px;
+}
+nav,
+footer.wrap {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+footer.wrap {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  margin-top: 40px;
+  padding-block: 24px;
+  border-top: 1px solid var(--stroke);
+  font-size: 14px;
+}
+a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+header a,
+footer a {
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 500;
+}
+a:hover {
+  text-decoration: underline;
+}
+a.brand {
+  color: var(--ink);
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+.brand span,
+h1 span {
+  color: #5266eb;
+}
+:focus-visible {
+  outline: 3px solid #bd5600;
+  outline-offset: 4px;
+}
+.skip:not(:focus) {
+  position: absolute;
+  clip-path: inset(100%);
+}
+.skip:focus {
+  display: inline-block;
+  padding: 10px;
+}
+.backlink {
+  display: inline-block;
+  margin-top: 24px;
+  text-decoration: none;
+  font-size: 15px;
+}
+.catalog {
+  max-width: 980px;
+  margin: 62px auto;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+.catalog h1 {
+  font-size: clamp(36px, 5vw, 62px);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+}
+.catalog > p {
+  font-size: 19px;
+  margin-top: 14px;
+  color: var(--muted);
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 36px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 14px 26px;
+  border: 1px solid var(--stroke);
+  border-radius: 26px;
+  color: var(--ink);
+  background: white;
+  text-decoration: none;
+  box-shadow: 0 10px 24px #1b1c2e06;
+}
+.card:hover {
+  border-color: #9da9ff;
+  text-decoration: none;
+}
+.card h2 {
+  font-size: clamp(23px, 2.4vw, 28px);
+  letter-spacing: -0.035em;
+  margin: 22px 12px 6px;
+  line-height: 1.15;
+}
+.card p {
+  margin: 4px 12px 24px;
+  color: var(--muted);
+  flex: 1;
+}
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  align-self: flex-start;
+  font-weight: 600;
+  padding: 11px 20px;
+  border-radius: 30px;
+  background: #4153d4;
+  color: white;
+  text-decoration: none;
+}
+.card .action {
+  margin: 0 12px;
+}
+.card:hover .action,
+.action:hover {
+  background: #2939ae;
+}
+.preview {
+  display: grid;
+  place-items: center;
+  min-height: 235px;
+  border-radius: 16px;
+  background: radial-gradient(ellipse at 75% 100%, #c3ccff, transparent 75%), #eceefd;
+}
+.sample {
+  width: min(85%, 274px);
+  padding: 20px 24px;
+  border-radius: 16px;
+  background: #202345;
+  color: #e2e4ff;
+  box-shadow: 0 18px 30px -15px #20234560;
+}
+.sample span {
+  font:
+    12px/1.5 "DM Mono",
+    monospace;
+}
+.sample strong {
+  display: block;
+  font-size: 36px;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+  color: var(--mint);
+}
+.sample small {
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+.split {
+  height: 8px;
+  border-radius: 10px;
+  margin: 6px 0 10px;
+  background: linear-gradient(90deg, var(--mint) 75.73%, #f8bf82 75.73% 92.4%, #aeaafa 92.4%);
+}
+.scan {
+  background: radial-gradient(ellipse at 25% 80%, #b1e9da, transparent 75%), #e3f7f2;
+}
+.scan .sample {
+  background: white;
+  color: var(--ink);
+  padding-block: 14px;
+}
+.scan .sample > span {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--accent);
+}
+.scan-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-top: 1px solid var(--stroke);
+  padding-block: 4px;
+  font-weight: 500;
+}
+.scan-row span {
+  color: #226e57;
+}
+@media (max-width: 800px) {
+  .wrap {
+    max-width: 610px;
+    padding-inline: 16px;
+  }
+  header .wrap {
+    height: 58px;
+  }
+  nav,
+  footer.wrap {
+    gap: 16px;
+  }
+  .cards {
+    grid-template-columns: 1fr;
+    margin-top: 24px;
+  }
+  .catalog {
+    margin-block: 36px;
+  }
+  .catalog > p {
+    font-size: 17px;
+  }
+  .preview {
+    min-height: 215px;
+  }
+  .sample {
+    padding-inline: 14px;
+  }
+}

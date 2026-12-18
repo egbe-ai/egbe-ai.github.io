@@ -607,3 +607,119 @@ test("the planning study keeps figures and downloads readable on mobile and supp
   await cta.click();
   assert.equal(staticPage.url(), "https://dashboard.egbe.ai/");
 });
+
+const toolsPath = "/tools/";
+const budgetPath = toolsPath + "google-ads-budget-calculator/";
+
+test("budget calculator works at phone width, with keyboard, rounding, missing costs and holds", async t => {
+  const { page } = await openPage(t, { timezoneId: "Europe/Lisbon", viewport: { width: 320, height: 640 } });
+  await page.goto(base + toolsPath);
+  await page.locator('a[href="' + budgetPath + '"]').click();
+  await page.getByRole("button", { name: "Decline" }).click();
+  const read = id => page.locator("#" + id).innerText();
+  await page.waitForFunction(() => document.getElementById("amount")?.textContent === "$22.72");
+  await page.locator("#jump").focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "sales");
+  const fields = ["buyers", "sales", "costs", "reserve", "risk", "target", "setup", "rate", "base", "limit"];
+  for (const [values, cap, amount, fee, status, next] of [
+    [[4,136,60,3,50,3,7,8,"media","total"], "$48.00", "$37.96", "$3.04", "Draft only", "$48.01"],
+    [[6,198,90,2,55,3,8,9,"both","total"], "$48.00", "$36.03", "$3.97", "Draft only", "$48.01"],
+    [[5,150,60,2,35,3,6,8,"unknown","total"], "$35.00", "Not available", "—", "Check inputs"],
+    [[4,144,68,3,39,3,5,"","unknown","total"], "$39.00", "Not available", "—", "Check inputs"],
+    [[5,135,55,2,27,2,3,0,"media","daily"], "$27.00", "$24.00", "$0.00", "On hold", "$27.01"],
+    [[4,112,52,1,26,2,3,0,"media","unknown"], "$26.00", "$23.00", "$0.00", "On hold", "$26.01"],
+    [[4,60,20,2,9.99,2,9.98,1,"media","unknown"], "$9.99", "No ad budget", "—", "On hold"],
+    [[4,112,112,1,26,2,3,0,"media","total"], "$0.00", "No ad budget", "—", "On hold"],
+  ]) {
+    for (const [i, id] of fields.entries()) {
+      const field = page.locator("#" + id);
+      if (i < 8) await field.fill(String(values[i]));
+      else await field.selectOption(values[i]);
+    }
+    assert.deepEqual(await Promise.all(["cap", "amount", "charge", "badge"].map(read)), [cap, amount, fee, status]);
+    if (next) assert.ok((await read("check")).includes("total to " + next));
+    const brief = await page.locator("#brief").inputValue();
+    assert.match(brief, /Do not access accounts, change settings, launch or spend/);
+    if (!next) assert.doesNotMatch(brief, /Ad ceiling/);
+    if (values[8] === "unknown") assert.equal(brief.split("Check what the fee applies to.").length, 2);
+    if (values[7] === "") assert.equal(brief.split("Fee rate missing.").length, 2);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  await page.locator("#clear").click();
+  assert.equal(await read("amount"), "Not available");
+  await page.locator("#reset").click();
+  assert.equal(await read("amount"), "$22.72");
+});
+
+test("tools only count consented events, keep inputs local and preserve the first published entry", async t => {
+  for (const landing of [toolsPath, budgetPath, "/tools/unlisted/", "/tools/mismatch/", "decline"]) {
+    const context = await browser.newContext({ timezoneId: "Europe/Lisbon" });
+    t.after(() => context.close());
+    const page = await context.newPage();
+    const external = [];
+    const site = "https://egbe.ai";
+    await context.route(/^https:\/\//, async route => {
+      const url = new URL(route.request().url());
+      if (url.origin === site) {
+        if (url.pathname === "/tools/unlisted/" || url.pathname === "/tools/mismatch/") {
+          const resp = await route.fetch({ url: base + toolsPath });
+          const html = await resp.text();
+          return route.fulfill({ contentType: "text/html", body: url.pathname === "/tools/unlisted/"
+            ? html.replace('rel="canonical" href="https://egbe.ai/tools/"', 'rel="canonical" href="https://egbe.ai/tools/unlisted/"')
+            : html });
+        }
+        return route.fulfill({ response: await route.fetch({ url: base + url.pathname + url.search }) });
+      }
+      external.push(url.hostname + url.pathname);
+      const tracker = url.hostname === "analytics.hz.egbe.dev" && url.pathname === "/script.js";
+      return route.fulfill({ contentType: url.hostname === "fonts.googleapis.com" ? "text/css" : "text/javascript",
+        body: tracker ? "window.events=[];window.umami={track(...args){window.events.push(args)}}" : "" });
+    });
+    const entry = async () => {
+      const cookie = (await context.cookies(site)).find(c => c.name === "egbe_first_public_entry");
+      return cookie ? JSON.parse(decodeURIComponent(cookie.value)) : null;
+    };
+    const decline = landing === "decline";
+    await page.goto(site + (decline ? budgetPath : landing) + "?utm_source=guide", { referer: "https://chatgpt.com/" });
+    await page.getByRole("button", { name: decline ? "Decline" : "Accept" }).click();
+    if (landing === toolsPath) await page.locator('a[href="' + budgetPath + '"]').click();
+    if (!decline) await page.waitForFunction(() => window.events?.length > 0);
+    if (landing.includes("unlisted") || landing.includes("mismatch")) {
+      assert.equal((await entry())?.landing_path, null);
+      continue;
+    }
+    assert.equal((await entry())?.landing_path, decline ? undefined : landing.slice(0, -1));
+    if (!decline) assert.deepEqual(await page.evaluate(() => window.events), [[]]);
+    const address = page.url();
+    const requests = [];
+    page.on("request", r => requests.push(r.url()));
+    await page.locator("#sales").fill("835.17");
+    await page.locator("#sales").fill("835.18");
+    await page.locator("#agent").click();
+    await page.locator("#brief").waitFor();
+    assert.equal(page.url(), address);
+    // The attribution script adds the handoff during the click, not at render.
+    // Block navigation so this never reaches a real account.
+    await page.locator("#dashboard").evaluate(a => a.addEventListener("click", e => e.preventDefault()));
+    await page.locator("#dashboard").click();
+    const href = await page.locator("#dashboard").getAttribute("href");
+    if (decline) assert.equal(href, "https://dashboard.egbe.ai/");
+    else assert.equal(JSON.parse(new URL(href).searchParams.get("egbe_entry")).landing_path, landing.slice(0,-1));
+    const saved = await page.evaluate(() => JSON.stringify([localStorage, sessionStorage, document.cookie, location.href, Array.from(document.links, a => a.href)]));
+    assert.doesNotMatch(saved + href, /835\.1[78]|22\.72|Review this Google Ads test/);
+    assert.deepEqual(requests, []);
+    assert.deepEqual(await page.evaluate(() => window.events || []), decline ? [] :
+      [[], ["tools_ads_start"], ["tools_ads_calculate"], ["tools_ads_brief"], ["tools_ads_dashboard"]]);
+    assert.ok(!external.some(path => path.includes("recorder.js") || (decline && path.includes("analytics.hz.egbe.dev"))));
+  }
+});
+
+test("budget example and method remain usable without JavaScript", async t => {
+  const { page } = await openPage(t, { javaScriptEnabled: false });
+  await page.goto(base + budgetPath);
+  assert.ok(await page.getByText("Work it out by hand").isVisible());
+  assert.ok(await page.getByText(/One more cent takes you/).isVisible());
+  assert.equal(await page.locator("#inputs").isVisible(), false);
+});

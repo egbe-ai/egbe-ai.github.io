@@ -26,6 +26,7 @@ export function LandingHeader() {
             <a href={"#pricing"}>{"Pricing"}</a>{"\n            "}
             <a href={"#mission"}>{"Mission"}</a>{"\n            "}
             <a href={"#team"}>{"Team"}</a>{"\n            "}
+            <a className="nav-tools" href="/tools/">Tools</a>
             <a className="nav-blog" href="/blog/">Blog</a>{"\n        "}
         </nav>{"\n        "}
         <a href={"https://dashboard.egbe.ai"} className={"btn btn-accent btn-sm"} data-umami-event={"nav_start_building"}>{"Sign up"}</a>{"\n    "}
@@ -391,6 +392,7 @@ export function LandingFooter() {
             <a href={"https://www.linkedin.com/company/egbe-ai/"} target={"_blank"} rel={"noopener"}>{"LinkedIn"}</a>{"\n            "}
             <a href={"https://x.com/Egbe_ai"} target={"_blank"} rel={"noopener"}>{"X"}</a>{"\n            "}
             <a href="/blog/">Blog</a>
+            <a href="/tools/">Tools</a>
             <a href="https://scan.egbe.ai/?utm_source=egbe.ai&utm_medium=referral&utm_campaign=footer" target="_blank" rel="noopener" data-scan-link="" data-umami-event="footer_scan_open">Free growth scan</a>
             <a href={"/pricing/"}>{"Pricing"}</a>{"\n            "}
             <a href={"/career/"}>{"Careers"}</a>{"\n            "}
