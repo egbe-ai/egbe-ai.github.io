@@ -241,7 +241,7 @@ export function LandingContent() {
             </div>
             <div className={"plan"}>
                 <div className={"plan-main"}>
-                    <div className={"plan-fig"}>{"$0"}</div>
+                    <div className={"plan-fig"}>{"$0"}<span>{"to start"}</span></div>
                     <ul className={"plan-list"}>
                         <li>{"Playbooks to find customers"}</li>
                         <li>{"Skills to run ads and outreach"}</li>
