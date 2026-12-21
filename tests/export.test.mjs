@@ -15,7 +15,7 @@ test("original routes, promo redirect, public verification and assets survive ex
   for (const path of [
     "CNAME", ".nojekyll", ".well-known/glama.json", ".well-known/mcp-registry-auth",
     "attribution.js", "consent.js", "iia/index.html", "career/index.html",
-    "career/ai-engineer/index.html", "pricing/index.html", "privacy/index.html", "research/index.html", "terms/index.html", "i/index.html", "t/index.html", "x/index.html", "y/index.html", "logos/index.html",
+    "career/ai-engineer/index.html", "pricing/index.html", "privacy/index.html", "research/index.html", "terms/index.html", "g/index.html", "i/index.html", "t/index.html", "x/index.html", "y/index.html", "logos/index.html",
   ]) {
     assert.equal(await get(`out/${path}`), await get(path), path);
   }
@@ -65,7 +65,7 @@ test("blog pages are discoverable and their structured data matches the article"
   assert.equal(breadcrumbs.itemListElement.at(-1).item, site + articlePath);
   assert.ok(sitemap.includes(`<loc>${site}${articlePath}</loc>`));
   assert.ok(sitemap.includes(`<loc>${site}/blog/</loc>`));
-  assert.doesNotMatch(sitemap, /\/p\/|\/iia\/|\/research\/|\/i\/|\/t\/|\/x\/|\/y\/|\/404|\.well-known|\/career\/ai-engineer/);
+  assert.doesNotMatch(sitemap, /\/p\/|\/iia\/|\/research\/|\/g\/|\/i\/|\/t\/|\/x\/|\/y\/|\/404|\.well-known|\/career\/ai-engineer/);
   assert.ok(robots.includes(`Sitemap: ${site}/sitemap.xml`));
 });
 
