@@ -1,3 +1,4 @@
+import styles from "./comparison.module.css";
 import type { Post } from "../../lib/blog";
 import { dashboardUrl } from "../../lib/site";
 import { getPlanFigures, media, planSlug } from "./plan-figures";
@@ -27,7 +28,8 @@ export const onePlan: Post = {
   description: "Drafts 20 and 100 earned the same six scores. One of the first things we’d build came from draft 57.",
   category: "Egbe Labs",
   publishedAt: "2026-12-14",
-  minutes: 7,
+  modifiedAt: "2026-12-21",
+  minutes: 10,
   cover: {
     url: media + "/cover.png",
     illustration: media + "/cover.svg",
@@ -106,6 +108,25 @@ function Article() {
           <p>Three of the four edits that shortened the plan left more matches than before. The biggest cut, run 57, took the count from 52 to 56.</p>
           {figures.cuts}
         </details>
+        <h3>Should we build a way to move old flashcards?</h3>
+        <p>Suppose you have time for one more task before the pilot. You could check when a learner sees a difficult question again, or write code to move old flashcards onto the new schedule. <strong>We’d check the schedule first.</strong> We can show exactly what the learner should see on the next visit. We still need evidence that anyone could have saved the old pair.</p>
+        <p>Try it on paper. Make Monday the review day. A learner knows how to say “by card” in Portuguese but gets “in cash” wrong. Write those two answers on separate slips. Which ones go back in Monday’s pile?</p>
+        <table role="table" className={styles.comparison}>
+          <caption>How the flashcard schedule changed across three drafts</caption>
+          <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Plan</th><th role="columnheader" scope="col">What changed</th><th role="columnheader" scope="col">What to check next</th></tr></thead>
+          <tbody role="rowgroup">
+            <tr role="row"><th role="rowheader" scope="row"><a href="https://github.com/egbe-ai/egbe-labs/blob/3d431dd638ef49a81c3e08707659225856692c0d/studies/one-plan-100-codex-runs/data/planner-history/056.md?plain=1#L97-L98" target="_blank" rel="noopener">Draft 56, lines 97–98</a></th><td role="cell"><span aria-hidden="true">What changed</span>One question covers both payment methods in two turns. Both answers have to be right on the first try for the pair to move forward.</td><td role="cell"><span aria-hidden="true">What to check next</span>Put both slips back for Monday’s next session. Does the learner have to repeat the answer they already knew?</td></tr>
+            <tr role="row"><th role="rowheader" scope="row"><a href="https://github.com/egbe-ai/egbe-labs/blob/3d431dd638ef49a81c3e08707659225856692c0d/studies/one-plan-100-codex-runs/data/planner-history/062.md?plain=1#L191" target="_blank" rel="noopener">Draft 62, line 191</a></th><td role="cell"><span aria-hidden="true">What changed</span>Each answer gets its own date. Start both due Monday with a one-day interval. Get “by card” right first. Miss “in cash” in a separate session that day.</td><td role="cell"><span aria-hidden="true">What to check next</span>Move “by card” ahead three days to Thursday. Keep “in cash” due Monday. When you retry cash, check that the card payment date stays Thursday.</td></tr>
+            <tr role="row"><th role="rowheader" scope="row"><a href="https://github.com/egbe-ai/egbe-labs/blob/3d431dd638ef49a81c3e08707659225856692c0d/studies/one-plan-100-codex-runs/data/planner-history/100.md?plain=1#L253" target="_blank" rel="noopener">Draft 100, line 253</a></th><td role="cell"><span aria-hidden="true">What changed</span>The plan still tells an engineer how to split an old pair. Once the pair is closed, both answers inherit its shared schedule once.</td><td role="cell"><span aria-hidden="true">What to check next</span>Find a shipped version that saved the pair and a de-identified example of that save before assigning the work.</td></tr>
+          </tbody>
+        </table>
+        <p>To reproduce the comparison, open the <a href="https://github.com/egbe-ai/egbe-labs/blob/3d431dd638ef49a81c3e08707659225856692c0d/studies/one-plan-100-codex-runs/data/RUNS.MD?plain=1#L61" target="_blank" rel="noopener">Egbe Labs log at run 56</a> and read down to <a href="https://github.com/egbe-ai/egbe-labs/blob/3d431dd638ef49a81c3e08707659225856692c0d/studies/one-plan-100-codex-runs/data/RUNS.MD?plain=1#L67" target="_blank" rel="noopener">run 62</a>. The log tells you when the schedule changed. Open the two drafts in the table and trace the first wrong answer. You should end up with <strong>two answers due Monday under the first rule and one under the second</strong>. That’s a difference you can check without asking Codex for another rewrite.</p>
+        <p>Now look at <a href="https://github.com/egbe-ai/egbe-labs/blob/3d431dd638ef49a81c3e08707659225856692c0d/studies/one-plan-100-codex-runs/data/planner-history/100.md?plain=1#L307" target="_blank" rel="noopener">the proposed migration test</a>. It even covers someone who stopped between turns. The app stayed unchanged during these runs. A detailed test for an old save tells us how to handle it if we find one. It can’t establish that a released app ever wrote one.</p>
+        <p>We’d leave that migration out of the pilot. If a release record and a matching save turn up, reopen the decision. Try the update twice on a copy and check that the second pass leaves both dates alone. Meanwhile, keep the separate check for a real half-finished lesson.</p>
+        <h3>What equal scores missed</h3>
+        <p>Open the <a href="/blog-media/one-plan-100-codex-runs/scores.tsv" download>ratings table</a> and compare rows 50 and 75. Both read <strong>3, 4, 4, 2, 2, 3</strong> across the six criteria. Neither of the next two examples has its own row.</p>
+        <p>In <a href="https://github.com/egbe-ai/egbe-labs/blob/3d431dd638ef49a81c3e08707659225856692c0d/studies/one-plan-100-codex-runs/data/planner-history/061.md?plain=1#L90" target="_blank" rel="noopener">draft 61</a>, a beginner could repeat the tea and juice order from rehearsal. In <a href="https://github.com/egbe-ai/egbe-labs/blob/3d431dd638ef49a81c3e08707659225856692c0d/studies/one-plan-100-codex-runs/data/planner-history/068.md?plain=1#L97" target="_blank" rel="noopener">draft 68</a>, the café test asked for a new combination with lemonade. If we’d looked only at the two scored drafts, we’d have missed a reason to change what we tested.</p>
+        <p>We can read the lesson to see whether it gives away the answer. Would a beginner who practiced tea and juice manage tea and lemonade without a hint? That’s where we’d put down the plan and prepare a trial. The scores tell us nothing about how many people would succeed.</p>
       </section>
 
       <section id="pilot">
@@ -120,7 +141,8 @@ function Article() {
           <div><dt>Decide what would earn a second topic.</dt><dd>Before the pilot, agree on the minimum gain in unaided completions and the extra time you’ll accept. Compare completion rates across everyone assigned to each group. Track retries and missed follow-ups separately.</dd></div>
         </dl>
         <h3>A prompt for your next planning session</h3>
-        <PlanPrompt>Read the release brief and the list of what’s live. Name one decision that still blocks the pilot. Quote the evidence. If an old feature needs support, show me a released version and a saved example. Flag anything you can’t verify. Propose the smallest change, one acceptance test and what can wait. If we need a customer or a working prototype to answer the question, leave the plan unchanged and describe that test.</PlanPrompt>
+        <p>Before sharing a brief, <a href="/blog/bring-your-own-ai-agent/#verify-your-setup">check which business and folder your agent is using</a>. Then give it the two rules below. You can compare the reply with the Monday exercise before trying the same question on your own plan.</p>
+        <PlanPrompt>{"Draft a plan for one check using only the notes below. Leave the\nrelease brief unchanged.\n\nOur language app saves a lesson step and score. The app stayed the\nsame while the plan changed. We have no release record or saved\nexample for the proposed two-answer flashcard.\n\nIn draft 56 a mistake keeps the whole pair due today. In draft 62\nboth answers start due Monday with a one-day interval. A correct\nfirst answer for paying by card moves only that answer ahead three\ndays. Cash is wrong in a separate session on Monday and stays due\ntoday. Draft 100 still describes copying a closed pair’s shared\nschedule to both answers once.\n\nShow the due day for each answer under the first two rules. Choose\none check to do next, give its expected result and say what can wait.\nName the evidence that would reopen the migration decision. Keep the\nexisting lesson save separate. If the question needs a learner, say\nwhat to observe and leave the outcome unknown.\n\nReturn the plan in this reply. Do not open files, call services, run\ntests, contact anyone, spend money, publish or launch anything."}</PlanPrompt>
         <h3>How this applies to a marketing campaign</h3>
         <p>Imagine your agent suggests excluding everyone who received last month’s offer. Ask it to check the send log. If the campaign only existed in a draft, keep those people eligible. If it ran, use the actual recipient list. If the record is incomplete, flag the gap before launch.</p>
         <p><strong>What decision would one more edit change?</strong> That’s what we’d ask before run 101. For the café lesson, the next answer has to come from a beginner.</p>
@@ -139,9 +161,10 @@ function Article() {
       </section>
 
       <aside className="blog-article-cta" aria-label="Next step">
-        <h2>What would you test before draft 101?</h2>
-        <p>Would people planning a trip to Lisbon sign up for a lesson on ordering coffee in Portuguese?</p>
-        <p>With Egbe, your agent can build a landing page for your offer, run a small campaign on a budget you approve and track how many visitors sign up.</p>
+        <h2>What would you check before draft 101?</h2>
+        <p>Would people planning a trip to Lisbon sign up for a lesson on ordering coffee in Portuguese? Ask your agent for a plan like this.</p>
+        <p>“Draft a plan for one test of this lesson offer. Show how we’d count signups and what result would justify a second lesson. End the test after seven days, even if nobody signs up. Return the plan only. Don’t launch anything or spend money.”</p>
+        <p>The button opens Egbe Dashboard. Clicking it doesn’t start a test or authorize spending.</p>
         <a className="blog-button" href={dashboardUrl} data-umami-event="blog_one_plan_test_offer">Test your offer with Egbe</a>
       </aside>
     </>
