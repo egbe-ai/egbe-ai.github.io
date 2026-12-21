@@ -1,3 +1,5 @@
+import { PlanPrompt } from "./plan-prompt";
+import styles from "./comparison.module.css";
 import type { Post } from "../../lib/blog";
 import { dashboardUrl, docsUrl } from "../../lib/site";
 
@@ -20,7 +22,8 @@ export const byoa: Post = {
   description: "Use Claude Code, Codex or another AI agent with Egbe. Choose a workspace, connect the right business, and verify your setup before you run ads or outreach.",
   category: "Getting started",
   publishedAt: "2026-12-11",
-  minutes: 6,
+  modifiedAt: "2026-12-21",
+  minutes: 8,
   cover: {
     url: "/blog-media/bring-your-own-ai-agent.png",
     illustration: "/blog-media/bring-your-own-ai-agent.svg",
@@ -67,6 +70,26 @@ function Article() {
 
       <section id={sections[3][0]}>
         <h2>{sections[3][1]}</h2>
+        <h3>Check the business before opening project files</h3>
+        <p>You have two apps. The right project folder is open, but your agent is working with the other business. A sensible answer about the wrong product can be hard to spot once the agent has mixed the two sets of notes.</p>
+        <p><strong>Check the business and folder separately before asking for a recommendation.</strong> One Egbe sign-in can cover several businesses. In the local <a href="https://docs.egbe.ai/agents/claude-code/#sign-in" target="_blank" rel="noopener">Claude Code setup</a>, the first request that needs Egbe can open a browser for sign-in. The <a href="https://docs.egbe.ai/agents/codex/#connect" target="_blank" rel="noopener">Codex guide</a> has a separate sign-in step before you start the project setup conversation. Finishing either sign-in tells you which account you used. You still need to check the business for this task.</p>
+        <p>In Dashboard, find the business you intend to use. Check the project location in your editor. Keep those two answers to yourself. For this fictional example, the business is <strong>Piano Practice</strong> and its folder is <strong>piano-demo</strong>.</p>
+        <p>If your session already shows connection details, try this read-only check. Use it only with labels you’re comfortable including in a chat. Both <a href="https://docs.egbe.ai/agents/claude-code/#session-logging" target="_blank" rel="noopener">Claude Code</a> and <a href="https://docs.egbe.ai/agents/codex/#session-logging" target="_blank" rel="noopener">Codex</a> document session logging for projects set up with Egbe.</p>
+        <PlanPrompt>{"Use only the current connection status and working directory already\nvisible in this session. Report the active Egbe business name and the\nlast folder name. Say where each came from. If a value is missing,\nambiguous or known only from a prior message, mark it unverified.\nDo not infer the business from the folder. Do not call tools, open\nfiles, show full paths or keys, list other businesses, sign in, change\nsettings, spend, publish or launch. Stop after these two checks."}</PlanPrompt>
+        <p>Compare the reply with the two answers you kept. Here are four possible results.</p>
+        <table role="table" className={styles.comparison}>
+          <caption>Check the business and folder independently</caption>
+          <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Business reported</th><th role="columnheader" scope="col">Folder reported</th><th role="columnheader" scope="col">Your next step</th></tr></thead>
+          <tbody role="rowgroup">
+            <tr role="row"><th role="rowheader" scope="row">Piano Practice</th><td role="cell"><span aria-hidden="true">Folder reported</span>piano-demo</td><td role="cell"><span aria-hidden="true">Your next step</span>Check that the session itself supports both answers. If both match, continue within the access you intended.</td></tr>
+            <tr role="row"><th role="rowheader" scope="row">Recipe Cards</th><td role="cell"><span aria-hidden="true">Folder reported</span>piano-demo</td><td role="cell"><span aria-hidden="true">Your next step</span>Stop before reading notes. Check which business you selected for this conversation. The folder alone looked right.</td></tr>
+            <tr role="row"><th role="rowheader" scope="row">Piano Practice</th><td role="cell"><span aria-hidden="true">Folder reported</span>recipes-demo</td><td role="cell"><span aria-hidden="true">Your next step</span>Stop. Check the project location in your editor before continuing in the intended folder.</td></tr>
+            <tr role="row"><th role="rowheader" scope="row">Unverified</th><td role="cell"><span aria-hidden="true">Folder reported</span>piano-demo</td><td role="cell"><span aria-hidden="true">Your next step</span>Pause. A folder name can’t confirm the business. Check the connection using the guide for your agent.</td></tr>
+          </tbody>
+        </table>
+        <p>Some sessions won’t expose both values. If either is missing, or two folders have the same name, verify the connection and full project location yourself outside the chat. The <a href="https://docs.egbe.ai/start/connect-agent/" target="_blank" rel="noopener">connection guide</a> explains how to continue in the intended workspace. Repeat the check after a correction. If you still can’t tell which business and folder are active, leave the files closed.</p>
+        <h3>Try a task with the files you’ve approved</h3>
+        <p>Once both checks pass, decide which materials the agent may read. If the project has product notes but the old campaign report is unavailable, the answer should say “Prior campaign results unavailable.” It would be a mistake to conclude that no campaign ran. Keep the recommendation provisional until you can check the missing report. Never paste a project key or grant wider access to fill that gap.</p>
         <p>A useful first check is a small task with a clear finish. For a live product with an existing landing page, try this:</p>
         <blockquote>
           <p>Read the product notes and any previous acquisition tests in this project. Tell me which channel you’d test next, what evidence supports it, and what result would change your mind. Don’t publish anything, contact anyone, or spend money.</p>
@@ -77,6 +100,7 @@ function Article() {
           <li><strong>A decision you can inspect.</strong> The recommendation distinguishes what is known from what needs checking. A channel suggestion alone is not evidence that it will work.</li>
           <li><strong>A useful handoff.</strong> The agent can point to where it will keep the agreed plan, so another session can pick it up.</li>
         </ol>
+        <p>If your agent suggests another rewrite, <a href="/blog/one-plan-100-codex-runs/#versions">compare two drafts and decide what to test next</a> before you add work to the plan.</p>
         <p>Already have a campaign that brought in paying customers? <a href="/blog/claude-code-for-marketing/">Draft a repeat test with Claude Code</a> using your last results and one change to the ad.</p>
         <p>If the agent cannot find its tools, check that you reopened the session after installation and approved the correct connection. For environment-specific problems, follow the <a href={quickstart}>Egbe Quickstart</a> for your workspace.</p>
       </section>

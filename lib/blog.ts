@@ -1,3 +1,8 @@
+import { experimentReview } from "../content/blog/review-an-ai-marketing-experiment";
+import { interviewSample } from "../content/blog/recruit-customer-interview-participants";
+import { creatorDemo } from "../content/blog/choose-a-creator-for-an-app-demo";
+import { newsletterQuote } from "../content/blog/newsletter-sponsorship-calculator";
+import { referralLimit } from "../content/blog/referral-incentive-calculator";
 import { polsiaMigration } from "../content/blog/migrate-from-polsia";
 import { polsiaAlternatives } from "../content/blog/polsia-alternatives";
 import { paymentSources } from "../content/blog/marketing-stack-for-ai-agents";
@@ -25,7 +30,7 @@ export type Post = {
 };
 
 const previewDrafts = process.env.NODE_ENV === "development" || process.env.BLOG_PREVIEW_DRAFTS === "1";
-export const posts: readonly Post[] = [nextChannel, repeatCampaign, findCommunities, adsBudget, paymentSources, polsiaAlternatives, polsiaMigration, marketResearch, onePlan, byoa].filter((post) => post.publishedAt || previewDrafts);
+export const posts: readonly Post[] = [referralLimit, newsletterQuote, creatorDemo, interviewSample, experimentReview, nextChannel, repeatCampaign, findCommunities, adsBudget, paymentSources, polsiaAlternatives, polsiaMigration, marketResearch, onePlan, byoa].filter((post) => post.publishedAt || previewDrafts);
 
 export function postPath(post: Pick<Post, "slug">) {
   return `/blog/${post.slug}/`;
