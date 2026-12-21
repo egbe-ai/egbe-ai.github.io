@@ -13,6 +13,10 @@
   var HANDOFF_AGE = 10 * 60 * 1000;
   var MAX_HANDOFF_QUERY_LENGTH = 6200;
   var MAX_DESTINATION_LENGTH = 7500;
+  // Fill only for verified published links. Mirror the approved tuple in Dashboard.
+  var EDITORIAL_PLACEMENTS = [];
+  var editorialArrival = JSON.parse(document.currentScript?.dataset.egbeEditorial || "null");
+  document.currentScript?.removeAttribute("data-egbe-editorial");
   var TAGS = [
     "utm_campaign",
     "gclid",
@@ -193,7 +197,21 @@
       /^(?:cpc|ppc|cpm|cpv|paidsearch|paidsocial|paid(?:[-_][a-z0-9]+)*)$/i.test(visit.utm_medium || ""));
   }
 
-  function entrySignal(path) {
+  function editorialSignal(path, seenAt) {
+    if (!editorialArrival || !path || !visit.egbe_ref || !document.referrer.startsWith("https://") ||
+      location.origin !== "https://egbe.ai" || location.search || location.hash ||
+      !(/^\/blog\/[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(path) || path === "/tools/google-ads-budget-calculator")) return null;
+    var [id, pathname, arrivedAt] = editorialArrival;
+    if (location.pathname !== pathname || !(arrivedAt > (window.egbeLatestAttributionRefusalTime?.() || 0))) return null;
+    var placements = EDITORIAL_PLACEMENTS.filter(function (placement) { return placement.id === id; });
+    if (placements.length !== 1) return null;
+    var approved = placements[0];
+    return approved.landingPath === path && approved.publisherHost === visit.egbe_ref &&
+      arrivedAt >= Date.parse(approved.verifiedFrom) &&
+      (!approved.verifiedUntil || Date.parse(seenAt) < Date.parse(approved.verifiedUntil)) ? id : null;
+  }
+
+  function entrySignal(path, seenAt) {
     var params = new URLSearchParams(location.search);
     if (TAGS.some(function (name) { return params.getAll(name).length > 1; })) return null;
     var click = ["gclid", "msclkid", "ttclid", "fbclid"].filter(function (name) {
@@ -204,7 +222,7 @@
       return click.length === 1 && /^[A-Za-z0-9_-]{1,200}$/.test(params.get(click[0]))
         ? ads[click[0]] || null : null;
     }
-    if (path !== "/") return null;
+    if (path !== "/") return editorialSignal(path, seenAt);
     var host = visit.egbe_ref;
     var source = params.get("utm_source");
     var medium = params.get("utm_medium");
@@ -248,7 +266,7 @@
     // A surviving grant without its entry cannot establish when this browser first arrived.
     if (!window.egbeStartedAttributionGrant?.() || earlierCampaign || internalNavigation()) return;
     var path = canonicalEntryPath() || null;
-    var signal = entrySignal(path);
+    var signal = entrySignal(path, seenAt);
     store({
       landing_path: path,
       seen_at: seenAt,
