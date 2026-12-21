@@ -42,7 +42,7 @@ export default function ToolLayout({ children }: { children: ReactNode }) {
         </a>
       </footer>
       <div hidden dangerouslySetInnerHTML={{ __html: counters }} />
-      <Script src="/site-integrations.js?v=6" strategy="afterInteractive" />
+      <Script src="/site-integrations.js?v=7" strategy="afterInteractive" />
     </>
   );
 }

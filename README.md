@@ -34,6 +34,33 @@ npm run test:browser
 Browser tests stub analytics, session recording, fonts, and Dashboard
 navigation; they do not send analytics events or start a real sign-up.
 
+## Verify a free editorial placement
+
+Use a unique opaque `editorial_` identifier followed by 8–24 lowercase ASCII
+letters or digits. An eligible publisher link points directly to a canonical
+public article or the Google Ads budget calculator, with no query and the
+fragment `#egbe-editorial=<id>`.
+
+1. Confirm the placement is unpaid and already public over HTTPS. Inspect the published
+   anchor and follow the actual link to verify the direct destination. A
+   wrapper, shared redirect host or unclear chain leaves the placement
+   unverified. Record the publisher hostname, canonical destination, identifier,
+   verified UTC time and approval reference. Keep full referring URLs and
+   personal data out of the approval list and weekly export.
+2. Add the same unique ID, `landingPath`, normalized `publisherHost` (lowercase,
+   without `www.`) and `verifiedFrom` to the Dashboard and Website approval
+   lists. The path in each list has no trailing slash. Check that the sitemap
+   contains the public destination. Release Dashboard first and confirm that the
+   current GTM reader accepts the aggregate before activating Website capture.
+3. Use a fresh consenting browser to confirm the published link has the
+   expected first-entry label. Recheck if the source changes the link. To stop
+   future attribution, set matching `verifiedUntil` timestamps and retain the
+   historical tuple. One approved ID belongs to one publisher link. The browser
+   can reject visible redirects or a missing publisher referrer. Some
+   cross-origin redirects omit timing data, so verify the link chain at review.
+
+The production list starts empty. Use fixture publishers for release tests.
+
 ## Blog publishing
 
 - Create an English article in `content/blog/` and register it in `lib/blog.ts`.

@@ -223,6 +223,163 @@ test("first public entry survives an untagged visit and keeps later AI arrival s
   }
 });
 
+test("first entry credits only a consented, corroborated editorial publisher link", async (t) => {
+  const site = "https://egbe.ai";
+  const article = "/blog/ai-agent-google-ads";
+  const calculator = "/tools/google-ads-budget-calculator";
+  const entries = [article, calculator].flatMap((landingPath, pathIndex) =>
+    ["bulletin.example", "digest.example"].map((publisherHost, hostIndex) => ({
+      id: `editorial_fixture${pathIndex}${hostIndex}`, landingPath, publisherHost, verifiedFrom: "2026-01-01T00:00:00Z",
+    })),
+  );
+  const linkFor = ({ landingPath, id }) => `${site}${landingPath}/#egbe-editorial=${id}`;
+  const cookieName = "egbe_first_public_entry";
+  const [first, second] = entries;
+
+  async function journey(target, {
+    host = first.publisherHost, referrerPolicy = "strict-origin", follow = target, approvals = entries, failed = false,
+  } = {}) {
+    const context = await browser.newContext({ timezoneId: "Europe/Lisbon" });
+    t.after(() => context.close());
+    const page = await context.newPage();
+    await context.route(/^https:\/\//, async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin === site) {
+        if (url.pathname === "/editorial-hop/") return route.fulfill({ status: 302, headers: { location: target } });
+        if (url.pathname === "/attribution.js") {
+          if (failed) return route.abort();
+          const response = await route.fetch({ url: base + url.pathname + url.search });
+          const script = await response.text();
+          const approvalList = /var EDITORIAL_PLACEMENTS = \[[\s\S]*?\];/;
+          assert.match(script, approvalList);
+          return route.fulfill({ contentType: "text/javascript", body: script.replace(
+            approvalList, `var EDITORIAL_PLACEMENTS = ${JSON.stringify(approvals)};`,
+          ) });
+        }
+        return route.fulfill({ response: await route.fetch({ url: base + url.pathname + url.search }) });
+      }
+      if (url.hostname === host) {
+        return route.fulfill({ contentType: "text/html", headers: { "Referrer-Policy": referrerPolicy },
+          body: `<a href="${follow}">Published link</a>` });
+      }
+      if (url.hostname === "wrapper.example") {
+        return route.fulfill({ contentType: "text/html", body: `<a href="${target}">Continue</a>` });
+      }
+      if (url.hostname === "dashboard.egbe.ai") return route.fulfill({ contentType: "text/html", body: "Dashboard" });
+      const body = url.hostname === "analytics.hz.egbe.dev" && url.pathname === "/script.js"
+        ? "window.trackerArrival = location.href" : "";
+      return route.fulfill({ contentType: "text/javascript", body });
+    });
+
+    async function land() {
+      if (!host) await page.goto(target);
+      else {
+        await page.goto(`https://${host}/reviewed-article`);
+        await page.getByRole("link", { name: "Published link" }).click();
+        if (follow.startsWith("https://wrapper.example/")) await page.getByRole("link", { name: "Continue" }).click();
+      }
+      await page.waitForFunction(() => typeof window.egbeAttributionDecision === "function");
+    }
+    const accept = () => page.getByRole("button", { name: "Accept" }).click();
+    const cookies = () => context.cookies("https://dashboard.egbe.ai");
+    async function entry() {
+      const value = (await cookies()).find(({ name }) => name === cookieName)?.value;
+      return value ? JSON.parse(decodeURIComponent(value)) : null;
+    }
+    return { context, page, land, accept, cookies, entry };
+  }
+
+  const exported = [];
+  for (const approval of entries) {
+    const journeyCase = await journey(linkFor(approval), { host: approval.publisherHost });
+    await journeyCase.land();
+    assert.equal(await journeyCase.entry(), null);
+    await journeyCase.accept();
+    const entry = await journeyCase.entry();
+    assert.deepEqual({ ...entry, seen_at: null, exp: null }, {
+      landing_path: approval.landingPath, seen_at: null, exp: null, egbe_ref: approval.publisherHost,
+      paid: false, campaign: false, entry_signal: approval.id,
+    });
+    const evidence = await journeyCase.cookies();
+    const cookie = evidence.filter(({ name }) => name.startsWith("egbe_attribution_") || name === cookieName)
+      .map(({ name, value }) => `${name}=${value}`).join("; ");
+    assert.doesNotMatch(decodeURIComponent(cookie), /reviewed-article|utm_|gclid|egbe-editorial|\bvid\b/);
+    exported.push({ approval, cookie });
+
+    if (approval.landingPath === calculator) {
+      await journeyCase.page.locator("#agent").click();
+      await journeyCase.page.locator("#dashboard").click();
+    } else await journeyCase.page.getByRole("link", { name: "Sign up" }).first().click();
+    assert.doesNotMatch(journeyCase.page.url(), /egbe-editorial|editorial_fixture|reviewed-article/);
+    await journeyCase.context.close();
+  }
+
+  for (const [url, options] of [
+    [linkFor(first), { approvals: [] }],
+    [linkFor(first), { host: second.publisherHost }],
+    [linkFor(first), { host: null }],
+    [linkFor(first), { referrerPolicy: "no-referrer" }],
+    [linkFor(first), { follow: `${site}/editorial-hop/` }],
+    [linkFor(first), { follow: "https://wrapper.example/start" }],
+    [linkFor({ ...first, landingPath: calculator }), {}],
+    [linkFor({ ...first, id: "editorial_bad&name=should-not-be-saved" }), {}],
+    [linkFor(first).replace("/#", "/?utm_source=other#"), {}],
+    [linkFor(first), { approvals: [{ ...first, verifiedUntil: "2026-01-02T00:00:00Z" }] }],
+  ]) {
+    const unverified = await journey(url, options);
+    await unverified.land();
+    await unverified.accept();
+    assert.equal((await unverified.entry())?.entry_signal, undefined);
+    assert.doesNotMatch(unverified.page.url(), /egbe-editorial|should-not-be-saved/);
+    await unverified.context.close();
+  }
+
+  const delayed = await journey(linkFor(first), { approvals: [{ ...first, verifiedFrom: "2040-01-01T00:00:00Z" }] });
+  await delayed.land();
+  await delayed.page.clock.setFixedTime(new Date("2040-01-02T00:00:00Z"));
+  await delayed.accept();
+  assert.equal((await delayed.entry())?.entry_signal, undefined);
+
+  const moved = await journey(linkFor(first));
+  await moved.land();
+  await moved.page.evaluate(() => { location.hash = "summary"; });
+  await moved.accept();
+  assert.equal((await moved.entry())?.entry_signal, undefined);
+  assert.ok(moved.page.url().endsWith("#summary"));
+
+  const refused = await journey(linkFor(first));
+  await refused.land();
+  await refused.page.getByRole("button", { name: "Decline" }).click();
+  assert.equal(await refused.entry(), null);
+  await refused.page.getByRole("link", { name: "Cookie settings" }).click();
+  await refused.accept();
+  assert.equal((await refused.entry())?.entry_signal, undefined);
+
+  const later = await journey(linkFor(first));
+  await later.page.goto(`${site}${calculator}/`);
+  await later.accept();
+  await later.land();
+  assert.equal((await later.entry()).landing_path, calculator);
+  assert.equal((await later.entry()).entry_signal, undefined);
+  await later.context.clearCookies({ name: cookieName });
+  await later.land();
+  assert.equal(await later.entry(), null);
+
+  for (const path of [article, calculator]) {
+    const failed = await journey(`${site}${path}/#egbe-editorial=malformed@example`, { failed: true });
+    await failed.page.goto(`${site}${path}/`);
+    await failed.accept();
+    await failed.land();
+    await failed.page.waitForFunction(() => Boolean(window.trackerArrival));
+    assert.equal(await failed.page.evaluate(() => window.trackerArrival), `${site}${path}/`);
+    assert.equal(await failed.entry(), null);
+  }
+
+  if (process.env.EGBE_EDITORIAL_BROWSER_FIXTURE) {
+    await writeFile(process.env.EGBE_EDITORIAL_BROWSER_FIXTURE, JSON.stringify(exported));
+  }
+});
+
 test("a Docs referral grant does not authorize or restore Website trackers", async (t) => {
   const context = await browser.newContext({ timezoneId: "Europe/Lisbon", serviceWorkers: "block" });
   t.after(() => context.close());
