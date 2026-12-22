@@ -291,6 +291,80 @@ test("the first consented Website or Docs surface survives public navigation and
   }
 });
 
+test("numbered Website entries keep the first canonical route through Docs and Dashboard", async (t) => {
+  const website = "https://egbe.ai";
+  const docs = "https://docs.egbe.ai";
+  const dashboard = "https://dashboard.egbe.ai";
+  const pageTwo = "/blog/page/2/";
+  const arrivals = {};
+  const cases = [
+    { name: "direct", start: website + pageTwo, path: "/blog/page/2", forward: true },
+    { name: "hub", start: website + "/blog/", path: "/blog", forward: true },
+    { name: "tagged", start: website + pageTwo + "?ignored=private#private", path: "/blog/page/2" },
+    { name: "crossHost", start: docs + pageTwo, path: null },
+    { name: "refused", start: website + pageTwo, choice: "Decline" },
+    { name: "undecided", start: website + pageTwo, choice: null },
+    { name: "pageOne", start: website + "/blog/page/1/", path: null, replacePage: true },
+    { name: "leadingZero", start: website + "/blog/page/02/", path: null, replacePage: true },
+    { name: "unpublished", start: website + "/blog/page/99/", path: null, replacePage: true },
+  ];
+  for (const { name, start, path, forward, replacePage, choice = "Accept" } of cases) {
+    const context = await browser.newContext({ timezoneId: "Europe/Lisbon", serviceWorkers: "block" });
+    t.after(() => context.close());
+    await context.route(/^https:\/\//, async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin === website) {
+        const response = await route.fetch({ url: base + (replacePage && url.pathname === new URL(start).pathname ? pageTwo : url.pathname) + url.search });
+        return route.fulfill({ response });
+      }
+      if (url.origin === docs && route.request().isNavigationRequest()) {
+        if (url.searchParams.has("egbe_entry")) await context.clearCookies({ name: "egbe_first_touch" });
+        const canonical = url.pathname === pageTwo ? website + pageTwo : docs + "/";
+        return route.fulfill({ contentType: "text/html", body: '<!doctype html><link rel="canonical" href="' + canonical + '">' +
+          '<script defer src="' + website + '/attribution.js?v=9"></script>' +
+          '<script defer src="' + website + '/consent.js?v=3" data-egbe-attribution-only></script>' +
+          '<script type="text/plain" data-consent>window.egbeRememberTouch?.();</script>' +
+          '<a href="' + dashboard + '/new">Open Dashboard</a>' });
+      }
+      return route.fulfill({ contentType: route.request().isNavigationRequest() ? "text/html" : "text/javascript", body: "" });
+    });
+    const page = await context.newPage();
+    const cookieEntry = async () => {
+      const cookie = (await context.cookies(dashboard)).find(({ name }) => name === "egbe_first_public_entry");
+      return cookie ? JSON.parse(decodeURIComponent(cookie.value)) : undefined;
+    };
+    await page.goto(start, { referer: "https://www.google.com/search?q=synthetic-secret" });
+    await page.getByRole("button", { name: "Accept" }).waitFor();
+    if (choice) await page.getByRole("button", { name: choice }).click();
+    const first = await cookieEntry();
+    assert.equal(first?.landing_path, path, name);
+    if (first) {
+      assert.equal(first.egbe_ref, "google.com", name);
+      assert.equal(first.landing_surface, path ? "website" : undefined, name);
+      assert.doesNotMatch(JSON.stringify(first), /private|synthetic-secret/);
+    }
+    if (!forward) continue;
+    if (name === "hub") await page.locator("a[rel=next]").click();
+    await page.locator(".blog-card").first().click();
+    await page.locator(".blog-prose").waitFor();
+    assert.deepEqual(await cookieEntry(), first, name);
+    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Docs" }).click();
+    assert.equal(JSON.parse(new URL(page.url()).searchParams.get("egbe_entry"))?.landing_path, path, name);
+    await page.waitForFunction(() => document.cookie.includes("egbe_first_touch="));
+    await page.getByRole("link", { name: "Open Dashboard" }).click();
+    assert.equal(JSON.parse(new URL(page.url()).searchParams.get("egbe_entry"))?.landing_path, path, name);
+    assert.deepEqual(await cookieEntry(), first, name);
+    arrivals[name] = {
+      url: page.url(),
+      referrer: await page.evaluate(() => document.referrer),
+      cookie: (await context.cookies(dashboard)).map(({ name, value }) => name + "=" + value).join("; "),
+    };
+  }
+  if (process.env.EGBE_PAGINATION_BROWSER_FIXTURE) {
+    await writeFile(process.env.EGBE_PAGINATION_BROWSER_FIXTURE, JSON.stringify(arrivals));
+  }
+});
+
 test("first entry credits only a consented, corroborated editorial publisher link", async (t) => {
   const site = "https://egbe.ai";
   const article = "/blog/ai-agent-google-ads";

@@ -86,6 +86,10 @@ The production list starts empty. Use fixture publishers for release tests.
   [Google's AI search guidance](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)
   and its [article markup guide](https://developers.google.com/search/docs/appearance/structured-data/article).
 
+Consented signup attribution can retain the first canonical numbered blog page
+from the Website. Page one remains /blog/. Dashboard checks numbered paths
+against the Website sitemap before including them in signup reporting.
+
 ## Updating the 100-run study
 
 The blog reads the English study tables at build time. After regenerating the

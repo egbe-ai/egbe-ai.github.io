@@ -50,9 +50,12 @@
       !/(^|\.)accounts\.google\.[a-z.]+$/.test(host) ? host : "";
   }
 
+  var BLOG_PAGINATION = /^\/blog\/page\/(?:[2-9]|[1-9][0-9]+)\/?$/;
+
   function publicPath(path) {
     if (typeof path !== "string" || path.length > 200) return "";
     if (path === "/") return path;
+    if (BLOG_PAGINATION.test(path)) return path.replace(/\/$/, "");
     // Keep tool entries limited to the public catalog and published calculators.
     if (/^\/tools(?:\/google-ads-budget-calculator)?\/?$/.test(path)) return path.replace(/\/$/, "");
     return /^\/(?:blog|start|agents|concepts|guides|infrastructure|events|reference)(?:\/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*\/?$/.test(path)
@@ -65,6 +68,9 @@
       var path = publicPath(canonical.pathname);
       if (!path || canonical.protocol !== "https:" || !ownHost(canonical.hostname) ||
         canonical.search || canonical.hash || path !== publicPath(location.pathname)) return null;
+      // Docs can forward a Website entry, but a numbered blog page can only originate on Website.
+      if (BLOG_PAGINATION.test(path) &&
+        (canonical.origin !== "https://egbe.ai" || location.origin !== canonical.origin)) return null;
       return { path: path, surface: canonical.origin === location.origin ? PUBLIC_SURFACES[location.origin] : null };
     } catch (e) { return null; }
   }
