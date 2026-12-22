@@ -8,7 +8,7 @@
         catch (error) { return; }
     }
     var attribution = document.createElement('script');
-    attribution.src = '/attribution.js?v=7';
+    attribution.src = '/attribution.js?v=8';
     var navigation = window.performance?.getEntriesByType('navigation')[0];
     var canonical = document.querySelector('link[rel="canonical"]');
     if (marker && location.origin === 'https://egbe.ai' && !location.search && canonical?.href === location.href &&
