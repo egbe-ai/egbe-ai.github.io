@@ -251,6 +251,19 @@ export default function Calculator() {
             View the method, code and tests in Egbe Labs
           </a>
         </p>
+        <h2>Check your budget assumptions</h2>
+        <h3 id="loss-limit-and-sales">I can afford to lose $100. Why does the calculator stop at $30?</h3>
+        <p>
+          Three sales can cover only $30 in this example. Change <strong>Loss limit</strong> from $45 to $100 and the <strong>All-in limit</strong> stays at $30. Try $20 instead. With $5 for setup and a 10% fee on ads only, the ad ceiling drops from $22.72 to $13.63. Use the loss limit you can actually afford.
+        </p>
+        <h3 id="buyers-on-different-plans">What if my first five buyers paid for different plans?</h3>
+        <p>
+          Use only the plan you’ll advertise. Suppose two annual buyers paid $90 in total and cost $36 to serve for the year. Three monthly buyers paid $30 in total and cost $14 to serve for the first month. For a monthly ad, enter $30 in <strong>Net payments</strong>, $14 in <strong>Delivery costs</strong> and 3 in <strong>First buyers</strong>. With a $4 reserve per sale, three sales cover just $4. That won’t cover $5 of setup. If you can’t separate the costs, leave that field blank.
+        </p>
+        <h3 id="two-separate-fees">Should I enter 5% if I pay that fee twice?</h3>
+        <p>
+          No. Leave <strong>One-time fee</strong> blank. Even doubling the rate can miss a cent. On $22.61 of ads, two 5% charges rounded up separately cost $1.14 each. One 10% charge rounded up costs $2.27. With $5 for setup, that’s $29.89 versus $29.88. Check what each fee applies to and how it rounds. Work out both charges separately before setting a budget.
+        </p>
         <h2>Review the plan with your agent</h2>
         <p>
           The numbers stay in this page. You can copy the brief yourself. The calculator cannot check an
