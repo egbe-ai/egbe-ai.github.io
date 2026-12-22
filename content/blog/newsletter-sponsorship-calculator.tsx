@@ -73,6 +73,7 @@ function Article() {
         </table>
         <p>For Weeknight dinners, the middle case gives 120 × $0.80 − $5 = $91. Paying $75 would leave $16. At 80 clickers you’d be $16 short. The low case for Lunchbox ideas leaves 50 × $0.80 − $5 − $30 = <strong>$5</strong>.</p>
         <p>You can also work backward. Divide the fee plus preparation by $0.80 and round up to a whole person. For the $75 offer, $80 ÷ $0.80 = 100. For the $30 offer, $35 ÷ $0.80 = 43.75, so you need 44.</p>
+        <p>Offered a swap instead of a price? <a href="/blog/compare-cross-promotion-partners/">Compare the subscribers outside your own list</a>.</p>
       </section>
       <section id="when-to-pass">
         <h2>Decide what would make you say no</h2>
