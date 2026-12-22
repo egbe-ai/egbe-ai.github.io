@@ -45,7 +45,8 @@ const heldTags = String.raw`
         src="https://analytics.hz.egbe.dev/script.js"
         onload="window.umami && window.umami.identify(window.__egbeVid)"
     ></script>
-<script
+`;
+const recording = String.raw`<script
         type="text/plain"
         data-consent
         defer
@@ -55,13 +56,14 @@ const heldTags = String.raw`
         data-max-duration="1800000"
         src="https://analytics.hz.egbe.dev/recorder.js"
     ></script>
-<script type="text/plain" data-consent>window.egbeRememberTouch && window.egbeRememberTouch();</script>
+`;
+const attribution = String.raw`<script type="text/plain" data-consent>window.egbeRememberTouch && window.egbeRememberTouch();</script>
 `;
 
-export function SiteTracking() {
+export function SiteTracking({ recordSession = true }: { recordSession?: boolean }) {
   return (
     <>
-      <div hidden aria-hidden="true" dangerouslySetInnerHTML={{ __html: heldTags }} />
+      <div hidden aria-hidden="true" dangerouslySetInnerHTML={{ __html: heldTags + (recordSession ? recording : "") + attribution }} />
       <Script src="/site-integrations.js?v=7" strategy="afterInteractive" />
     </>
   );
