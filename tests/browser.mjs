@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
 import { after, before, test } from "node:test";
 import { chromium } from "playwright";
@@ -223,6 +223,74 @@ test("first public entry survives an untagged visit and keeps later AI arrival s
   }
 });
 
+test("the first consented Website or Docs surface survives public navigation and Dashboard entry", async (t) => {
+  const website = "https://egbe.ai";
+  const docs = "https://docs.egbe.ai";
+  const dashboard = "https://dashboard.egbe.ai";
+  const blog = website + "/blog/market-research-for-founders/";
+  const cookieName = "egbe_first_public_entry";
+  const docsPath = process.env.EGBE_DOCS_ENTRY_HTML;
+  const docsRoot = docsPath ? await readFile(docsPath, "utf8") : null;
+  function docsFixture(canonical) {
+    return `<!doctype html><link rel="canonical" href="${canonical}">
+      <script defer src="${website}/attribution.js?v=8"></script>
+      <script defer src="${website}/consent.js?v=3" data-egbe-attribution-only></script>
+      <script type="text/plain" data-consent>window.egbeRememberTouch?.();</script>`;
+  }
+  const arrivals = {};
+  for (const [name, first, next, choice, surface, path, target] of [
+    ["websiteRoot", website + "/", null, "Accept", "website", "/", "/new"],
+    ["docsRoot", docs + "/", null, "Accept", "docs", "/", "/settings/connections"],
+    ["blogThenDocs", blog, docs + "/", "Accept", "website", "/blog/market-research-for-founders", "/new"],
+    ["docsThenBlog", docs + "/", blog, "Accept", "docs", "/", "/settings/connections"],
+    ["wrongCanonical", docs + "/?canonical-mismatch", null, "Accept", undefined, "/", "/new"],
+    ["refused", docs + "/", null, "Decline", undefined, undefined, "/new"],
+    ["undecided", website + "/", null, null, undefined, undefined, "/settings/connections"],
+  ]) {
+    const context = await browser.newContext({ timezoneId: "Europe/Lisbon", serviceWorkers: "block" });
+    t.after(() => context.close());
+    await context.route(/^https:\/\//, async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin === website) {
+        return route.fulfill({ response: await route.fetch({ url: base + url.pathname + url.search }) });
+      }
+      if (url.origin === docs && route.request().isNavigationRequest()) {
+        const body = url.search ? docsFixture(website + "/") : docsRoot ?? docsFixture(docs + "/");
+        return route.fulfill({ contentType: "text/html", body });
+      }
+      return route.fulfill({ contentType: route.request().isNavigationRequest() ? "text/html" : "text/javascript", body: "" });
+    });
+    const page = await context.newPage();
+    const cookieEntry = async () => {
+      const cookie = (await context.cookies(dashboard)).find(({ name }) => name === cookieName);
+      return cookie ? JSON.parse(decodeURIComponent(cookie.value)) : undefined;
+    };
+    await page.goto(first, { referer: "https://www.google.com/", waitUntil: "domcontentloaded" });
+    await page.getByRole("button", { name: "Accept" }).waitFor();
+    if (choice) await page.getByRole("button", { name: choice }).click();
+    const entry = await cookieEntry();
+    assert.equal(entry?.landing_surface, surface, name);
+    assert.equal(entry?.landing_path, path, name);
+    if (entry) assert.equal(entry.egbe_ref, "google.com", name);
+    if (next) {
+      await page.goto(next, { referer: first, waitUntil: "domcontentloaded" });
+      await page.waitForFunction(() => typeof window.egbeAttributionDecision === "function");
+      assert.deepEqual(await cookieEntry(), entry, name);
+    }
+    await page.goto(dashboard + target, { referer: next ?? first });
+    const cookies = await context.cookies(page.url());
+    arrivals[name] = {
+      cookie: cookies.map(({ name, value }) => `${name}=${value}`).join("; "),
+      url: page.url(),
+      referrer: await page.evaluate(() => document.referrer),
+    };
+    await context.close();
+  }
+  if (process.env.EGBE_SURFACE_BROWSER_FIXTURE) {
+    await writeFile(process.env.EGBE_SURFACE_BROWSER_FIXTURE, JSON.stringify(arrivals));
+  }
+});
+
 test("first entry credits only a consented, corroborated editorial publisher link", async (t) => {
   const site = "https://egbe.ai";
   const article = "/blog/ai-agent-google-ads";
@@ -297,7 +365,7 @@ test("first entry credits only a consented, corroborated editorial publisher lin
     await journeyCase.accept();
     const entry = await journeyCase.entry();
     assert.deepEqual({ ...entry, seen_at: null, exp: null }, {
-      landing_path: approval.landingPath, seen_at: null, exp: null, egbe_ref: approval.publisherHost,
+      landing_path: approval.landingPath, landing_surface: "website", seen_at: null, exp: null, egbe_ref: approval.publisherHost,
       paid: false, campaign: false, entry_signal: approval.id,
     });
     const evidence = await journeyCase.cookies();

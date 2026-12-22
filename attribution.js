@@ -13,6 +13,7 @@
   var HANDOFF_AGE = 10 * 60 * 1000;
   var MAX_HANDOFF_QUERY_LENGTH = 6200;
   var MAX_DESTINATION_LENGTH = 7500;
+  var PUBLIC_SURFACES = { "https://egbe.ai": "website", "https://docs.egbe.ai": "docs" };
   // Fill only for verified published links. Mirror the approved tuple in Dashboard.
   var EDITORIAL_PLACEMENTS = [];
   var editorialArrival = JSON.parse(document.currentScript?.dataset.egbeEditorial || "null");
@@ -58,13 +59,14 @@
       ? path.replace(/\/$/, "") : "";
   }
 
-  function canonicalEntryPath() {
+  function canonicalEntry() {
     try {
       var canonical = new URL(document.querySelector('link[rel="canonical"]')?.href || "");
       var path = publicPath(canonical.pathname);
-      return canonical.protocol === "https:" && ownHost(canonical.hostname) &&
-        !canonical.search && !canonical.hash && path === publicPath(location.pathname) ? path : "";
-    } catch (e) { return ""; }
+      if (!path || canonical.protocol !== "https:" || !ownHost(canonical.hostname) ||
+        canonical.search || canonical.hash || path !== publicPath(location.pathname)) return null;
+      return { path: path, surface: canonical.origin === location.origin ? PUBLIC_SURFACES[location.origin] : null };
+    } catch (e) { return null; }
   }
 
   function thisVisit() {
@@ -265,10 +267,12 @@
     }
     // A surviving grant without its entry cannot establish when this browser first arrived.
     if (!window.egbeStartedAttributionGrant?.() || earlierCampaign || internalNavigation()) return;
-    var path = canonicalEntryPath() || null;
+    var canonical = canonicalEntry();
+    var path = canonical?.path || null;
     var signal = entrySignal(path, seenAt);
     store({
       landing_path: path,
+      ...(canonical?.surface ? { landing_surface: canonical.surface } : {}),
       seen_at: seenAt,
       egbe_ref: visit.egbe_ref || null,
       paid: paid,
@@ -380,7 +384,7 @@
       rememberPublicEntry(first);
       if (!first && !empty(visit)) {
         first = { ...visit, seen_at: new Date().toISOString() };
-        var path = canonicalEntryPath();
+        var path = canonicalEntry()?.path;
         if (path) first.landing_path = path;
       }
       if (first && mayUseAttribution()) {

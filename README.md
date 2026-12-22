@@ -34,6 +34,11 @@ npm run test:browser
 Browser tests stub analytics, session recording, fonts, and Dashboard
 navigation; they do not send analytics events or start a real sign-up.
 
+Website and Docs use the same attribution script. When a new consent window
+records a first public entry, the shared cookie includes its canonical path
+and bounded Website or Docs surface. The original entry survives navigation
+between the hosts and is read by Dashboard at sign-in.
+
 ## Verify a free editorial placement
 
 Use a unique opaque `editorial_` identifier followed by 8–24 lowercase ASCII
