@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="heading detail">
+  <title id="heading">One exercise, two review dates</title>
+  <desc id="detail">After the learner picks the right counter, the next practice moves to a later date. Asking where to go is still due today.</desc>
+  <rect width="1200" height="630" fill="#eceefe"/>
+  <g font-family="Helvetica,Arial,sans-serif" font-weight="bold" fill="#1b1c2e">
+    <text x="66" y="85" fill="#4153d4" font-size="26" letter-spacing="6">EGBE LABS</text>
+    <text x="60" y="181" font-size="73">One exercise, two review dates</text>
+    <path d="M383 408H482V316H580M482 408V500H580M561 298l19 18-19 18M561 482l19 18-19 18" fill="none" stroke="#4153d4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="482" cy="408" r="13" fill="#4153d4"/>
+    <rect x="64" y="282" width="338" height="252" rx="31" fill="#4153d4"/>
+    <path d="M204 359l22 21 41-46" fill="none" stroke="white" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+    <g fill="white" text-anchor="middle" font-size="40">
+      <text x="233" y="444">Right counter</text>
+      <text x="233" y="490">on the first try</text>
+    </g>
+    <rect x="615" y="240" width="522" height="152" rx="25" fill="white"/>
+    <rect x="615" y="424" width="522" height="152" rx="25" fill="white"/>
+    <g font-size="34">
+      <text x="654" y="298">Pick the named counter</text>
+      <text x="654" y="482">Ask where to go</text>
+    </g>
+    <g font-size="46">
+      <text x="652" y="356" fill="#007667">Review later</text>
+      <text x="652" y="540" fill="#4153d4">Still due today</text>
+    </g>
+  </g>
+</svg>
