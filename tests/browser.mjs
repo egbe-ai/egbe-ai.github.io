@@ -895,3 +895,77 @@ test("budget example and method remain usable without JavaScript", async t => {
   );
   assert.equal(await page.locator("#inputs").isVisible(), false);
 });
+
+test("blog catalog searches published articles without sending the query or loading replay", async (t) => {
+  const { page, outside } = await openPage(t, { timezoneId: "Europe/Lisbon", viewport: { width: 320, height: 640 } });
+  const requests = [];
+  page.on("request", r => requests.push(r.url() + (r.postData() ?? "")));
+  await page.goto(base + "/blog/");
+  await page.getByRole("button", { name: "Decline" }).click();
+  const search = page.getByRole("searchbox", { name: "Search articles" });
+  const results = page.locator(".blog-card");
+  const paths = () => results.evaluateAll(links => links.map(link => link.pathname));
+  assert.ok(!requests.some(r => r.includes("search-index.json")));
+  await search.fill("privatequery8724");
+  await page.getByText("No matching articles").waitFor();
+  assert.ok(!outside.some(r => r.includes("analytics.hz.egbe.dev")));
+  await page.getByText("Clear search and filters").click();
+  assert.ok(await search.evaluate(el => el === document.activeElement));
+  await page.getByText("Cookie settings", { exact: true }).click();
+  await page.getByRole("button", { name: "Accept" }).click();
+  await page.waitForFunction(() => window.umami);
+  await page.evaluate(() => {
+    window.events = [];
+    window.umami.track = (...args) => window.events.push(args);
+  });
+  await search.fill("privatequery8724");
+  await page.waitForFunction(() => window.events.some(([name]) => name === "blog_search_empty"));
+  assert.deepEqual(await page.evaluate(() => window.events), [["blog_search"], ["blog_search_empty"]]);
+  assert.ok(!outside.some(r => r.includes("recorder.js")));
+  assert.ok(!requests.some(r => r.includes("privatequery8724")));
+  assert.equal(page.url(), base + "/blog/");
+
+  await search.fill("GTM");
+  const expected = await paths();
+  assert.ok(expected.length > 0);
+  for (const alias of ["Go-to-market", "Go to market"]) {
+    await search.fill(alias);
+    assert.deepEqual(await paths(), expected);
+  }
+  const tasks = [
+    ["google ads", "ai-agent-google-ads"],
+    ["cross promotion", "compare-cross-promotion-partners"],
+    ["QR poster", "choose-a-qr-poster-location-for-an-app"],
+    ["creator", "choose-a-creator-for-an-app-demo"],
+    ["referral", "referral-incentive-calculator"],
+    ["customer interview", "recruit-customer-interview-participants"],
+    ["Polsia alternatives", "polsia-alternatives"],
+    ["Claude Code", "claude-code-for-marketing"],
+    ["marketing experiment", "review-an-ai-marketing-experiment"],
+    ["newsletter sponsorship", "newsletter-sponsorship-calculator"],
+  ];
+  let matched = 0;
+  for (const [query, slug] of tasks) {
+    await search.fill(query);
+    if ((await paths()).slice(0, 3).includes("/blog/" + slug + "/")) matched++;
+  }
+  assert.ok(matched >= 9, `Matched ${matched} of ${tasks.length} searches`);
+  await page.getByRole("link", { name: "Market Research", exact: true }).click();
+  await page.getByRole("combobox", { name: "Format" }).selectOption("Egbe Guides");
+  await page.getByRole("combobox", { name: "Tag" }).selectOption("Codex");
+  await page.locator(".blog-card[href='/blog/market-research-for-founders/']").waitFor();
+  assert.ok((await paths()).includes("/blog/market-research-for-founders/"));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+});
+
+test("blog pagination and topics have a working HTML-only path", async (t) => {
+  const { page } = await openPage(t, { javaScriptEnabled: false });
+  await page.goto(base + "/blog/");
+  await page.locator("a[rel=next]").click();
+  assert.equal(page.url(), base + "/blog/page/2/");
+  await page.locator("a[rel=prev]").click();
+  assert.equal(page.url(), base + "/blog/");
+  await page.getByRole("link", { name: "AI Agents & Automation", exact: true }).click();
+  await page.locator(".blog-card").first().click();
+  await page.locator(".blog-prose").waitFor();
+});

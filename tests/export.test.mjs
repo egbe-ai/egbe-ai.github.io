@@ -89,3 +89,36 @@ test("tools have static discovery, calculation guidance and no session recorder"
   assert.ok(tool.includes("Work it out by hand") && tool.includes("$22.72") && tool.includes("$30.01"));
   assert.equal(await get("out/tools/ads-budget.js"), await get("public/tools/ads-budget.js"));
 });
+
+test("catalog, topics and archive cover the same published articles as the sitemap", async () => {
+  const index = JSON.parse(await get("out/blog/search-index.json"));
+  const sitemap = await get("out/sitemap.xml");
+  const paths = [...sitemap.matchAll(/<loc>https:\/\/egbe\.ai(\/blog\/[^<]*)<\/loc>/g)].map(match => match[1]);
+  const catalog = paths.filter(path => /^\/blog\/(?:topics\/[^/]+\/|page\/\d+\/)?$/.test(path));
+  const articles = paths.filter(path => !catalog.includes(path));
+  assert.deepEqual(index.map(card => card.path).sort(), articles.sort());
+  assert.equal(catalog.filter(path => path.includes("/topics/")).length, 3);
+  const pages = [];
+  const topics = [];
+  for (const path of catalog) {
+    const html = await get("out" + path + "index.html");
+    assert.ok(html.includes('rel="canonical" href="' + site + path + '"'));
+    assert.doesNotMatch(html, /recorder\.js|noindex|nosnippet/i);
+    const crumbs = structuredData(html).find(item => item["@type"] === "BreadcrumbList");
+    assert.equal(crumbs.itemListElement.at(-1).item, site + path);
+    const cards = [...html.matchAll(/<a class="blog-card [^"]+" href="([^"]+)"/g)].map(match => match[1]);
+    assert.ok(cards.length);
+    (path.includes("/topics/") ? topics : pages).push(...cards);
+    if (path === "/blog/") {
+      for (const href of articles) assert.ok(html.includes('href="' + href + '"'), href);
+    }
+  }
+  assert.deepEqual(pages.sort(), articles);
+  assert.deepEqual(topics.sort(), articles);
+  for (const card of index) {
+    assert.ok(card.headings.length && card.topic && card.tags.length);
+    const html = await get("out" + card.path + "index.html");
+    assert.ok(html.includes("recorder.js"));
+    assert.equal(structuredData(html).find(item => item["@type"] === "BlogPosting").headline, card.title);
+  }
+});
