@@ -213,16 +213,17 @@ body:has(.install-pop[open]) { scrollbar-gutter: stable; }
 /* pricing — one card: what $0 gets you, then the two fees side by side */
 .plan { max-width: 640px; margin: 0 auto; border-radius: 24px; background: var(--bg); box-shadow: 0 0 0 1.5px var(--accent), 0 30px 60px -36px rgba(82, 102, 235, 0.5); }
 .plan-main { padding: clamp(28px, 3.4vw, 44px); }
-.plan-fig { display: flex; align-items: flex-end; height: clamp(3.25rem, 5.2vw, 4.25rem); font-size: clamp(3.25rem, 5.2vw, 4.25rem); font-weight: 400; line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
-.plan-fig span { margin: 0 0 0.35em 12px; font-size: 1.125rem; line-height: 1; letter-spacing: 0; color: var(--ink-2); }
-.plan-list { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; margin-top: 28px; }
-.plan-list li { display: flex; gap: 10px; line-height: 1.4; }
-.plan-list li::before { content: ''; flex-shrink: 0; width: 16px; height: 16px; margin-top: 0.2em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235266EB' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5 6.2 11.7 13 4.8'/%3E%3C/svg%3E") center / contain no-repeat; }
-.plan-fees { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line); }
-.plan-fee { padding: 24px clamp(28px, 3.4vw, 44px); }
-.plan-fee + .plan-fee { border-left: 1px solid var(--line); }
-.plan-fee b { display: block; font-size: 2rem; font-weight: 400; line-height: 1.1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
-.plan-fee span { display: block; margin-top: 6px; font-size: 1rem; color: var(--ink-2); text-wrap: pretty; }
+.plan-fig { display: flex; align-items: center; gap: 16px; font-size: clamp(3.25rem, 5.2vw, 4.25rem); font-weight: 400; line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.plan-fig span { font-size: 1.125rem; line-height: 1.3; letter-spacing: 0; color: var(--ink-2); text-wrap: balance; }
+.plan-rows { margin-top: 24px; border-top: 1px solid var(--line); }
+.plan-rows div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); line-height: 1.4; }
+.plan-rows dt { font-weight: 500; }
+.plan-rows dd { color: var(--ink-2); }
+.plan-free { display: flex; gap: 10px; margin-top: 24px; line-height: 1.4; }
+.plan-free::before { content: ''; flex-shrink: 0; width: 16px; height: 16px; margin-top: 0.2em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235266EB' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5 6.2 11.7 13 4.8'/%3E%3C/svg%3E") center / contain no-repeat; }
+.plan-zero { display: flex; align-items: center; gap: 16px; padding: 24px clamp(28px, 3.4vw, 44px); border-radius: 0 0 24px 24px; background: rgba(82, 102, 235, 0.08); }
+.plan-zero b { font-size: 2.25rem; font-weight: 400; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--accent); }
+.plan-zero span { font-size: 1.125rem; line-height: 1.3; }
 .plan-links { margin-top: 24px; text-align: center; font-size: 1rem; color: var(--ink-2); }
 #pricing .actions { margin-top: 40px; }
 
@@ -368,6 +369,5 @@ body:has(#egbe-consent) .scan-card, .scan-card.at-footer:not(:focus-within) { di
 .foot-tag { display: block; margin-top: 8px; font-size: 0.875rem; color: var(--ink-3); }
 
 @media (max-width: 640px) {
-    .plan-list, .plan-fees { grid-template-columns: 1fr; }
-    .plan-fee + .plan-fee { border-left: 0; border-top: 1px solid var(--line); }
+    .plan-rows div { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; }
 }
