@@ -1,36 +1,65 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
+<title>Egbe wordmark renderer</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@600&display=swap">
 <style>
-@font-face {
-    font-family: 'Instrument Serif';
-    src: url('InstrumentSerif-Regular.ttf') format('truetype');
-    font-weight: 400;
-    font-style: normal;
-}
-
-* { margin: 0; padding: 0; box-sizing: border-box; }
-body {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 2048px;
-    height: 1000px;
-    overflow: hidden;
-}
-.logo {
-    font-family: 'Instrument Serif', serif;
-    font-size: 480px;
-    letter-spacing: -0.02em;
-    text-decoration: none;
-    line-height: 1.2;
-    text-align: center;
-    padding: 40px;
-}
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #F3F4F9; }
+canvas { max-width: 90vw; height: auto; }
 </style>
 </head>
 <body>
-<div class="logo">Egbe<span>.</span></div>
+<canvas id="logo"></canvas>
+<script>
+// The wordmark as the site header draws it: Figtree 600, -0.045em tracking,
+// with the full stop in the accent colour. `_render.mjs` calls renderLogo()
+// for every variant; opened on its own, this page previews the primary one.
+const FONT = "Figtree", WEIGHT = 600, TRACKING = -0.045, MARGIN = 0.08;
+
+async function renderLogo({ width, bg, text, dot }) {
+  await document.fonts.load(`${WEIGHT} 100px ${FONT}`);
+  if (!document.fonts.check(`${WEIGHT} 100px ${FONT}`)) throw new Error(FONT + " did not load");
+
+  const canvas = document.getElementById("logo");
+  const ctx = canvas.getContext("2d");
+  const measure = size => {
+    ctx.font = `${WEIGHT} ${size}px ${FONT}`;
+    ctx.letterSpacing = `${TRACKING * size}px`;
+    const word = ctx.measureText("Egbe"), stop = ctx.measureText(".");
+    return {
+      left: word.actualBoundingBoxLeft,
+      advance: word.width,
+      inkWidth: word.actualBoundingBoxLeft + word.width + stop.actualBoundingBoxRight,
+      ascent: Math.max(word.actualBoundingBoxAscent, stop.actualBoundingBoxAscent),
+      descent: Math.max(word.actualBoundingBoxDescent, stop.actualBoundingBoxDescent),
+    };
+  };
+
+  const margin = Math.round(width * MARGIN);
+  const size = 1000 * (width - 2 * margin) / measure(1000).inkWidth;
+  const box = measure(size);
+  canvas.width = width;
+  canvas.height = Math.round(box.ascent + box.descent) + 2 * margin;
+
+  // Resizing a canvas resets its drawing state.
+  ctx.font = `${WEIGHT} ${size}px ${FONT}`;
+  ctx.letterSpacing = `${TRACKING * size}px`;
+  ctx.textBaseline = "alphabetic";
+  if (bg !== "transparent") {
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  const x = margin + box.left, y = margin + box.ascent;
+  ctx.fillStyle = text;
+  ctx.fillText("Egbe", x, y);
+  ctx.fillStyle = dot;
+  ctx.fillText(".", x + box.advance, y);
+  return canvas.toDataURL("image/png");
+}
+
+renderLogo({ width: 2048, bg: "#FFFFFF", text: "#1B1C2E", dot: "#5266EB" });
+</script>
 </body>
 </html>
