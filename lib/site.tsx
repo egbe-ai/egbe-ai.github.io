@@ -18,7 +18,7 @@ export const organization = {
   name: "Egbe",
   legalName: "Egbe, Inc.",
   url: siteUrl,
-  logo: `${siteUrl}/logos/2K/logo-2048.png`,
+  logo: `${siteUrl}/logos/2K/white-bg-2048.png`,
   description: "Egbe helps AI agents find customers for a product that is already built: tested playbooks and skills, ready ad accounts, and tools to launch ads and email outreach.",
   email: "hello@egbe.ai",
   foundingDate: "2026",
