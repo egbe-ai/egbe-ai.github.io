@@ -46,6 +46,9 @@ type Entry = {
 const entries: Record<string, Entry> = {
   "group-app-store-keywords-by-buyer-intent": {
     topic: "growth-marketing", tags: ["GTM", "Marketing", "App stores"],
+    solutions: {
+      "seo-content": { step: "start", relevance: "supporting", title: "Decide when two searches belong on one page" },
+    },
     next: ["market-research-for-founders", "find-more-customers-like-your-first-buyers"],
   },
   "size-your-first-waitlist-invite-batch": {
@@ -54,6 +57,9 @@ const entries: Record<string, Entry> = {
   },
   "is-a-free-startup-directory-listing-worth-your-time": {
     topic: "growth-marketing", tags: ["GTM", "Marketing", "Acquisition"],
+    solutions: {
+      "channel-research": { step: "measure", relevance: "supporting", title: "Check which visits came from a directory in the first week" },
+    },
     next: ["next-acquisition-channel", "marketing-stack-for-ai-agents"],
   },
   "how-to-review-ai-plan-changes": {
@@ -67,8 +73,8 @@ const entries: Record<string, Entry> = {
   "check-competitor-reviews-by-version": {
     topic: "market-research", tags: ["GTM", "Competitors", "App stores"],
     solutions: {
-      "customer-reviews": { step: "start", relevance: "direct", title: "Check which version a customer reviewed", previewOnly: true },
-      "competitor-monitoring": { step: "apply", relevance: "supporting", title: "Check a product change against release notes", previewOnly: true },
+      "customer-reviews": { step: "apply", relevance: "direct", title: "Check whether an old review still describes the product" },
+      "competitor-monitoring": { step: "apply", relevance: "supporting", title: "Check a product change against release notes" },
     },
     next: ["market-research-for-founders", "recruit-customer-interview-participants"],
   },
@@ -87,8 +93,8 @@ const entries: Record<string, Entry> = {
   "choose-a-creator-for-an-app-demo": {
     topic: "growth-marketing", tags: ["Marketing", "Creators", "Advertising"],
     solutions: {
-      "tiktok-reels": { step: "apply", relevance: "supporting", title: "Compare two 30-second scripts for the same app", previewOnly: true },
-      "youtube-videos": { step: "start", relevance: "supporting", title: "Decide what your demo needs to show", previewOnly: true },
+      "tiktok-reels": { step: "apply", relevance: "supporting", title: "Compare two 30-second scripts for the same app" },
+      "youtube-videos": { step: "start", relevance: "supporting", title: "Decide what your demo needs to show" },
     },
     next: ["newsletter-sponsorship-calculator", "next-acquisition-channel"],
   },
