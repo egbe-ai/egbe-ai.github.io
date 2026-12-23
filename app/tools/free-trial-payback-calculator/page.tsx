@@ -241,6 +241,11 @@ export default function TrialPayback() {
           For a fixed positive future contribution, divide a shortfall by that contribution and round up for
           coverage. For a surplus, round down and add one. Check both counts against the remaining trials.
         </p>
+        <p>
+          <a href="https://github.com/egbe-ai/egbe-labs/tree/8c5274194ecf59f5a0b8610d4a20a8ac9cad7160/tools/free-trial-payback-calculator">
+            View the calculation code and eight examples on GitHub
+          </a>
+        </p>
       </section>
 
       <section>
