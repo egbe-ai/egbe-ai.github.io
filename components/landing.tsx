@@ -257,7 +257,7 @@ export function LandingContent() {
                         <div><dt>{"Creative"}</dt><dd>{"AI images and videos"}</dd></div>
                     </dl>
                     <p className={"plan-free"}>{"Playbooks, skills and loops are free"}</p>
-                    <a href={"https://dashboard.egbe.ai/"} className={"btn btn-accent btn-lg"} data-umami-event={"pricing_get_credit"}>{"Get $10 to try it "}<span aria-hidden={"true"}>{"→"}</span></a>
+                    <a href={"https://dashboard.egbe.ai/"} className={"btn btn-accent btn-lg"} data-umami-event={"pricing_get_credit"}>{"Claim your $10 "}<span aria-hidden={"true"}>{"→"}</span></a>
                     <p className={"plan-links"}><a className={"link"} href={"/pricing/"} data-umami-event={"pricing_details"}>{"Pricing details"}</a></p>
                 </div>
             </div>
