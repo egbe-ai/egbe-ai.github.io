@@ -3,8 +3,31 @@
 `egbe.ai` uses Next.js App Router with static export. It does not need a Next.js
 server in production. The homepage, blog hub and articles are generated as HTML
 before deployment. While GitHub Pages still serves the repository root, keep
-the existing site intact there. The build reuses its career and legal pages,
+the existing site intact there. The build reuses its standalone documents,
 tracker scripts and static assets at their original URLs.
+
+## Shared navigation
+
+Edit the links once in `components/site-header.tsx` and the solution list in
+`lib/solutions.ts`. On the homepage, section links keep the current query
+string. On other pages they lead to the corresponding homepage section, with
+Pricing linking to the full pricing page.
+
+Use `SiteFooter` from `components/site-footer.tsx` on every new page. The three
+solution columns come from the same list as the header. Each link is in the
+exported HTML. On phones the script adds keyboard-accessible controls for
+the six groups. Without it, all links remain visible. Article search reads
+headings from the main content only. Preserve the blog's scan campaign when
+editing the shared resource links.
+
+Next routes and the standalone copies use the same header, footer, install
+dialog and browser scripts. Before development and export, `scripts/prepare-public.mjs`
+uses `scripts/static-shell.mjs` to render them into the copies of pricing, legal,
+careers and logo pages. The settings-only option lets visitors open cookie
+preferences on untracked pages. `scripts/finalize-export.mjs` applies the same
+layout to the GitHub Pages 404. Original documents and redirects stay in place.
+Restart the dev server to regenerate standalone copies after changing the
+shared components or styles.
 
 ## Run locally
 
@@ -66,6 +89,28 @@ fragment `#egbe-editorial=<id>`.
 
 The production list starts empty. Use fixture publishers for release tests.
 
+## Solution pages
+
+- Add a stable ID, category, name and short benefit to `lib/solutions.ts`.
+  The site header, directory and sitemap use this list. Each menu entry
+  opens its own static URL. Add the matching SVG to `public/solutions/icons/`.
+- Create a typed story in `app/(product)/solutions/stories/` and register it
+  in that folder's `index.ts`. Explain what connecting Egbe adds before
+  the first click. Offer distinct tasks, each with three actions,
+  a concrete result and a matching prompt. Show skill and playbook names as
+  plain text. Keep the references in the method registry for fact-checking
+  and in the agent instructions where needed. Check account limits and
+  distinguish permission to build, launch, monitor and change a campaign. Avoid made-up
+  campaigns, performance figures and mandatory example walkthroughs. Use
+  a dedicated route for a custom experience like Reddit Marketing.
+- Review new public paths in `attribution.js` and the receiving systems.
+  Test consent, direct signup, keyboard and mobile navigation, each task
+  and the text-only fallback. The prompt builder runs in the browser.
+  Keep visitor input out of links, analytics and session replays.
+- Run `npm run build`, `npm test` and `npm run test:browser`. A local build
+  with `BLOG_PREVIEW_DRAFTS=1` also shows proposed guide links. Check the
+  standard build separately before release.
+
 ## Blog publishing
 
 - Create an English article in `content/blog/` and register it in `lib/blog.ts`.
@@ -74,6 +119,18 @@ The production list starts empty. Use fixture publishers for release tests.
 - An article without `publishedAt` is a draft. Preview it with `npm run dev` or build a local preview with `BLOG_PREVIEW_DRAFTS=1 npm run build`.
 - Date the article with its actual first-publication date. Set `modifiedAt`
   only for a meaningful editorial update. The build does not refresh dates.
+- When a guide helps a founder use a particular solution, add an optional
+  `solutions` field to the article entry in `lib/blog-catalog.ts`. For example,
+  `solutions: { "reddit-marketing": { step: "start", relevance: "direct" } }`.
+  Pick one step per solution (`start`, `apply` or `measure`). Use `direct` for
+  a guide about that solution and `supporting` for a transferable method.
+  Add a short `title` when the full headline needs extra context.
+  The page picks one published guide per step, preferring direct matches
+  and then the newest publication. General blog tags do not add links.
+- For a link under editorial review, set `previewOnly: true` on that match.
+  Check it locally with `BLOG_PREVIEW_DRAFTS=1 npm run build` and remove the
+  flag when the link is ready for release. Leave the field off unrelated
+  posts. An empty selection hides the section.
 - Start with a useful answer, explain what to do next, and link to current
   first-party instructions rather than copying setup commands. Only create a
   category, search view or archive when the content and reader need justify it.

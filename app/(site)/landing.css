@@ -73,16 +73,6 @@ h2 { font-size: clamp(2rem, 3.4vw, 2.875rem); line-height: 1.1; letter-spacing: 
 .with { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 24px; }
 .with-k { flex-basis: 100%; margin-bottom: 2px; font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
 
-/* ── nav ── */
-.nav { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid transparent; transition: border-color 0.2s; }
-.nav.is-stuck { border-bottom-color: var(--line); }
-.nav .wrap { height: 68px; display: flex; align-items: center; gap: 36px; }
-.wordmark { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.035em; line-height: 1; color: var(--ink); text-decoration: none; }
-.wordmark span { color: var(--accent); }
-.nav-links { display: flex; gap: 30px; margin: 0 auto; }
-.nav-links a { font-size: 0.9688rem; color: var(--ink-2); text-decoration: none; transition: color 0.15s; }
-.nav-links a:hover { color: var(--ink); }
-
 /* ── hero ── */
 .hero { background: var(--alt); padding: clamp(64px, 8vw, 112px) 0 clamp(40px, 5vw, 72px); text-align: center; overflow: hidden; }
 .hero h1 { font-size: clamp(1.875rem, 3.6vw, 2.875rem); line-height: 1.1; margin-bottom: 22px; } /* a whole sentence, so it is set smaller than the page's short big lines */
@@ -135,29 +125,9 @@ h2 { font-size: clamp(2rem, 3.4vw, 2.875rem); line-height: 1.1; letter-spacing: 
 /* install with your agent — one message for any agent: it installs Egbe itself or says how to add the
    connector; signing in creates the account and the agent starts the first business */
 .install-wrap { position: relative; display: inline-flex; }
-/* Keep the underlying page at the same width when its scrollbar disappears. */
-html:has(.install-pop[open]) { overflow: hidden; }
-body:has(.install-pop[open]) { scrollbar-gutter: stable; }
-.install-pop { margin: auto; width: calc(100% - 32px); max-width: 560px; max-height: calc(100dvh - 32px); overflow-y: auto; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--lift); padding: 22px; }
-.install-pop::backdrop { background: rgb(27 28 46 / 35%); }
-.install-pop[open] { display: flex; flex-direction: column; }
-.install-pop > :not(.install-msg) { flex-shrink: 0; }
-.install-pop, .install-msg { scrollbar-width: thin; }
-.install-pop-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
-.install-pop-h h2 { font-size: 1.1875rem; line-height: 1.3; letter-spacing: -0.01em; }
-.install-close { flex: none; width: 34px; height: 34px; border-radius: 99px; border: 0; background: transparent; color: var(--ink-3); font-size: 1.375rem; line-height: 1; cursor: pointer; }
-.install-close:hover { background: var(--alt); color: var(--ink); }
-.install-msg { min-height: 6rem; overflow-y: auto; background: var(--alt); border-radius: 14px; padding: 14px 16px; color: var(--ink); font-size: 0.9375rem; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
-.install-copy { width: 100%; margin-top: 14px; }
-.install-send { margin-top: 16px; color: var(--ink-3); font-size: 0.9375rem; line-height: 1.5; text-wrap: pretty; }
 .faces { display: inline-flex; margin-right: 2px; }
 .faces svg { width: 26px; height: 26px; padding: 4px; border-radius: 99px; background: #fff; color: var(--ink); box-shadow: 0 0 0 2px var(--accent); }
 .faces svg + svg { margin-left: -7px; }
-.send-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
-.send-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 500 0.75rem/1.2 var(--sans); text-align: center; text-decoration: none; cursor: pointer; transition: border-color 0.15s, background-color 0.15s; }
-.send-tile:hover { border-color: var(--line-2); background: var(--alt); }
-.send-tile svg { width: 26px; height: 26px; }
-.install-hint { min-height: 1.4em; margin-top: 10px; color: var(--ok-ink); font-size: 0.875rem; }
 
 /* how it works — chapters: what happens on one side, what it looks like on the other */
 .chapter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 6vw, 96px); align-items: center; padding: clamp(24px, 3.2vw, 44px) 0; }
@@ -257,13 +227,6 @@ body:has(.install-pop[open]) { scrollbar-gutter: stable; }
 .closing h2 { font-size: clamp(2.5rem, 5.4vw, 4.25rem); line-height: 1.04; letter-spacing: -0.03em; margin-bottom: 22px; }
 .closing-sub { color: var(--ink-2); font-size: 1.125rem; margin-bottom: 36px; }
 
-footer { padding: 36px 0 56px; font-size: 0.9375rem; color: var(--ink-3); }
-.foot { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; flex-wrap: wrap; }
-.foot address { font-style: normal; margin-top: 10px; line-height: 1.5; }
-.foot nav { display: flex; gap: 8px 26px; flex-wrap: wrap; padding-top: 6px; }
-.foot nav a { color: var(--ink-2); text-decoration: none; }
-.foot nav a:hover { color: var(--ink); }
-
 /* free growth scan: a corner card, not a full-screen modal. It waits while the cookie banner
    is up and steps aside for the footer links, unless the keyboard is in it */
 .scan-card { position: fixed; z-index: 45; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); width: 360px; max-width: calc(100vw - 32px); padding: 20px 22px; background: var(--bg); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--lift); color: var(--ink-2); font-size: 0.9688rem; line-height: 1.5; text-wrap: pretty; }
@@ -274,12 +237,6 @@ body:has(#egbe-consent) .scan-card, .scan-card.at-footer:not(:focus-within) { di
 .scan-card .btn { width: 100%; margin-top: 14px; }
 .scan-card-note { margin-top: 10px; color: var(--ink-3); font-size: 0.875rem; text-align: center; }
 
-@media (max-width: 1040px) {
-    .nav .wrap { gap: clamp(8px, 2.5vw, 24px); }
-    .nav-links { margin: 0 0 0 auto; gap: 14px; }
-    .nav-links a:not(.nav-blog, .nav-tools) { display: none; }
-    .nav-blog, .nav-tools { display: inline-flex; align-items: center; min-height: 44px; }
-}
 @media (max-width: 960px) {
     .chapter, .faq-grid { grid-template-columns: 1fr; }
     .chapter:nth-child(even) .chapter-copy { order: 0; }
@@ -290,8 +247,6 @@ body:has(#egbe-consent) .scan-card, .scan-card.at-footer:not(:focus-within) { di
     .panel { margin: 0 6px; border-radius: 22px; }
     .actions .btn { width: 100%; }
     .install-wrap { width: 100%; }
-    .install-pop { padding: 16px; }
-    .send-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
     /* the dawn scene, scaled for a phone */
     .stage { margin-top: 140px; }
@@ -349,7 +304,6 @@ body:has(#egbe-consent) .scan-card, .scan-card.at-footer:not(:focus-within) { di
     .proofs div, .proofs div + div { padding: 20px 0; border-left: 0; border-bottom: 1px solid var(--line); }
 }
 
-
 /* ── loops inside "What your agent gets" ── */
 .loopstrip { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px 40px; align-items: center; margin-top: 20px; padding: clamp(26px, 3vw, 34px); border: 1px solid var(--night-line); border-radius: 24px; background: rgba(255, 255, 255, 0.03); scroll-margin-top: 84px; }
 .loopstrip h3 { margin: 16px 0 8px; font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.015em; }
@@ -364,8 +318,6 @@ body:has(#egbe-consent) .scan-card, .scan-card.at-footer:not(:focus-within) { di
 @media (max-width: 860px) {
     .loopstrip { grid-template-columns: minmax(0, 1fr); }
 }
-
-.foot-tag { display: block; margin-top: 8px; font-size: 0.875rem; color: var(--ink-3); }
 
 @media (max-width: 640px) {
     .plan-rows div { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; }

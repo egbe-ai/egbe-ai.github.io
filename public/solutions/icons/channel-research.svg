@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="map" x2=".3" y2="1">
+      <stop stop-color="#67e7c4"/>
+      <stop offset="1" stop-color="#15ba97"/>
+    </linearGradient>
+    <linearGradient id="pin" x2=".35" y2="1">
+      <stop stop-color="#818fff"/>
+      <stop offset="1" stop-color="#433cd4"/>
+    </linearGradient>
+  </defs>
+  <path d="m3 17 14-6 14 6 14-6v27l-14 6-14-6-14 6Z" fill="url(#map)" stroke="url(#map)" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="m17 10.25 14 6v28.5l-14-6Z" fill="#09977c"/>
+  <path d="M9 33Q14 20 21 29t12-2" stroke="white" stroke-width="2.5" stroke-dasharray="3 4.5" stroke-linecap="round"/>
+  <circle cx="9" cy="33" r="3" fill="white"/>
+  <path d="M32.5 29C30 26.4 22 18.5 22 12a10.5 10.5 0 0 1 21 0c0 6.5-8 14.4-10.5 17Z" fill="url(#pin)" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="32.5" cy="12" r="4" fill="white"/>
+</svg>

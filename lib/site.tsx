@@ -5,6 +5,13 @@ export const dashboardUrl = "https://dashboard.egbe.ai/";
 export const docsUrl = "https://docs.egbe.ai/";
 export const organizationId = `${siteUrl}/#organization`;
 
+export const socialProfiles = {
+  LinkedIn: "https://www.linkedin.com/company/egbe-ai/",
+  X: "https://x.com/Egbe_ai",
+  YouTube: "https://www.youtube.com/@egbe-ai",
+  Reddit: "https://www.reddit.com/user/EgbeAI/",
+};
+
 export const organization = {
   "@type": "Organization",
   "@id": organizationId,
@@ -15,7 +22,7 @@ export const organization = {
   description: "Egbe helps AI agents find customers for a product that is already built: tested playbooks and skills, ready ad accounts, and tools to launch ads and email outreach.",
   email: "hello@egbe.ai",
   foundingDate: "2026",
-  sameAs: ["https://www.linkedin.com/company/egbe-ai/", "https://x.com/Egbe_ai"],
+  sameAs: Object.values(socialProfiles),
   address: {
     "@type": "PostalAddress",
     streetAddress: "8 The Green, Suite 14245",

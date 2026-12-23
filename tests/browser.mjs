@@ -140,6 +140,46 @@ test("first public entry survives an untagged visit and keeps later AI arrival s
     return { context, page, land, entry, snapshot };
   }
 
+  const solution = await journey();
+  await solution.land("/solutions/?irrelevant=private#google-search-ads", "https://chatgpt.com/");
+  assert.equal(await solution.entry(), null);
+  await solution.page.getByRole("button", { name: "Accept" }).click();
+  const solutionEntry = await solution.entry();
+  assert.equal(solutionEntry.landing_path, "/solutions");
+  assert.doesNotMatch(JSON.stringify(solutionEntry), /private|google-search-ads/);
+  const signup = new URL((await solution.snapshot()).url);
+  const handoff = JSON.parse(signup.searchParams.get("egbe_entry"));
+  assert.equal(handoff.landing_path, "/solutions");
+  assert.equal(handoff.egbe_ref, "chatgpt.com");
+
+  const reddit = await journey();
+  await reddit.land("/solutions/reddit-marketing/");
+  await reddit.page.getByRole("button", { name: "Accept" }).click();
+  assert.equal((await reddit.entry()).landing_path, "/solutions/reddit-marketing");
+
+  // Cover one new page in each menu group, including consent and transfer to Dashboard.
+  for (const id of ["free-tools", "google-search-ads", "growth-review"]) {
+    const visit = await journey();
+    const path = "/solutions/" + id;
+    const referrer = id === "free-tools" ? "https://chatgpt.com/" : undefined;
+    const tagged = id === "google-search-ads" ? "&utm_source=search-test" : "";
+    await visit.land(path + "/?ignore=sensitive" + tagged + "#demo", referrer);
+    assert.equal(await visit.entry(), null);
+    await visit.page.getByRole("button", { name: "Accept" }).click();
+    assert.equal((await visit.entry()).landing_path, path);
+    const snapshot = await visit.snapshot();
+    const link = new URL(snapshot.url);
+    assert.ok(snapshot.cookie.includes(cookieName + "="));
+    if (referrer || tagged) {
+      assert.equal(JSON.parse(link.searchParams.get("egbe_entry")).landing_path, path);
+    } else {
+      // Direct entries stay in the shared first-entry cookie.
+      assert.equal(link.searchParams.has("egbe_entry"), false);
+    }
+    assert.doesNotMatch(link.toString(), /sensitive|#demo/);
+    await visit.context.close();
+  }
+
   const returning = await journey();
   await returning.land(`${firstPath}/?irrelevant=private#fragment`);
   await returning.page.getByRole("button", { name: "Accept" }).click();
@@ -508,6 +548,9 @@ test("first entry credits only a consented, corroborated editorial publisher lin
   ]) {
     const unverified = await journey(url, options);
     await unverified.land();
+    if (options.follow === site + "/editorial-hop/") {
+      assert.equal(await unverified.page.evaluate(() => performance.getEntriesByType("navigation")[0].redirectCount), 1);
+    }
     await unverified.accept();
     if (options.follow === `${site}/editorial-hop/`) {
       const observed = await unverified.entry();
@@ -624,7 +667,7 @@ test("the landing preserves the install flow, consent, attribution and Umami ide
   assert.equal(await page.evaluate(() => localStorage.getItem("egbe_vid")), null);
   assert.deepEqual(trackers(), []);
 
-  const install = page.getByRole("button", { name: "Install with your agent" });
+  const install = page.getByRole("button", { name: "Install with your agent" }).first();
   await install.click();
   const dialog = page.getByRole("dialog", { name: "Give your agent Egbe" });
   await dialog.getByRole("button", { name: "Copy message" }).click();
@@ -800,7 +843,7 @@ test("the scan card waits for consent and scroll, returns every visit and stops 
   await page.evaluate(() => localStorage.removeItem("egbe_scan_opened"));
   await newVisit();
   await open();
-  await page.getByRole("button", { name: "Install with your agent" }).click();
+  await page.getByRole("button", { name: "Install with your agent" }).first().click();
   await page.keyboard.press("Escape");
   await readOn();
   await page.waitForTimeout(200);
@@ -811,6 +854,7 @@ test("the scan card waits for consent and scroll, returns every visit and stops 
 test("blog hub and full article can be read and navigated on mobile without JS", async (t) => {
   const { page } = await openPage(t, { javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
   await page.goto(base + "/");
+  await page.locator(".egbe-toggle summary").click();
   await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Blog", exact: true }).click();
   assert.equal(new URL(page.url()).pathname, "/blog/");
   await page.getByRole("heading", { name: "Egbe Blog." }).waitFor();
@@ -965,7 +1009,7 @@ const budgetPath = toolsPath + "google-ads-budget-calculator/";
 test("budget calculator works at phone width, with keyboard, rounding, missing costs and holds", async t => {
   const { page } = await openPage(t, { timezoneId: "Europe/Lisbon", viewport: { width: 320, height: 640 } });
   await page.goto(base + toolsPath);
-  await page.locator('a[href="' + budgetPath + '"]').click();
+  await page.locator('main a[href="' + budgetPath + '"]').click();
   await page.getByRole("button", { name: "Decline" }).click();
   const read = id => page.locator("#" + id).innerText();
   await page.waitForFunction(() => document.getElementById("amount")?.textContent === "$22.72");
@@ -1035,7 +1079,7 @@ test("tools only count consented events, keep inputs local and preserve the firs
     const decline = landing === "decline";
     await page.goto(site + (decline ? budgetPath : landing) + "?utm_source=guide", { referer: "https://chatgpt.com/" });
     await page.getByRole("button", { name: decline ? "Decline" : "Accept" }).click();
-    if (landing === toolsPath) await page.locator('a[href="' + budgetPath + '"]').click();
+    if (landing === toolsPath) await page.locator('main a[href="' + budgetPath + '"]').click();
     if (!decline) await page.waitForFunction(() => window.events?.length > 0);
     if (landing.includes("unlisted") || landing.includes("mismatch")) {
       assert.equal((await entry())?.landing_path, null);
@@ -1079,6 +1123,29 @@ test("budget example and method remain usable without JavaScript", async t => {
     "https://github.com/egbe-ai/egbe-labs/tree/38ace1e3f860bc3c848a08c51e39ad9116e2addb/tools/google-ads-budget-calculator"
   );
   assert.equal(await page.locator("#inputs").isVisible(), false);
+});
+
+test("blog cards stack covers above full-width titles and use right-hand thumbnails on phones", async (t) => {
+  const { page } = await openPage(t, { javaScriptEnabled: false });
+  await page.goto(base + "/blog/");
+  for (const [width, columns] of [[1440, 3], [768, 2], [390, 1], [320, 1]]) {
+    await page.setViewportSize({ width, height: 900 });
+    const cards = await page.locator(".blog-card").evaluateAll(links => links.map(link => {
+      const box = el => el.getBoundingClientRect().toJSON();
+      return { card: box(link), cover: box(link.querySelector("img")), copy: box(link.querySelector("h2").parentElement) };
+    }));
+    assert.ok(cards.length >= columns);
+    assert.equal(cards.filter(({ card }) => card.top === cards[0].card.top).length, columns);
+    for (const { card, cover, copy } of cards) {
+      if (columns === 1) {
+        assert.ok(copy.right <= cover.left && copy.top < cover.bottom, "thumbnail beside text at " + width);
+        assert.ok(copy.width > card.width * .65, "readable mobile text at " + width);
+      } else {
+        assert.ok(cover.bottom <= copy.top, "cover above text at " + width);
+        assert.ok(copy.width > card.width * .8 && cover.width > card.width * .85, "full card width at " + width);
+      }
+    }
+  }
 });
 
 test("blog catalog searches published articles without sending the query or loading replay", async (t) => {
@@ -1282,4 +1349,649 @@ test("trial payback separates examples, first entry and consented interactions",
     await page.click("#clear");
     assert.doesNotMatch(await page.inputValue("#brief"), /784|Audit one ad group/);
   }
+});
+
+test("Solutions menu and filtered catalog lead directly to all twenty pages", async (t) => {
+  const { page } = await openPage(t, { timezoneId: "Europe/Lisbon", reducedMotion: "reduce" });
+  page.setDefaultTimeout(5000);
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: base });
+  await page.goto(base + "/");
+  await page.getByRole("button", { name: "Decline" }).click();
+  const header = page.locator("header#nav");
+  const trigger = header.locator(".egbe-solutions summary");
+  await trigger.press("Enter");
+  assert.equal(await header.getByRole("link", { name: "All solutions" }).count(), 0);
+  await header.getByRole("link", { name: /Reddit Marketing/ }).focus();
+  await page.keyboard.press("Escape");
+  assert.equal(await header.locator("details[open]").count(), 0);
+  assert.ok(await trigger.evaluate(node => node === document.activeElement));
+  await trigger.click();
+  assert.equal(await header.locator('a[href^="/solutions/"]').count(), 20);
+  await header.getByRole("link", { name: /Google Search Ads/ }).click();
+  assert.equal(page.url(), base + "/solutions/google-search-ads/");
+  assert.equal(await page.getByRole("dialog").count(), 0);
+  await page.locator("footer").getByRole("link", { name: "Solutions" }).click();
+  await page.getByRole("button", { name: "Grow organically" }).click();
+  assert.equal(page.url(), base + "/solutions/");
+  assert.deepEqual(await page.locator("main :is(details, a)[id]:visible").evaluateAll(nodes => nodes.map(n => n.id)),
+    ["reddit-marketing","free-tools","tiktok-reels","youtube-videos","x-threads","seo-content"]);
+  await page.evaluate(() => { location.hash = "competitor-ads"; });
+  await page.locator("#competitor-ads:focus").waitFor();
+  assert.equal(await page.locator("main :is(details, a)[id]:visible").count(), 20);
+  assert.equal(await header.locator("details[open]").count(), 0);
+  await trigger.click();
+  await page.locator("main").click({ position: { x: 1, y: 1 } });
+  assert.equal(await header.locator("details[open]").count(), 0);
+});
+
+async function openSolutions(page) {
+  const menu = page.locator(".egbe-toggle summary");
+  if (await menu.isVisible()) await menu.click();
+  await page.locator(".egbe-solutions summary").click();
+}
+
+test("the footer keeps direct solution links and keyboard controls across screen sizes", async t => {
+  const { page } = await openPage(t, { timezoneId: "Europe/Lisbon", reducedMotion: "reduce" });
+  page.setDefaultTimeout(4500);
+  await page.goto(base + "/");
+  await page.getByRole("button", { name: "Decline" }).click();
+  const footer = page.getByRole("contentinfo");
+  const groups = footer.getByRole("button");
+  const links = footer.locator('a[href^="/solutions/"]:not([href="/solutions/"]):visible');
+  for (const [width, path] of [[1440, "/pricing/"], [1024, "/blog/"], [720, "/tools/"], [390, "/terms/"], [320, "/solutions/"]]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(base + path);
+    await footer.scrollIntoViewIfNeeded();
+    assert.equal(await footer.count(), 1);
+    if (width < 720) {
+      await groups.first().waitFor();
+      assert.equal(await groups.count(), 6);
+      assert.equal(await links.count(), 0);
+      for (const button of await groups.all()) {
+        await button.press("Enter");
+        assert.equal(await button.getAttribute("aria-expanded"), "true");
+      }
+    } else {
+      assert.equal(await groups.count(), 0);
+    }
+    assert.equal(await links.count(), 20);
+    assert.ok(await footer.evaluate(el => el.scrollWidth <= el.clientWidth));
+  }
+  await page.setViewportSize({ width: 1280, height: 850 });
+  await groups.first().waitFor({ state: "hidden" });
+  assert.equal(await links.count(), 20);
+  await footer.getByRole("link", { name: "LinkedIn Ads", exact: true }).click();
+  assert.equal(page.url(), base + "/solutions/linkedin-ads/");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await footer.getByRole("button", { name: "Resources" }).click();
+  await footer.getByRole("link", { name: "Google Ads calculator" }).click();
+  assert.equal(page.url(), base + budgetPath);
+});
+
+test("footer destinations stay usable on mobile without client scripts", async t => {
+  const { page } = await openPage(t, { javaScriptEnabled: false, viewport: { width: 320, height: 740 } });
+  page.setDefaultTimeout(4000);
+  for (const path of ["/", "/blog/", "/privacy/"]) {
+    await page.goto(base + path);
+    const footer = page.getByRole("contentinfo");
+    assert.equal(await footer.getByRole("button").count(), 0);
+    assert.equal(await footer.locator('a[href^="/solutions/"]:visible').count(), 21);
+    assert.ok(await footer.evaluate(el => el.scrollWidth <= el.clientWidth));
+    await footer.getByRole("link", { name: "Google Search Ads", exact: true }).click();
+    assert.equal(page.url(), base + "/solutions/google-search-ads/");
+  }
+});
+
+test("standalone footer settings only open on request and do not load trackers", async t => {
+  const { page, outside } = await openPage(t, { timezoneId: "Europe/Lisbon" });
+  page.setDefaultTimeout(4000);
+  for (const path of ["/terms/", "/privacy/", "/logos/"]) {
+    await page.goto(base + path);
+    const settings = page.getByRole("contentinfo").getByRole("link", { name: "Cookie settings" });
+    await settings.waitFor();
+    assert.equal(await page.locator("#egbe-consent").count(), 0);
+    await settings.click();
+    await page.getByRole("button", { name: "Decline" }).click();
+    assert.ok(await settings.evaluate(link => link === document.activeElement));
+    assert.equal(page.url(), base + path);
+  }
+  assert.ok(!outside.some(url => /analytics\.hz\.egbe\.dev|googletagmanager|google-analytics/.test(url)));
+});
+
+test("all landing sections are visible below the sticky header, with or without the mobile menu", async t => {
+  const { page } = await openPage(t, { timezoneId: "Europe/Lisbon", reducedMotion: "reduce" });
+  page.setDefaultTimeout(4000);
+  await page.goto(base + "/?source=test");
+  await page.getByRole("button", { name: "Decline" }).click();
+  const header = page.locator("#nav");
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const id of ["how", "product", "why", "pricing", "mission", "team", "faq"]) {
+      if (width === 390) await header.locator(".egbe-toggle summary").click();
+      const link = header.locator('a[href="#' + id + '"]');
+      await link.click();
+      await page.waitForFunction(id => document.querySelector('#nav [aria-current="location"]')?.hash === "#" + id, id);
+      assert.equal(page.url(), base + "/?source=test#" + id);
+      const target = await page.locator("#" + id).boundingBox();
+      const bar = await header.boundingBox();
+      assert.equal(bar.y, 0);
+      assert.ok(target.y >= bar.height && target.y < bar.height + 40, id);
+      assert.equal(await header.locator("details[open]").count(), 0);
+    }
+    await header.getByRole("link", { name: "Egbe — home" }).click();
+    await page.waitForFunction(() => window.scrollY < 2);
+  }
+});
+
+test("mobile navigation reopens in place after jumping to a landing section", async t => {
+  const { page } = await openPage(t, {
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+    timezoneId: "Europe/Lisbon", reducedMotion: "reduce",
+  });
+  page.setDefaultTimeout(4000);
+  await page.goto(base + "/");
+  await page.getByRole("button", { name: "Decline" }).tap();
+  const header = page.locator("#nav");
+  const panel = header.locator("#egbe-links");
+  const button = await header.locator(".egbe-toggle summary").boundingBox();
+  // Tap the same screen coordinates each time. Locator actions can scroll a displaced header back into view.
+  const toggle = () => page.touchscreen.tap(button.x + button.width / 2, button.y + button.height / 2);
+  await toggle();
+  await panel.locator('a[href="#product"]').tap();
+  await page.waitForFunction(() => location.hash === "#product" && scrollY > innerHeight);
+  const position = await page.evaluate(() => scrollY);
+  await toggle();
+  const bar = await header.boundingBox();
+  assert.equal(bar.y, 0);
+  assert.ok(Math.abs((await panel.boundingBox()).y - bar.height) <= 1);
+  assert.equal(await page.evaluate(() => scrollY), position);
+  await toggle();
+  await panel.waitFor({ state: "hidden" });
+  assert.equal(await page.evaluate(() => scrollY), position);
+});
+
+test("mobile navigation closes on Escape, tap outside and resize, with access to full pricing and home sections", async t => {
+  const { page } = await openPage(t, { viewport: { width: 390, height: 844 }, timezoneId: "Europe/Lisbon", reducedMotion: "reduce" });
+  page.setDefaultTimeout(4000);
+  await page.goto(base + "/terms/");
+  const header = page.locator("#nav");
+  const button = header.locator(".egbe-toggle summary");
+  const solution = header.locator(".egbe-solutions summary");
+  await button.press("Enter");
+  await solution.press("Enter");
+  await header.getByRole("link", { name: /Reddit Marketing/ }).focus();
+  await page.keyboard.press("Escape");
+  assert.ok(await solution.evaluate(el => el === document.activeElement));
+  await page.keyboard.press("Escape");
+  assert.ok(await button.evaluate(el => el === document.activeElement));
+  await button.click();
+  await page.mouse.click(15, 750);
+  assert.ok(!await solution.isVisible());
+  await openSolutions(page);
+  await page.setViewportSize({ width: 1280, height: 820 });
+  await page.waitForSelector("#nav details[open]", { state: "detached" });
+  await header.getByRole("link", { name: "Pricing" }).click();
+  assert.equal(page.url(), base + "/pricing/");
+  assert.ok(await header.getByRole("link", { name: "Pricing" }).evaluate(el => el.getAttribute("aria-current") === "page"));
+  await page.getByRole("button", { name: "Decline" }).click();
+  await page.setViewportSize({ width: 375, height: 800 });
+  await button.click();
+  await header.getByRole("link", { name: "Team", exact: true }).click();
+  await page.waitForURL(base + "/#team");
+  await page.waitForFunction(() => document.getElementById("team").getBoundingClientRect().top < 120);
+  assert.ok((await page.locator("#team").boundingBox()).y >= (await header.boundingBox()).height);
+});
+
+test("Solutions stays usable alongside consent choices at small and wide viewports", async (t) => {
+  const { page } = await openPage(t, { timezoneId: "Europe/Lisbon", reducedMotion: "reduce" });
+  page.setDefaultTimeout(5000);
+  for (const [width, height] of [[1440, 900], [768, 720], [667, 375], [568, 320], [390, 844], [320, 568]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(base + "/solutions/");
+    await page.locator("#egbe-consent").waitFor();
+    await openSolutions(page);
+    const panel = await page.locator(width < 1000 ? "#egbe-links" : ".egbe-panel").boundingBox();
+    const banner = await page.locator("#egbe-consent").boundingBox();
+    if (width < 1000) {
+      assert.equal(panel.x, 0);
+      assert.equal(panel.width, await page.evaluate(() => document.documentElement.clientWidth));
+    }
+    assert.ok(panel.y + panel.height <= banner.y, `banner overlap at ${width}px`);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `overflow at ${width}px`);
+  }
+  await page.locator("header").getByRole("link", { name: /Channel Research/ }).click();
+  await page.getByRole("button", { name: "Decline" }).click();
+  assert.equal(page.url(), base + "/solutions/channel-research/");
+});
+
+const adChecks = {
+  "google-search-ads": {
+    skill: "google",
+    plan: /keyword_economics.*after I approve research costs/,
+    launch: /conversion setup in Google Ads.*under review/,
+    monitor: /attributed signups or purchases/,
+    optimize: /Google direct.*Compare cost per result/,
+  },
+  "meta-ads": {
+    skill: "meta",
+    plan: /two Meta ads for one audience/,
+    launch: /wallet hold at build time.*ads, ad sets and campaign/,
+    monitor: /per-ad spend.*tracking identifies the ad/,
+    optimize: /preserve the image.*existing ad.*Do not recreate the campaign/,
+  },
+  "reddit-ads": {
+    skill: "reddit",
+    plan: /community eligibility and reach as unverified/,
+    launch: /rejected communities.*selected groups and ads/,
+    monitor: /Never infer subreddit results from group totals/,
+    optimize: /Do not change the ad group budget in place or create a replacement/,
+  },
+  "openai-ads": {
+    skill: "openai",
+    plan: /private chats/,
+    launch: /Let me choose.*manual Ads Manager instructions only and stop.*egbe\.app.*average daily USD budget.*ask before increasing it/,
+    monitor: /review a supplied export only.*Never infer prompt/,
+    optimize: /suggested edits only.*headline or context hint update.*Do not create one/,
+  },
+  "linkedin-ads": {
+    skill: "linkedin",
+    plan: /website traffic test.*manual CPC/,
+    launch: /minimums.*drafts only.*group, selected campaign and selected creatives/,
+    monitor: /qualified totals by campaign.*without personal data/,
+    optimize: /manual CPC bid change.*Keep format, objective, daily budget, dates and status unchanged/,
+  },
+};
+
+function solutionTaskCount(path) {
+  const id = path.split("/").at(-2);
+  return id === "reddit-marketing" || Object.hasOwn(adChecks, id) ? 4 : 3;
+}
+
+test("the mobile Solutions menu and tasks work without JavaScript", async (t) => {
+  const { page } = await openPage(t, { javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  page.setDefaultTimeout(5000);
+  await page.goto(base + "/tools/");
+  await openSolutions(page);
+  await page.locator("header").getByRole("link", { name: /Google Search Ads/ }).click();
+  assert.equal(page.url(), base + "/solutions/google-search-ads/");
+  await page.getByRole("link", { name: "See how it works" }).click();
+  assert.equal(new URL(page.url()).hash, "#capabilities");
+  const menu = page.locator(".egbe-toggle summary");
+  await menu.click();
+  assert.equal((await page.locator("#nav").boundingBox()).y, 0);
+  await menu.click();
+  const tasks = page.locator("#capabilities").getByRole("radio");
+  assert.equal(await tasks.count(), 4);
+  await tasks.first().focus();
+  await page.keyboard.press("ArrowRight");
+  assert.ok(await tasks.nth(1).isChecked());
+  await page.locator("#steps-launch noscript summary").click();
+  assert.match(await page.locator("#steps-launch noscript p").innerText(), /egbe-os-google-ads/);
+  assert.equal(await page.locator("main button:visible").count(), 0);
+  await page.getByText("How much should I set aside for the test?").click();
+  await page.getByRole("link", { name: /Calculate a test budget/ }).click();
+  assert.equal(page.url(), base + "/tools/google-ads-budget-calculator/");
+});
+
+test("All twenty solutions fit a narrow screen without JavaScript, even with full prompts", async t => {
+  const { page } = await openPage(t, { javaScriptEnabled: false, viewport: { width: 320, height: 640 } });
+  await page.goto(base + "/solutions/");
+  const paths = await page.locator('main a[href^="/solutions/"]').evaluateAll(links => links.map(a => a.pathname));
+  assert.equal(paths.length, 20);
+  for (const path of paths) {
+    await page.goto(base + path);
+    page.setDefaultTimeout(4500);
+    const labels = page.locator("#capabilities fieldset > label");
+    assert.equal(await labels.count(), solutionTaskCount(path), path);
+    for (const label of await labels.all()) {
+      await label.click();
+      const task = page.locator("#capabilities noscript summary:visible");
+      assert.equal(await task.count(), 1, path);
+      await task.click();
+      const body = page.locator("#capabilities noscript details[open] p:visible");
+      assert.match(await body.innerText(), /connect-agent\.md/, path);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
+      await task.click();
+    }
+  }
+});
+
+test("Every new solution has distinct workflows, private optional input and direct signup on mobile", async t => {
+  const { page, outside } = await openPage(t, { viewport: { width: 390, height: 844 }, timezoneId: "Europe/Lisbon", reducedMotion: "reduce" });
+  page.setDefaultTimeout(5000);
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: base });
+  await page.goto(base + "/solutions/");
+  await page.getByRole("button", { name: "Decline" }).click();
+  const pages = await page.locator('main a[href^="/solutions/"]').evaluateAll(links => links.map(a => a.pathname));
+  assert.equal(pages.length, 20);
+  for (const path of pages.filter(p => !p.endsWith("/reddit-marketing/"))) {
+    await page.goto(base + path);
+    const main = page.locator("main");
+    const section = main.locator("#capabilities");
+    const goals = section.locator("fieldset > label");
+    const dialog = page.getByRole("dialog", { name: "Your agent prompt" });
+    const taskCount = solutionTaskCount(path);
+    assert.equal(await goals.count(), taskCount, path);
+    const signups = main.getByRole("link", { name: "Sign up free" });
+    assert.equal(await signups.count(), 3, path);
+    for (const link of await signups.all()) assert.equal(new URL(await link.getAttribute("href")).origin, "https://dashboard.egbe.ai");
+    const outputs = new Set();
+    const prompts = new Set();
+    for (const [index, row] of (await goals.all()).entries()) {
+      await row.click();
+      const label = await row.innerText();
+      const radio = section.getByRole("radio", { name: label, exact: true });
+      assert.ok(await radio.isChecked(), path);
+      const panel = section.locator("#" + await radio.getAttribute("aria-controls"));
+      assert.ok(await panel.isVisible(), path);
+      assert.equal(await section.getByRole("listitem").count(), 3, path);
+      assert.equal(await panel.getByRole("list").getByRole("link").count(), 0, path);
+      const methods = panel.locator("li > span[data-method]");
+      assert.equal(await methods.count(), 3, path);
+      for (const method of await methods.all()) {
+        assert.ok(await method.isVisible());
+        assert.ok(await method.evaluate(el => el.tabIndex === -1 && getComputedStyle(el).cursor !== "pointer"));
+        assert.doesNotMatch(await method.textContent(), /↗/);
+      }
+      outputs.add(await panel.locator("div > p:visible").last().innerText());
+      const btn = panel.getByRole("button", { name: "Get prompt for " + label });
+      await btn.click();
+      const message = dialog.locator("textarea");
+      const prompt = await message.inputValue();
+      assert.match(prompt, /connect-agent\.md/);
+      assert.match(prompt, /Ask before spending money/);
+      assert.doesNotMatch(prompt, /example\.com|omitme/);
+      assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth));
+      prompts.add(prompt);
+      if (index === 0) {
+        const field = dialog.getByRole("textbox", { name: /Product website/ });
+        const copy = dialog.getByRole("button", { name: "Copy prompt" });
+        assert.ok(await copy.isEnabled());
+        await field.fill("https://user:pw@example.com");
+        assert.ok(await copy.isDisabled());
+        await field.fill("example.com/offer?token=omitme#unrelated");
+        assert.match(await message.inputValue(), /https:\/\/example\.com\/offer/);
+        await dialog.getByRole("checkbox").uncheck();
+        await copy.click();
+        await dialog.getByText(/Copied\. Paste/).waitFor();
+        const copied = await page.evaluate(() => navigator.clipboard.readText());
+        assert.equal(copied, await message.inputValue());
+        assert.doesNotMatch(copied, /connect-agent\.md|omitme|unrelated/);
+      }
+      await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "hidden" });
+    }
+    assert.equal(outputs.size, taskCount);
+    assert.equal(prompts.size, taskCount);
+    for (const width of [320, 768, 1024, 1440, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path + width);
+    }
+    assert.equal(page.url(), base + path);
+  }
+  assert.ok(!outside.some(request => /^(docs|dashboard)\.egbe\.ai|example\.com/.test(request)));
+});
+
+for (const [channel, checks] of Object.entries(adChecks)) {
+  test(channel + " separates launch approval, scheduled checks and permitted changes", async t => {
+    const { page, outside } = await openPage(t, { timezoneId: "Europe/Lisbon", reducedMotion: "reduce" });
+    page.setDefaultTimeout(5000);
+    await page.goto(base + "/solutions/" + channel + "/#capabilities");
+    await page.getByRole("button", { name: "Decline" }).click();
+    const section = page.locator("#capabilities");
+    for (const id of ["plan", "launch", "monitor", "optimize"]) {
+      await section.locator('label[for="flow-' + id + '"]').click();
+      const panel = section.locator("#steps-" + id);
+      await panel.getByRole("button", { name: /Get prompt for/ }).click();
+      const dialog = page.getByRole("dialog");
+      const prompt = await dialog.locator("textarea").inputValue();
+      assert.match(prompt, new RegExp("egbe-os-" + checks.skill + "-ads"));
+      assert.match(prompt, checks[id], channel + " " + id);
+      assert.match(prompt, /Wait for approval before reserving funds/);
+      if (id === "launch") {
+        assert.match(prompt, /separate launch approval/i);
+        assert.match(prompt, /Approval to build does not authorize launch/);
+        assert.doesNotMatch(prompt, /Do not launch|Never enable delivery|or launch campaigns/);
+      } else {
+        assert.match(prompt, /Do not launch or resume campaigns/);
+      }
+      if (id === "monitor") {
+        assert.match(prompt, /egbe-os-product-routines \(paid-acquisition-test\)/);
+        assert.match(prompt, /one-time report/);
+        assert.match(prompt, /explicitly authorized stop rule/);
+      }
+      if (id === "optimize") {
+        assert.match(prompt, /rollback condition/);
+        assert.match(prompt, /authorized schedule/);
+      }
+      await dialog.getByRole("button", { name: "Close", exact: true }).click();
+    }
+    assert.ok(!outside.some(r => /^(?:egbe\.dev|dashboard\.egbe\.ai)\//.test(r)));
+  });
+}
+
+test("Connect your agent in the Solutions menu stays in place on every layout", async (t) => {
+  const { page } = await openPage(t, { viewport: { width: 390, height: 844 }, timezoneId: "Europe/Lisbon" });
+  page.setDefaultTimeout(5000);
+  for (const path of ["/", "/solutions/", "/blog/", "/tools/", "/pricing/", "/terms/", "/privacy/", "/career/"]) {
+    await page.goto(base + path);
+    if (path === "/") await page.getByRole("button", { name: "Decline" }).click();
+    const menu = page.locator("header#nav");
+    await openSolutions(page);
+    await menu.getByRole("button", { name: "Connect your agent" }).click();
+    const dialog = page.getByRole("dialog", { name: "Give your agent Egbe" });
+    await dialog.getByRole("button", { name: "Copy message" }).waitFor();
+    assert.equal(page.url(), base + path);
+    assert.equal(await menu.locator("details[open]").count(), 0);
+    await page.keyboard.press("Escape");
+    await page.waitForSelector(".egbe-toggle summary:focus");
+  }
+});
+
+test("the Reddit Marketing menu leads to three useful examples with verifiable sources", async (t) => {
+  const { page } = await openPage(t, { timezoneId: "Europe/Lisbon", reducedMotion: "reduce" });
+  page.setDefaultTimeout(5000);
+  await page.goto(base + "/");
+  await page.getByRole("button", { name: "Decline" }).click();
+  await openSolutions(page);
+  await page.locator("header").getByRole("link", { name: /Reddit Marketing/ }).click();
+  assert.equal(page.url(), base + "/solutions/reddit-marketing/");
+  for (const width of [1440, 960, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "overflow at " + width);
+  }
+  await page.getByRole("link", { name: "See how it works" }).click();
+  assert.ok(!await page.locator("#example-output").isVisible());
+  await page.getByText("See real Reddit threads and our draft responses").click();
+  const goals = page.getByRole("group", { name: "Choose a Reddit goal" });
+  const result = page.locator("#example-output").getByRole("article");
+  assert.equal(await goals.getByRole("button").count(), 3);
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const [goal, community, post, draft, source] of [
+      [/Join relevant conversations/, "r/SaaS", "1rws0qj", /tracking unpaid invoices/, "https://www.reddit.com/r/SaaS/comments/1slno92/new_rule_against_selfpromo/"],
+      [/Create original posts/, "r/OpenaiCodex", "1x4r18s", /In draft 89/, "/blog/how-to-review-ai-plan-changes/#learner"],
+      [/Find potential customers/, "r/ClaudeAI", "1veptlq", /fresh chat/, "https://www.reddit.com/r/ClaudeAI/about/"],
+    ]) {
+      const row = goals.getByRole("button", { name: goal });
+      await row.click();
+      await result.getByText(draft).waitFor();
+      assert.equal(await result.count(), 1);
+      assert.equal(await row.getAttribute("aria-pressed"), "true");
+      const link = result.getByRole("link", { name: "Open original thread on " + community });
+      assert.ok((await link.getAttribute("href")).startsWith("https://www.reddit.com/" + community + "/comments/" + post + "/"));
+      assert.ok(await result.locator('a[href="' + source + '"]').isVisible());
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      if (width === 320) {
+        await page.waitForFunction(() => {
+          const box = document.getElementById("example-output").getBoundingClientRect();
+          return box.top >= 60 && box.bottom <= innerHeight;
+        });
+      }
+    }
+  }
+  await page.getByRole("link", { name: "Start with your site" }).click();
+  await page.waitForSelector("#reddit-url:focus");
+});
+
+test("Reddit signup links open Dashboard directly and carry only consented attribution", async t => {
+  const path = "/solutions/reddit-marketing/";
+  for (const [placement, consent] of [["hero", true], ["capabilities", false], ["closing", null], ["prompt", true]]) {
+    const { page, outside } = await openPage(t, {
+      timezoneId: "Europe/Lisbon", reducedMotion: "reduce",
+      javaScriptEnabled: consent !== null, viewport: { width: 390, height: 844 },
+    });
+    page.setDefaultTimeout(5000);
+    await page.goto(base + path + "?utm_source=reddit-test");
+    if (consent !== null) await page.getByRole("button", { name: consent ? "Accept" : "Decline" }).click();
+    const main = page.getByRole("main");
+    const signup = main.getByRole("link", { name: "Sign up free" });
+    assert.equal(await signup.count(), 3);
+    if (placement === "prompt") {
+      await page.locator("#reddit-url").fill("private-product.example/page");
+      await page.getByRole("button", { name: "Build my prompt" }).click();
+    }
+    const link = main.locator('[data-umami-event="solutions_reddit_' + placement + '_sign_up"]:visible');
+    await link.click();
+    await page.waitForURL("https://dashboard.egbe.ai/**");
+    const destination = new URL(page.url());
+    assert.equal(destination.pathname, "/");
+    assert.ok(!destination.href.includes("private-product"));
+    if (consent) {
+      assert.equal(destination.searchParams.get("utm_source"), "reddit-test");
+      assert.ok(destination.searchParams.has("vid"));
+    } else {
+      assert.equal(destination.search, "");
+    }
+    assert.equal(outside.filter(r => r.startsWith("dashboard.egbe.ai/")).length, 1);
+    assert.ok(!outside.some(r => r.startsWith("docs.egbe.ai/")));
+  }
+});
+
+test("Reddit prompts handle both input types locally and keep the visitor on the page", async (t) => {
+  const { page, outside } = await openPage(t, { timezoneId: "Europe/Lisbon", reducedMotion: "reduce" });
+  page.setDefaultTimeout(5000);
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: base });
+  const url = base + "/solutions/reddit-marketing/";
+  const sent = [];
+  page.on("request", r => sent.push(r.url() + (r.postData() || "")));
+  await page.goto(url);
+  await page.getByRole("button", { name: "Accept" }).click();
+  const input = page.locator("#reddit-url");
+  const dialog = page.getByRole("dialog", { name: "Your Reddit prompt" });
+  for (const value of ["", "file:///local", "reddit.com/r/saas/", "https://u:pw@test.co", "some words"]) {
+    await input.fill(value);
+    await input.press("Enter");
+    await page.getByText(/Enter a website like/).waitFor();
+    assert.equal(await dialog.count(), 0);
+  }
+  for (const [value, expected, width] of [
+    ["myprivateexample.com/product?token=excluded#excluded", "https://myprivateexample.com/product", 1280],
+    ["https://old.reddit.com/r/SaaS/comments/1rws0qj/example/?share=excluded", "https://www.reddit.com/comments/1rws0qj/", 390],
+    ["redd.it/1veptlq", "https://www.reddit.com/comments/1veptlq/", 320],
+  ]) {
+    await page.setViewportSize({ width, height: 844 });
+    await input.fill(value);
+    await page.getByRole("button", { name: "Build my prompt" }).click();
+    await dialog.waitFor();
+    const setup = dialog.getByRole("checkbox");
+    await setup.check();
+    assert.match(await dialog.getByRole("textbox").inputValue(), /connect-agent\.md/);
+    await setup.uncheck();
+    await dialog.getByRole("button", { name: "Copy prompt" }).click();
+    await dialog.getByText(/Copied\. Paste/).waitFor();
+    const task = await page.evaluate(() => navigator.clipboard.readText());
+    assert.ok(task.includes(expected));
+    assert.match(task, /egbe-os-reddit-organic.*Ask before spending money.*Don’t publish anything/);
+    assert.match(task, /potential customer[\s\S]*concrete tip[\s\S]*original post[\s\S]*Return fewer results/);
+    assert.doesNotMatch(task, /excluded|connect-agent\.md/);
+    assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth));
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    assert.equal(page.url(), url);
+  }
+  assert.ok(!outside.some(r => r.includes("recorder.js") || /^(docs|dashboard)\.egbe\.ai/.test(r)));
+  assert.ok(!sent.some(r => /myprivateexample|excluded|1rws0qj|1veptlq/.test(r)));
+});
+
+test("Reddit capabilities work by keyboard and touch, including without JavaScript", async t => {
+  for (const javaScriptEnabled of [true, false]) {
+    const { page } = await openPage(t, { timezoneId: "Europe/Lisbon", javaScriptEnabled, hasTouch: true });
+    page.setDefaultTimeout(5000);
+    await page.goto(base + "/solutions/reddit-marketing/#capabilities");
+    if (javaScriptEnabled) await page.getByRole("button", { name: "Decline" }).click();
+    const section = page.locator("#capabilities");
+    const workflows = section.getByRole("radio");
+    assert.equal(await workflows.count(), 4);
+    assert.ok(await workflows.first().isChecked());
+    await workflows.first().focus();
+    const height = await section.evaluate(el => el.offsetHeight);
+    for (const [label, source, output] of [
+      ["Draft a reply", "read", /A reply you can edit/],
+      ["Write a post", "redditPlan", /A title, a draft/],
+      ["Review results", "analytics", /One thing to repeat/],
+      ["Find threads", "search", /A shortlist of questions/],
+    ]) {
+      await page.keyboard.press("ArrowRight");
+      assert.ok(await section.getByRole("radio", { name: label }).isChecked());
+      assert.equal(await section.getByRole("listitem").count(), 3);
+      assert.equal(await section.getByRole("list").getByRole("link").count(), 0);
+      assert.ok(await section.getByRole("link", { name: "Sign up free" }).isVisible());
+      assert.ok(await section.locator('span[data-method="' + source + '"]:visible').count() > 0);
+      assert.ok(await section.getByText(output).isVisible());
+      assert.equal(await section.evaluate(el => el.offsetHeight), height);
+    }
+    await page.setViewportSize({ width: 320, height: 844 });
+    await section.locator('label[for="flow-measure"]').tap();
+    assert.ok(await section.getByText(/One thing to repeat/).isVisible());
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+});
+
+test("each Reddit workflow opens its own prompt with a centered close button", async t => {
+  const { page } = await openPage(t, { timezoneId: "Europe/Lisbon", viewport: { width: 390, height: 844 } });
+  page.setDefaultTimeout(5000);
+  await page.goto(base + "/solutions/reddit-marketing/");
+  await page.getByRole("button", { name: "Decline" }).click();
+  const workflows = page.locator('#capabilities label[for^="flow-"]');
+  assert.equal(await workflows.count(), 4);
+  const dialog = page.getByRole("dialog", { name: "Your Reddit prompt" });
+  for (const [index, task] of [/Show only recent questions/, /draft reply/, /original post/, /aggregate visits and signups/].entries()) {
+    await workflows.nth(index).click();
+    await page.getByRole("button", { name: /Get prompt for/ }).click();
+    assert.match(await dialog.getByRole("textbox").inputValue(), task);
+    const close = dialog.getByRole("button", { name: "Close", exact: true });
+    const button = await close.boundingBox();
+    const icon = await close.locator("svg").boundingBox();
+    assert.equal(icon.x + icon.width / 2, button.x + button.width / 2);
+    assert.equal(icon.y + icon.height / 2, button.y + button.height / 2);
+    await close.click();
+    await dialog.waitFor({ state: "hidden" });
+  }
+});
+
+test("Reddit Marketing and its starter task are available without JavaScript", async (t) => {
+  const { page } = await openPage(t, { javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  page.setDefaultTimeout(5000);
+  await page.goto(base + "/blog/");
+  await openSolutions(page);
+  await page.locator("header").getByRole("link", { name: /Reddit Marketing/ }).click();
+  await page.locator("#starter").filter({ hasText: /Use Egbe’s Reddit playbook/ }).waitFor();
+  assert.ok(!await page.locator("#reddit-url").isVisible());
+  await page.getByText("See real Reddit threads and our draft responses").click();
+  const examples = page.locator("#example-output").getByRole("article");
+  assert.equal(await examples.count(), 3);
+  const links = examples.getByRole("link", { name: /Open original thread on/ });
+  assert.equal(await links.count(), 3);
+  for (const link of await links.all()) {
+    assert.ok(await link.isVisible());
+    assert.match(await link.getAttribute("href"), /^https:\/\/www\.reddit\.com\/r\/.+\/comments\//);
+  }
+  const prompts = page.getByText("Read prompt", { exact: true });
+  assert.equal(await prompts.count(), 4);
+  await prompts.first().click();
+  await page.locator("#steps-find noscript p").filter({ hasText: /Ask for my website or a thread/ }).waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.getByText("Will my agent post on Reddit?").click();
+  await page.getByText(/You post from your own account/).waitFor();
 });

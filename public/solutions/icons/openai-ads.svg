@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(22 22)" stroke="#181A22" stroke-width="3.1">
+    <path id="blade" d="M-5.45 3.15V-11.4L1-15.15A10.7 10.7 0 0 1 17-6"/>
+    <use href="#blade" transform="rotate(60)"/>
+    <use href="#blade" transform="rotate(120)"/>
+    <use href="#blade" transform="rotate(180)"/>
+    <use href="#blade" transform="rotate(240)"/>
+    <use href="#blade" transform="rotate(300)"/>
+  </g>
+  <path d="M29 31H44V46L38.5 40.5 33 46 29 42 34.5 36.5Z" fill="#00A87A" stroke="white" stroke-width="4" paint-order="stroke"/>
+</svg>

@@ -1,6 +1,8 @@
 import Script from "next/script";
-import { AgentMarks, LandingContent, LandingFooter, LandingHeader, ScanCard } from "../../components/landing";
+import { LandingContent, ScanCard } from "../../components/landing";
 import { getMetadata, JsonLd, organization, organizationId, siteUrl } from "../../lib/site";
+import { SiteFooter } from "../../components/site-footer";
+import { SiteHeader } from "../../components/site-header";
 import "./landing.css";
 
 const title = "Egbe: give your AI agent the tools to find customers on autopilot";
@@ -22,11 +24,10 @@ export default function Home() {
           { "@type": "WebSite", "@id": `${siteUrl}/#website`, url: siteUrl, name: "Egbe", publisher: { "@id": organizationId } },
         ],
       }} />
-      <AgentMarks />
-      <LandingHeader />
+      <SiteHeader section="home" />
       <LandingContent />
       <ScanCard />
-      <LandingFooter />
+      <SiteFooter />
       <Script src="/landing.js" strategy="afterInteractive" />
     </>
   );

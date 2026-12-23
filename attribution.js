@@ -56,6 +56,7 @@
     if (typeof path !== "string" || path.length > 200) return "";
     if (path === "/") return path;
     if (BLOG_PAGINATION.test(path)) return path.replace(/\/$/, "");
+    if (/^\/solutions(?:\/(?:reddit-marketing|free-tools|tiktok-reels|youtube-videos|x-threads|seo-content|google-search-ads|ad-spend|meta-ads|reddit-ads|openai-ads|campaign-landing-pages|linkedin-ads|channel-research|competitor-ads|customer-reviews|keyword-research|market-expansion|competitor-monitoring|growth-review))?\/?$/.test(path)) return path.replace(/\/$/, "");
     // Keep tool entries limited to the public catalog and published calculators.
     if (/^\/tools(?:\/(?:google-ads-budget-calculator|free-trial-payback-calculator))?\/?$/.test(path)) return path.replace(/\/$/, "");
     return /^\/(?:blog|start|agents|concepts|guides|infrastructure|events|reference)(?:\/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*\/?$/.test(path)

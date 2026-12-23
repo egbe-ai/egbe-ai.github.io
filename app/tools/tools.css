@@ -22,56 +22,20 @@ body {
   margin: auto;
   padding: 0 36px;
 }
-header {
-  background: white;
-  border-bottom: 1px solid var(--stroke);
-}
-header .wrap,
 .row,
-.head,
-footer.wrap {
+.head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
 }
-header .wrap {
-  height: 68px;
-}
-nav,
-footer.wrap {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-}
-footer.wrap {
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  margin-top: 40px;
-  padding-block: 24px;
-  border-top: 1px solid var(--stroke);
-  font-size: 14px;
-}
 a {
   color: var(--accent);
   text-underline-offset: 3px;
 }
-header a,
-footer a {
-  color: var(--muted);
-  text-decoration: none;
-  font-weight: 500;
-}
 a:hover {
   text-decoration: underline;
 }
-a.brand {
-  color: var(--ink);
-  font-size: 25px;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-}
-.brand span,
 h1 span {
   color: #5266eb;
 }
@@ -245,13 +209,6 @@ p {
   .wrap {
     max-width: 610px;
     padding-inline: 16px;
-  }
-  header .wrap {
-    height: 58px;
-  }
-  nav,
-  footer.wrap {
-    gap: 16px;
   }
   .cards {
     grid-template-columns: 1fr;
