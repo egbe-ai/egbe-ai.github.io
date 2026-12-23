@@ -19,8 +19,9 @@ canvas { max-width: 90vw; height: auto; }
 const FONT = "Figtree", WEIGHT = 600, TRACKING = -0.045, MARGIN = 0.08;
 
 async function renderLogo({ width, bg, text, dot }) {
-  await document.fonts.load(`${WEIGHT} 100px ${FONT}`);
-  if (!document.fonts.check(`${WEIGHT} 100px ${FONT}`)) throw new Error(FONT + " did not load");
+  // fonts.check() is true for a family that is not declared at all, so count the loaded faces.
+  const faces = await document.fonts.load(`${WEIGHT} 100px ${FONT}`, "Egbe.");
+  if (!faces.length) throw new Error(FONT + " did not load");
 
   const canvas = document.getElementById("logo");
   const ctx = canvas.getContext("2d");
@@ -56,7 +57,18 @@ async function renderLogo({ width, bg, text, dot }) {
   ctx.fillText("Egbe", x, y);
   ctx.fillStyle = dot;
   ctx.fillText(".", x + box.advance, y);
-  return canvas.toDataURL("image/png");
+  return { width: canvas.width, height: canvas.height };
+}
+
+// The drawn pixels as base64 RGBA, for _render.mjs to encode.
+async function logoPixels() {
+  const canvas = document.getElementById("logo");
+  const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+  const reader = new FileReader();
+  const done = new Promise(resolve => { reader.onload = resolve; });
+  reader.readAsDataURL(new Blob([data]));
+  await done;
+  return reader.result.split(",")[1];
 }
 
 renderLogo({ width: 2048, bg: "#FFFFFF", text: "#1B1C2E", dot: "#5266EB" });
