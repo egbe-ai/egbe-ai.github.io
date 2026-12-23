@@ -1191,3 +1191,86 @@ test("article recommendations work without scripts and count only consented even
     ]);
   }
 });
+
+const trialPath = toolsPath + "free-trial-payback-calculator/";
+
+test("trial payback separates examples, first entry and consented interactions", async t => {
+  const site = "https://egbe.ai";
+  for (const landing of [trialPath, toolsPath, "direct", "decline"]) {
+    const firstPath = landing.startsWith("/") ? landing : trialPath;
+    const decline = landing === "decline";
+    const context = await browser.newContext({ timezoneId: "Europe/Lisbon", viewport: { width: 320, height: 640 } });
+    t.after(() => context.close());
+    await context.addInitScript(() => Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async text => { window.copied = text; } },
+    }));
+    const external = [];
+    await context.route("**/*", async route => {
+      const url = new URL(route.request().url());
+      if (url.origin === site) {
+        return route.fulfill({ response: await route.fetch({ url: base + url.pathname + url.search }) });
+      }
+      external.push(url.href);
+      const tracker = url.href === "https://analytics.hz.egbe.dev/script.js";
+      return route.fulfill({ contentType: url.hostname === "fonts.googleapis.com" ? "text/css" : "text/javascript", body: tracker
+        ? "window.events=[];window.umami={track(...args){window.events.push(args)}}" : "" });
+    });
+    const page = await context.newPage();
+    await page.goto(site + firstPath, landing === "direct" ? {} : { referer: "https://chatgpt.com/" });
+    await page.getByRole("button", { name: decline ? "Decline" : "Accept" }).click();
+    if (landing === toolsPath) await page.locator('a[href="' + trialPath + '"]').click();
+    if (!decline) await page.waitForFunction(() => window.events?.length > 0);
+    const cookie = (await context.cookies(site)).find(c => c.name === "egbe_first_public_entry");
+    assert.equal(cookie && JSON.parse(decodeURIComponent(cookie.value)).landing_path, decline ? undefined : firstPath.slice(0,-1));
+    await page.locator("#tool").waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const requests = [];
+    page.on("request", r => requests.push(r.url()));
+    const events = () => page.evaluate(() => window.events || []);
+    const result = () => page.innerText("#result");
+    assert.match(await result(), /Cash cost covered exactly/);
+    await page.fill("#spend", "60.01");
+    assert.ok((await result()).includes("$0.01 short"));
+    await page.selectOption("#preset", "plans");
+    assert.ok((await result()).includes("$5.00 short"));
+    await page.selectOption("#preset", "partial");
+    assert.ok((await result()).includes("Short by at least"));
+    await page.click("#agent summary");
+    await page.click("#copy");
+    assert.deepEqual(await events(), decline ? [] : [[]]);
+    await page.focus("#clear");
+    await page.keyboard.press("Enter");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "source");
+    assert.match(await result(), /Calculation paused/);
+    await page.selectOption("#source", "one");
+    await page.selectOption("#unit", "USD");
+    for (const [id, value] of Object.entries({
+      spend:"784.19", credit:"0", total:"1", open:"0", pending:"0", unpaid:"0", unknown:"0",
+      first:"2026-02-01T10:00", last:"2026-02-01T10:00", end:"2026-02-07T10:00", asof:"2026-02-07T10:00",
+    })) await page.fill("#" + id, value);
+    assert.deepEqual(await events(), decline ? [] : [[], ["tools_trial_start"]]);
+    for (const [key, value] of Object.entries({paid:"1", gross:"800", refund:"0", costs:"15.81"})) {
+      await page.fill('[data-key="' + key + '"]', value);
+    }
+    assert.match(await result(), /Cash cost covered exactly/);
+    await page.fill("#spend", "784.20");
+    assert.ok((await result()).includes("$0.01 short"));
+    await page.click("#copy");
+    const brief = await page.inputValue("#brief");
+    assert.ok(brief.includes("$784.20") && !brief.includes("Practice"));
+    assert.equal(await page.evaluate(() => window.copied), brief);
+    await page.locator("#dashboard").evaluate(a => a.addEventListener("click", e => e.preventDefault()));
+    await page.click("#dashboard");
+    const href = await page.getAttribute("#dashboard", "href");
+    if (decline || landing === "direct") assert.equal(href, "https://dashboard.egbe.ai/");
+    else assert.equal(JSON.parse(new URL(href).searchParams.get("egbe_entry")).landing_path, firstPath.slice(0,-1));
+    const saved = await page.evaluate(() => JSON.stringify([localStorage, sessionStorage, document.cookie, location.href, Array.from(document.links, a => a.href)]));
+    assert.doesNotMatch(saved, /784\.19|784\.20|15\.81|Audit one ad group/);
+    assert.deepEqual(requests, []);
+    assert.deepEqual(await events(), decline ? [] :
+      [[], ["tools_trial_start"], ["tools_trial_calculate"], ["tools_trial_brief"], ["tools_trial_dashboard"]]);
+    assert.ok(!external.some(url => url.includes("recorder.js") || (decline && url.includes("analytics.hz.egbe.dev"))));
+    await page.click("#clear");
+    assert.doesNotMatch(await page.inputValue("#brief"), /784|Audit one ad group/);
+  }
+});

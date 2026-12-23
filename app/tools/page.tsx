@@ -5,7 +5,7 @@ export const metadata = getMetadata({
   path: catalogPath,
   title: "Free marketing tools for founders | Egbe",
   description:
-    "Plan a Google Ads test from your first sales or scan your product page to choose your next growth experiment.",
+    "Plan a Google Ads budget, check free trial payback or scan your product page to choose your next growth experiment.",
 });
 
 function BudgetPreview() {
@@ -18,6 +18,21 @@ function BudgetPreview() {
         </strong>
         <div className="split" />
         <span>$5 setup · $2.28 fee</span>
+      </div>
+    </div>
+  );
+}
+
+function TrialPreview() {
+  return (
+    <div className="preview trial">
+      <div className="sample">
+        <span>Example · $60 ad cost</span>
+        <strong>
+          $60 <small>after fees</small>
+        </strong>
+        <div className="split" />
+        <span>$80 received · $20 in fees</span>
       </div>
     </div>
   );
@@ -55,11 +70,17 @@ export default function Catalog() {
       <h1>
         Free marketing tools<span>.</span>
       </h1>
-      <p>Plan your next test or find out where your product page could work harder.</p>
+      <p>Plan a test, check what it earned or find ways to improve your product page.</p>
       <div className="cards">
         {tools.map((tool) => (
           <a className="card" href={tool.href} key={tool.href}>
-            {tool.preview === "budget" ? <BudgetPreview /> : <ScanPreview />}
+            {tool.preview === "budget" ? (
+              <BudgetPreview />
+            ) : tool.preview === "trial" ? (
+              <TrialPreview />
+            ) : (
+              <ScanPreview />
+            )}
             <h2>{tool.title}</h2>
             <p>{tool.description}</p>
             <span className="action">

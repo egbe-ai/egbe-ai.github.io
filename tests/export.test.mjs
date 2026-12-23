@@ -75,10 +75,17 @@ test("tools have static discovery, calculation guidance and no session recorder"
   const [home, hub, tool, sitemap] = await Promise.all(
     ["index.html", catalog.slice(1) + "index.html", calculator.slice(1) + "index.html", "sitemap.xml"].map(file => get("out/" + file))
   );
+  const trial = catalog + "free-trial-payback-calculator/";
+  const payback = await get("out" + trial + "index.html");
+  assert.ok(hub.includes('href="' + trial + '"'));
+  assert.ok(payback.includes('href="/tools/"'));
+  assert.match(payback, /How to check by hand/);
+  assert.ok(payback.includes("The $60 left covers the bill exactly"));
+  assert.equal(await get("out/tools/trial-payback.js"), await get("public/tools/trial-payback.js"));
   assert.match(home, /href="\/tools\/">Tools/);
   assert.ok(hub.includes('href="' + calculator + '"'));
   assert.ok(hub.includes('href="https://scan.egbe.ai/"'));
-  for (const [path, html] of [[catalog, hub], [calculator, tool]]) {
+  for (const [path, html] of [[catalog, hub], [calculator, tool], [trial, payback]]) {
     assert.ok(html.includes('rel="canonical" href="' + site + path + '"'));
     assert.equal(sitemap.split('<loc>' + site + path + '</loc>').length, 2);
     assert.doesNotMatch(html, /recorder\.js|googletagmanager|Private preview|noindex/i);
