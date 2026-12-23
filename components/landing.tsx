@@ -233,16 +233,23 @@ export function LandingContent() {
         </div>{"\n    "}
     </section>{"\n\n    "}
 
-    {/* Pricing: one card. The 15% and what it applies to, then 0% of sales. Details live on /pricing/. */}
+    {/* Pricing: the two rates on the left, the $10 starting credit and what it buys on the right. Details live on /pricing/. */}
     <section className={"section"} id={"pricing"}>
         <div className={"wrap"}>
-            <div className={"head"}>
-                <span className={"label"}>{"Pricing"}</span>
-                <h2><span className={"dim blk"}>{"Pay only for what you use."}</span><span className={"blk"}>{"Keep what you earn."}</span></h2>
-            </div>
             <div className={"plan"}>
-                <div className={"plan-main"}>
-                    <div className={"plan-fig"}>{"15%"}<span>{"on services you buy through Egbe"}</span></div>
+                <div className={"plan-pitch"}>
+                    <span className={"label"}>{"Pricing"}</span>
+                    <h2><span className={"dim blk"}>{"Pay only for what you use."}</span><span className={"blk"}>{"Keep what you earn."}</span></h2>
+                    <p className={"plan-sub"}>{"You decide what to run and how much to spend."}</p>
+                    <div className={"plan-rates"}>
+                        <div><b>{"15%"}</b><span>{"on services you buy through Egbe"}</span></div>
+                        <div className={"is-zero"}><b>{"0%"}</b><span>{"commission on your sales"}</span></div>
+                    </div>
+                </div>
+                <div className={"plan-card"}>
+                    <span className={"label"}>{"We give you"}</span>
+                    <div className={"plan-fig"}>{"$10"}<span>{"in Egbe credits to start"}</span></div>
+                    <p className={"plan-on"}>{"Spend them on"}</p>
                     <dl className={"plan-rows"}>
                         <div><dt>{"Ads"}</dt><dd>{"Meta, Reddit, LinkedIn, OpenAI, Google"}</dd></div>
                         <div><dt>{"Research"}</dt><dd>{"Web search, market and competitor data"}</dd></div>
@@ -250,13 +257,10 @@ export function LandingContent() {
                         <div><dt>{"Creative"}</dt><dd>{"AI images and videos"}</dd></div>
                     </dl>
                     <p className={"plan-free"}>{"Playbooks, skills and loops are free"}</p>
+                    <a href={"https://dashboard.egbe.ai/"} className={"btn btn-accent btn-lg"} data-umami-event={"pricing_get_credit"}>{"Get $10 in credits "}<span aria-hidden={"true"}>{"→"}</span></a>
+                    <p className={"plan-links"}><a className={"link"} href={"/pricing/"} data-umami-event={"pricing_details"}>{"Pricing details"}</a></p>
                 </div>
-                <div className={"plan-zero"}><b>{"0%"}</b><span>{"commission on your sales"}</span></div>
             </div>
-            <div className={"actions"}>
-                <a href={"https://dashboard.egbe.ai/"} className={"btn btn-accent btn-lg"} data-umami-event={"pricing_get_credit"}>{"Get $10 to try it "}<span aria-hidden={"true"}>{"→"}</span></a>
-            </div>
-            <p className={"plan-links"}><a className={"link"} href={"/pricing/"} data-umami-event={"pricing_details"}>{"Pricing details"}</a></p>
         </div>
     </section>{"\n\n    "}
 
