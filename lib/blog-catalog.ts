@@ -34,6 +34,18 @@ type Entry = {
 
 // Reviewed editorial links stay server-side until the article template can use them.
 const entries: Record<string, Entry> = {
+  "group-app-store-keywords-by-buyer-intent": {
+    topic: "growth-marketing", tags: ["GTM", "Marketing", "App stores"],
+    next: ["market-research-for-founders", "find-more-customers-like-your-first-buyers"],
+  },
+  "size-your-first-waitlist-invite-batch": {
+    topic: "growth-marketing", tags: ["Marketing", "Audience"],
+    next: ["next-acquisition-channel", "claude-code-for-marketing"],
+  },
+  "is-a-free-startup-directory-listing-worth-your-time": {
+    topic: "growth-marketing", tags: ["GTM", "Marketing", "Acquisition"],
+    next: ["next-acquisition-channel", "marketing-stack-for-ai-agents"],
+  },
   "how-to-review-ai-plan-changes": {
     topic: "ai-agents-automation", format: "Egbe Labs", tags: ["Codex", "Product plans"],
     next: ["one-plan-100-codex-runs", "review-an-ai-marketing-experiment"],
