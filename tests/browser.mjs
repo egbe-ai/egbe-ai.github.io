@@ -706,6 +706,8 @@ test("the landing preserves the install flow, consent, attribution and Umami ide
   // Chosen from the keyboard, a row hands focus back to the button; tabbing past the list closes it.
   await page.locator("#connect-open").press("Enter");
   await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab"); // past "Claude", which opens claude.ai in a new tab
+  assert.ok(await page.locator('#connect-list [data-agent="Claude Code"]').evaluate(row => row === document.activeElement));
   await page.keyboard.press("Enter");
   await page.locator("#connect-list").waitFor({ state: "hidden" });
   assert.ok(await page.locator("#connect-open").evaluate(button => button === document.activeElement));
@@ -803,20 +805,42 @@ test("the install window opens within the viewport and returns focus to the invo
 });
 
 test("the first screen shows its buttons at once to visitors outside the first-screen test", async (t) => {
-  for (const decline of [false, true]) {
-    const { page } = await openPage(t, { timezoneId: "Europe/Berlin" });
-    await page.addInitScript((decline) => {
-      if (decline) localStorage.setItem("egbe_consent", JSON.stringify({ choice: "denied", at: Date.now() - 1000 }));
-      // Without the fallback timer, only /consent.js can end the wait.
+  // Without the fallback timer, and with /consent.js held back, only the page's own inline script can decide.
+  const hold = (page, blockConsent) => Promise.all([
+    page.addInitScript(() => {
       const later = window.setTimeout;
-      window.setTimeout = (run, wait, ...rest) => wait === 3000 ? 0 : later(run, wait, ...rest);
-    }, decline);
-    await page.goto(base + "/");
-    await page.waitForFunction(() => document.documentElement.dataset.hero === "a");
-    assert.equal(await page.locator("#connect-open").isVisible(), true);
+      window.setTimeout = (run, ...rest) => String(run).includes("pending") ? 0 : later(run, ...rest);
+    }),
+    blockConsent ? page.route(/\/consent\.js/, route => route.abort()) : null,
+  ]);
+  const decision = (choice, storage) => page => page.addInitScript(([choice, storage]) => {
+    window[storage].setItem("egbe_consent", JSON.stringify({ choice, at: Date.now() - 1000 }));
+  }, [choice, storage]);
+  const cases = [
+    ["Europe/Berlin", null, "a"], // the consent region, no answer yet
+    ["Europe/Berlin", decision("denied", "localStorage"), "a"],
+    ["America/New_York", decision("denied", "sessionStorage"), "a"], // a decline counts in any time zone
+    ["America/New_York", null, "pending"], // will be in the test: waits for its version
+    ["Europe/Berlin", decision("granted", "localStorage"), "pending"],
+  ];
+  for (const [timezoneId, prepare, expected] of cases) {
+    const { page } = await openPage(t, { timezoneId });
+    await hold(page, true);
+    if (prepare) await prepare(page);
+    await page.goto(base + "/", { waitUntil: "domcontentloaded" });
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.hero), expected, timezoneId);
+    assert.equal(await page.locator("#connect-open").isVisible(), expected === "a");
     assert.equal(await page.evaluate(() => document.documentElement.dataset.heroTest), undefined);
     assert.equal(await page.evaluate(() => localStorage.getItem("egbe_hero_ab")), null);
   }
+  // /consent.js ends the wait in the cases the page cannot settle alone: here a decline that only it knows about.
+  const { page } = await openPage(t, { timezoneId: "America/New_York" });
+  await hold(page, false);
+  await page.context().addCookies([{ name: "egbe_attribution_refusal", value: "denied." + (Date.now() - 1000), url: base }]);
+  await page.goto(base + "/");
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.hero), "pending");
+  await page.waitForFunction(() => document.documentElement.dataset.hero === "a");
+  assert.equal(await page.evaluate(() => localStorage.getItem("egbe_hero_ab")), null);
 });
 
 test("without scripts both sections offer the sign-up button in place of the agent list", async (t) => {

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import Script from "next/script";
 import { LandingContent, ScanCard } from "../../components/landing";
 import { getMetadata, JsonLd, organization, organizationId, siteUrl } from "../../lib/site";
@@ -18,11 +19,20 @@ export const metadata = getMetadata({
 // First-screen test. A visitor sees version A (the agent list) or version B (a Dashboard sign-up
 // button before it), chosen once at random and kept in this browser. The choice is made and stored
 // only where trackers may run: the held tag below starts from /consent.js like the other trackers.
-// The inline script only reads an earlier choice, before the first screen is drawn. Until the choice
-// is known the buttons stay hidden: /consent.js ends that at once where trackers will not run, the
-// held tag where they do, and the timer if neither script arrives.
+// The inline script only reads an earlier choice, before the first screen is drawn. With none, the
+// buttons stay hidden until the held tag sets the version, or the timer gives up on it.
+// Where trackers will certainly stay off the buttons do not wait at all: a saved decline, or no
+// answer yet in the consent region. The script reads both the way /consent.js does, from its own
+// list of time zones; anything less certain is left to /consent.js, which ends the wait too.
+const consentSource = readFileSync("consent.js", "utf8");
+const consentZones = /var ZONES = \[([\s\S]*?)\];/.exec(consentSource)![1].replace(/\/\/.*$/gm, "").replace(/\s+/g, "");
+const consentKeepFor = /var KEEP_FOR = ([\d\s*]+);/.exec(consentSource)![1].replace(/\s+/g, "");
 const readHeroVersion = `(function(){var d=document.documentElement,v=null;try{v=localStorage.getItem("egbe_hero_ab")}catch(e){}
 if(v==="a"||v==="b"){d.dataset.hero=v;d.dataset.heroTest="on";return}
+function saved(s){try{var x=JSON.parse(window[s].getItem("egbe_consent"));return x&&(x.choice==="granted"||x.choice==="denied")&&Number.isSafeInteger(x.at)&&x.at<=Date.now()&&Date.now()-x.at<${consentKeepFor}?x:null}catch(e){return null}}
+var l=saved("localStorage"),s=saved("sessionStorage"),c=!s||(l&&(l.at>s.at||(l.at===s.at&&l.choice==="denied")))?l:s,off;
+if(c)off=c.choice==="denied";else try{var z=Intl.DateTimeFormat().resolvedOptions().timeZone;off=!z||[${consentZones}].indexOf(z)!==-1}catch(e){off=true}
+if(off){d.dataset.hero="a";return}
 d.dataset.hero="pending";setTimeout(function(){if(d.dataset.hero==="pending")d.dataset.hero="a"},3000)})();`;
 // A visitor who already saw the default first screen in this visit keeps it; the stored version
 // starts with the next visit, and only then counts in the test.
