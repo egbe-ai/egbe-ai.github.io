@@ -15,9 +15,34 @@ export const metadata = getMetadata({
   socialDescription: "Tested playbooks, ready ad accounts and tools your AI agent uses to find customers. Free to start, pay as you go.",
 });
 
+// First-screen test. A visitor sees version A (the agent list) or version B (a Dashboard sign-up
+// button before it), chosen once at random and kept in this browser. The choice is made and stored
+// only where trackers may run: the held tag below starts from /consent.js like the other trackers.
+// The inline script only reads an earlier choice, before the first screen is drawn.
+const readHeroVersion = `(function(){var d=document.documentElement,v=null;try{v=localStorage.getItem("egbe_hero_ab")}catch(e){}
+if(v==="a"||v==="b"){d.dataset.hero=v;d.dataset.heroTest="on";return}
+d.dataset.hero="pending";setTimeout(function(){if(d.dataset.hero==="pending")d.dataset.hero="a"},1500)})();`;
+// A visitor who already saw the default first screen in this visit keeps it; the stored version
+// starts with the next visit, and only then counts in the test.
+const chooseHeroVersion = String.raw`<script type="text/plain" data-consent>
+(function(){try{var d=document.documentElement,k="egbe_hero_ab",v=localStorage.getItem(k);
+if(v!=="a"&&v!=="b"){v=Math.random()<0.5?"a":"b";localStorage.setItem(k,v);if(d.dataset.hero!=="pending")return}
+d.dataset.hero=v;d.dataset.heroTest="on";window.dispatchEvent(new Event("egbe:hero-test"))}catch(e){}})();
+</script>`;
+
+function HeroTest() {
+  return (
+    <>
+      <script dangerouslySetInnerHTML={{ __html: readHeroVersion }} />
+      <div hidden aria-hidden="true" dangerouslySetInnerHTML={{ __html: chooseHeroVersion }} />
+    </>
+  );
+}
+
 export default function Home() {
   return (
     <>
+      <HeroTest />
       <JsonLd value={{
         "@graph": [
           organization,
@@ -28,7 +53,7 @@ export default function Home() {
       <LandingContent />
       <ScanCard />
       <SiteFooter />
-      <Script src="/landing.js" strategy="afterInteractive" />
+      <Script src="/landing.js?v=2" strategy="afterInteractive" />
     </>
   );
 }

@@ -185,6 +185,7 @@
         try {
             localStorage.removeItem('egbe_vid');
             localStorage.removeItem('egbe_first_touch');
+            localStorage.removeItem('egbe_hero_ab'); // the homepage first-screen test
         } catch (e) {}
         // attribution.js keeps these cookies shared across egbe.ai subdomains.
         ['egbe_first_touch', 'egbe_first_public_entry'].forEach(function (name) {

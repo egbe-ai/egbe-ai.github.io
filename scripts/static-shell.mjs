@@ -27,7 +27,7 @@ export async function renderStandalone(file, section, directory = "public") {
     <script defer src="/site-header.js"></script>
     <script defer src="/site-footer.js"></script>
     ${settings}
-    <script defer src="/agent-install.js"></script>
+    <script defer src="/agent-install.js?v=2"></script>
 </head>`)
     .replace(masthead, () => "<body>\n" + header + "\n")
     .replace(afterMain, () => "</main>\n" + footer)

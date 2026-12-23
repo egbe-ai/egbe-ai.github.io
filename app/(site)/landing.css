@@ -77,7 +77,6 @@ h2 { font-size: clamp(2rem, 3.4vw, 2.875rem); line-height: 1.1; letter-spacing: 
 .hero { background: var(--alt); padding: clamp(64px, 8vw, 112px) 0 clamp(40px, 5vw, 72px); text-align: center; overflow: hidden; }
 .hero h1 { font-size: clamp(1.875rem, 3.6vw, 2.875rem); line-height: 1.1; margin-bottom: 22px; } /* a whole sentence, so it is set smaller than the page's short big lines */
 .lede { font-size: clamp(1.0625rem, 1.5vw, 1.1875rem); color: var(--ink-2); max-width: 34em; margin: 0 auto 36px; text-wrap: balance; }
-.lede strong { display: block; font-weight: 500; color: var(--ink); } /* the one action the page asks for, on its own line */
 .works { font-size: 0.9375rem; color: var(--ink-3); margin-top: 20px; text-wrap: balance; }
 .works b { font-weight: 500; color: var(--ink-2); }
 .hero-free { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px; margin-top: 22px; font-size: 0.9375rem; font-weight: 500; color: var(--ink-2); }
@@ -124,7 +123,6 @@ h2 { font-size: clamp(2rem, 3.4vw, 2.875rem); line-height: 1.1; letter-spacing: 
 
 /* install with your agent — one message for any agent: it installs Egbe itself or says how to add the
    connector; signing in creates the account and the agent starts the first business */
-.install-wrap { position: relative; display: inline-flex; }
 .faces { display: inline-flex; margin-right: 2px; }
 .faces svg { width: 26px; height: 26px; padding: 4px; border-radius: 99px; background: #fff; color: var(--ink); box-shadow: 0 0 0 2px var(--accent); }
 .faces svg + svg { margin-left: -7px; }
@@ -246,7 +244,6 @@ body:has(#egbe-consent) .scan-card, .scan-card.at-footer:not(:focus-within) { di
     .wrap { padding: 0 20px; }
     .panel { margin: 0 6px; border-radius: 22px; }
     .actions .btn { width: 100%; }
-    .install-wrap { width: 100%; }
 
     /* the dawn scene, scaled for a phone */
     .stage { margin-top: 140px; }
@@ -321,4 +318,28 @@ body:has(#egbe-consent) .scan-card, .scan-card.at-footer:not(:focus-within) { di
 
 @media (max-width: 640px) {
     .plan-rows div { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; }
+}
+
+/* First screen: the lead of the subheading, the agent list under "Connect your agent" and the two test versions. */
+.lede-lead { font-weight: 500; color: var(--ink); }
+@media (min-width: 761px) { .lede-lead { display: block; } }
+.connect { position: relative; display: inline-flex; }
+.connect-open { background: var(--accent); color: #fff; padding-right: 22px; }
+.connect-open:hover { background: var(--accent-2); }
+.connect-caret { margin-left: 4px; flex-shrink: 0; }
+.connect-list { position: absolute; z-index: 30; top: calc(100% + 10px); left: 0; min-width: 340px; padding: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--lift); }
+.connect-list[hidden] { display: none; }
+.connect-hint { min-height: 1.6em; text-wrap: balance; margin-top: 14px; font-size: 0.9375rem; font-weight: 500; color: var(--ink-2); }
+.connect-hint:not(:empty)::before { content: ""; width: 16px; height: 16px; display: inline-block; margin-right: 8px; vertical-align: -2px; background: var(--ok); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5 6.2 11.7 13 4.8'/%3E%3C/svg%3E") center / contain no-repeat; }
+.connect-hint b { font-weight: inherit; color: var(--ink); }
+.connect-hint + .hero-free { margin-top: 6px; }
+.connect-hint + .works { margin-top: 6px; }
+html:not([data-hero="b"]) .hero-b { display: none; }
+html[data-hero="b"] .connect-open, .connect-open.is-line { border-color: var(--line-2); background: var(--bg); color: var(--ink); }
+html[data-hero="b"] .connect-open:hover, .connect-open.is-line:hover { border-color: var(--ghost); background: var(--bg); }
+/* Until the version is known, the buttons keep their place but stay out of sight, so no visitor sees one version swap for the other. */
+html[data-hero="pending"] .hero .actions, html[data-hero="pending"] .hero-free { visibility: hidden; }
+@media (max-width: 640px) {
+    .connect { display: flex; width: 100%; }
+    .connect-list { right: 0; min-width: 0; }
 }

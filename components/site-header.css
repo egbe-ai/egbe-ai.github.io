@@ -94,12 +94,18 @@ body:has(#egbe-consent) .egbe-header { --available: max(96px, 100dvh - 270px - e
 .egbe-group a:hover, .egbe-group a:focus-visible { background: #f5f6fd; color: var(--primary); }
 .egbe-group small { display: block; color: var(--secondary); font-size: 13px; font-weight: 400; margin-top: 3px; }
 .egbe-group img { display: block; flex: none; }
-.egbe-actions { display: flex; justify-content: center; border-top: 1px solid var(--edge); background: #f8f9fd; }
+.egbe-actions { display: flex; justify-content: center; padding: 12px; border-top: 1px solid var(--edge); background: #f8f9fd; }
 .egbe-actions button {
-  font: inherit; min-height: 58px; gap: 7px; color: var(--primary); cursor: pointer;
-  background: transparent; padding: 0; border: 0;
+  font: inherit; font-weight: 500; height: 44px; gap: 8px; color: #1b1c2e; cursor: pointer;
+  background: #fff; padding: 0 22px; border: 1px solid #cdd0df; border-radius: 99px;
 }
-.egbe-actions button:hover { text-decoration: underline; }
+.egbe-actions button:hover { border-color: #85879e; }
+.egbe-faces { display: inline-flex; }
+.egbe-faces svg {
+  width: 26px; height: 26px; padding: 4px; border-radius: 99px; background: #fff; color: #1b1c2e;
+  box-shadow: 0 0 0 2px #5266eb;
+}
+.egbe-faces svg + svg { margin-left: -7px; }
 @media (min-width: 1000px) and (max-height: 760px) {
   .egbe-group a { padding-block: 6px; }
   .egbe-group small { margin-top: 1px; }
@@ -159,7 +165,7 @@ body:has(#egbe-consent) .egbe-header { --available: max(96px, 100dvh - 270px - e
   .egbe-group small { display: none; }
   .egbe-group img { width: 32px; height: 32px; }
   .egbe-actions { border: 0; border-radius: 12px; margin-bottom: 14px; }
-  .egbe-actions button { min-height: 48px; }
+  .egbe-actions button { width: 100%; justify-content: center; height: 48px; }
   @media (scripting: enabled) {
     html:has(.egbe-toggle[open]) { overflow: hidden; }
     /* With the viewport locked, overflow-x: hidden on body would re-anchor the sticky bar to body. */

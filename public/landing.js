@@ -8,6 +8,39 @@ addEventListener('click', function (e) {
     if (d && d.tagName === 'DETAILS') d.open = true;
 });
 
+// "Connect your agent" on the first screen and in the closing section opens the list of agents under
+// the button; agent-install.js copies the message and says so under the buttons.
+document.querySelectorAll('.connect').forEach(function (wrap) {
+    var connect = wrap.querySelector('.connect-open'), list = wrap.querySelector('.connect-list');
+    var copied = document.getElementById(list.getAttribute('data-status'));
+    function showList(on) { list.hidden = !on; connect.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+    connect.addEventListener('click', function () { showList(list.hidden); if (!list.hidden) copied.textContent = ''; });
+    document.addEventListener('click', function (e) { if (!list.hidden && !wrap.contains(e.target)) showList(false); });
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || list.hidden) return;
+        showList(false);
+        connect.focus({ preventScroll: true });
+    });
+    list.addEventListener('click', function () { showList(false); });
+});
+
+// First-screen test: every tracked control on the first screen and in the closing section reports the version the visitor
+// sees, and the version itself is reported once per page view. Umami arrives only after consent.
+(function () {
+    var root = document.documentElement, sent = false, tries = 0;
+    function report() {
+        if (sent || root.dataset.heroTest !== 'on') return;
+        var version = root.dataset.hero;
+        document.querySelectorAll('.hero [data-umami-event], .closing [data-umami-event]').forEach(function (el) { el.setAttribute('data-umami-event-variant', version); });
+        if (!window.umami || !window.umami.track) return;
+        sent = true;
+        window.umami.track('hero_ab_exposure', { variant: version });
+    }
+    addEventListener('egbe:hero-test', report);
+    report();
+    var timer = setInterval(function () { report(); if (sent || ++tries > 40) clearInterval(timer); }, 500);
+})();
+
 // free growth scan: the card shows once the visitor is past "How it works", on every visit until they
 // open the scan. Closing it, or choosing install, demo or sign-up instead, hides it for this visit only.
 (function () {
@@ -53,7 +86,7 @@ addEventListener('click', function (e) {
     document.addEventListener('click', function (e) {
         var scan = e.target.closest('[data-scan-link]');
         if (scan) { openScan(scan); return; }
-        if (e.target.closest('#install-open, [data-install-open], a[href^="https://calendly.com"], a[href^="https://dashboard.egbe.ai"]')) {
+        if (e.target.closest('.connect, [data-install-open], a[href^="https://calendly.com"], a[href^="https://dashboard.egbe.ai"]')) {
             flag('sessionStorage', HIDDEN, true); hide();
         }
     });

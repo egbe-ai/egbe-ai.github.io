@@ -21,39 +21,49 @@ const agents = [
   ["gemini", "Gemini CLI"],
 ];
 
-// Visitors stay on the page. The agent reads the instructions for its own client.
+const claudeConnector = "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Egbe&connectorUrl=" + encodeURIComponent("https://egbe.dev/mcp");
+
+// One list of agents wherever "Connect your agent" opens: the homepage buttons and the window below.
+// public/agent-install.js copies the message or the connector address and reports it in the element
+// named by the list's data-status.
+export function AgentRows({ place }: { place: string }) {
+  return (
+    <>
+      {/* Claude's own "Add custom connector" dialog, filled in: the link the Dashboard builds (claw-swarm dashboard/lib/agent-oauth/claude.ts). */}
+      <a role="menuitem" href={claudeConnector} target="_blank" rel="noopener" data-umami-event="install_open_claude" data-umami-event-place={place}><svg aria-hidden="true"><use href="#i-claude" /></svg><span>Claude</span><small>Open</small></a>
+      {agents.map(([id, name]) => (
+        <button type="button" role="menuitem" key={id} data-agent={name} data-umami-event={"install_send_" + id} data-umami-event-place={place}><svg aria-hidden="true"><use href={"#i-" + id} /></svg><span>{name}</span><small>Copy message</small></button>
+      ))}
+      {/* Any other agent takes the same message; an AI app takes the connector address. */}
+      <button type="button" role="menuitem" data-agent="Other" data-umami-event="install_send_other" data-umami-event-place={place}><svg aria-hidden="true"><use href="#i-more" /></svg><span>Any other AI agent</span><small>Copy message</small></button>
+      <button type="button" role="menuitem" data-copy-link="https://egbe.dev/mcp" data-umami-event="install_copy_mcp_link" data-umami-event-place={place}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4" /></svg><span>Any other AI app</span><small>Copy link</small></button>
+      <a className="agent-guides" role="menuitem" href="https://docs.egbe.ai/start/connect-agent/" target="_blank" rel="noopener" data-umami-event="install_setup_guides" data-umami-event-place={place}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 6.5C10.5 5 8 4.5 3 4.5v14c5 0 7.5.5 9 2 1.5-1.5 4-2 9-2v-14c-5 0-7.5.5-9 2zM12 6.5v14" /></svg><span>All setup guides</span></a>
+    </>
+  );
+}
+
+// Visitors stay on the page. The agent reads the instructions for its own client. The window shows
+// the same list as the homepage buttons; the message itself appears only when it cannot be copied
+// for the visitor, selected for copying by hand.
 export function AgentInstall() {
   return (
     <>
       <AgentMarks />
       <dialog className="install-pop" id="install-pop" aria-labelledby="install-title">
         <div className="install-pop-h">
-          <h2 id="install-title">Give your agent Egbe</h2>
+          <h2 id="install-title">Connect your agent</h2>
           <button type="button" className="install-close" aria-label="Close">×</button>
         </div>
-        <p className="install-msg" id="install-msg" tabIndex={0}>
+        <div className="agent-rows" role="menu" aria-labelledby="install-title" data-status="install-hint">
+          <AgentRows place="window" />
+        </div>
+        <p className="install-msg" id="install-msg" tabIndex={0} hidden>
           Connect me to Egbe, the business stack for AI agents. Read https://docs.egbe.ai/start/connect-agent.md and follow its “If you are an AI agent” section.
           {"\n\n"}<span id="install-next">
             If you run on my computer, install Egbe and follow the sign-in and restart steps for your agent. If you’re a chat app, tell me how to add Egbe as a connector.
             {"\n\n"}When Egbe asks me to sign in, I’ll sign in or create my account. Then ask me what I want to build.
           </span>
         </p>
-        <button type="button" className="install-copy" id="install-copy" data-umami-event="install_copy_message">Copy message</button>
-        <p className="install-send">
-          Paste the message into your agent and follow its sign-in instructions. You can create your Egbe account during sign-in.
-        </p>
-        <div className="send-grid">
-          {agents.map(([id, name]) => (
-            <button type="button" className="send-tile" key={id} data-agent={name} data-umami-event={"install_send_" + id}>
-              <svg aria-hidden="true"><use href={"#i-" + id} /></svg>
-              <span>{name}</span>
-            </button>
-          ))}
-          <a className="send-tile" href="https://docs.egbe.ai/start/connect-agent/" target="_blank" rel="noopener" data-umami-event="install_send_other">
-            <svg aria-hidden="true"><use href="#i-more" /></svg>
-            <span>Other</span>
-          </a>
-        </div>
         <p className="install-hint" id="install-hint" role="status" aria-live="polite" />
       </dialog>
     </>
