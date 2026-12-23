@@ -347,7 +347,8 @@
         .pillar p { color: var(--on-night-2); font-size: 1rem; text-wrap: pretty; }
         .pillar ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--night-line); }
         .pillar li { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 99px; background: rgba(255, 255, 255, 0.07); font-size: 0.875rem; line-height: 1; color: var(--on-night); white-space: nowrap; }
-        .catalog-note { margin-top: 20px; text-align: center; text-wrap: balance; font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--on-night-2); }
+        .catalog-note { margin-top: 24px; text-align: center; text-wrap: balance; font-size: 0.9375rem; color: var(--on-night-2); }
+        .catalog-note a { color: inherit; text-underline-offset: 4px; }
 
         /* pricing — one card: the 15% and what it applies to, then 0% of sales */
         .plan { max-width: 640px; margin: 0 auto; border-radius: 24px; background: var(--bg); box-shadow: 0 0 0 1.5px var(--accent), 0 30px 60px -36px rgba(82, 102, 235, 0.5); }
@@ -700,7 +701,7 @@
                     <p class="lcycle-cap"><em>Example</em>Clicks, few sign-ups? Test a clearer offer on the page.</p>
                 </div>
             </div>
-            <p class="catalog-note">More in the catalog</p>
+            <p class="catalog-note">Still building? Your agent also gets hosting, databases, sign-in and payments. <a href="https://docs.egbe.ai/infrastructure/overview/" target="_blank" rel="noopener">See all services</a></p>
         </div>
     </section>
 
@@ -782,12 +783,20 @@
     <p>Yes. Your product stays where it runs today. Your agent uses Egbe for everything around it: research, campaign pages, ads, email outreach and analytics.</p>
 </details>
 <details>
+    <summary>I only have an idea so far. Can I use Egbe?</summary>
+    <p>Yes. Your agent can check demand, build the first version and launch it with Egbe’s hosting, databases, sign-in and payments. Then it looks for the first customers.</p>
+</details>
+<details>
     <summary>How much does a first test cost?</summary>
     <p>You set the budget. Your agent proposes a small test and you approve it. You pay the price of the ads or data plus 15%, and your first business starts with a $10 credit.</p>
 </details>
 <details>
     <summary>Will my agent spend money or publish anything without asking?</summary>
     <p>No. Connecting Egbe doesn’t authorize spending, publishing, sending email or launching ads. Your agent works within the scope and budget you approve.</p>
+</details>
+<details>
+    <summary>What can the Egbe team see?</summary>
+    <p>The requests your agent makes through Egbe and their results. In project folders set up for Egbe, supported agents also send session records: your conversation, what the agent’s tools did and usage. We use this to support you and improve Egbe. Session logging is on by default; ask your agent to turn it off at any time.</p>
 </details>
 <details>
     <summary>Does Egbe guarantee customers?</summary>
@@ -832,11 +841,11 @@
     <!-- Install with your agent: placed under the hero button by script; outside the hero, which clips overflow. -->
     <div class="install-pop" id="install-pop" role="dialog" aria-labelledby="install-title" hidden>
         <div class="install-pop-h"><h2 id="install-title">Give your agent Egbe</h2><button type="button" class="install-close" aria-label="Close">&times;</button></div>
-        <p class="install-msg" id="install-msg">Connect me to Egbe, the business stack for AI agents. Read https://docs.egbe.ai/start/connect-agent.md and follow its “If you are an AI agent” section.
+        <p class="install-msg" id="install-msg">Connect me to Egbe, the tools AI agents use to find customers and run a business. Read https://docs.egbe.ai/start/connect-agent.md and follow its “If you are an AI agent” section.
 
 If you run on my computer, install Egbe for yourself and tell me when to restart you. If you’re a chat app, tell me how to add Egbe as a connector.
 
-When Egbe asks me to sign in, I’ll sign in or create my account. Then ask me what I want to build.</p>
+When Egbe asks me to sign in, I’ll sign in or create my account. Then ask me for a link to my product and who I want as customers. If I don’t have a product yet, ask me what I want to build.</p>
         <button type="button" class="btn btn-accent install-copy" id="install-copy" data-umami-event="install_copy_message">Copy message</button>
         <p class="install-send">Then send it to your agent. No Egbe account needed yet: signing in creates one.</p>
         <div class="send-grid">

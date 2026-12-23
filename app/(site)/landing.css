@@ -208,7 +208,8 @@ body:has(.install-pop[open]) { scrollbar-gutter: stable; }
 .pillar p { color: var(--on-night-2); font-size: 1rem; text-wrap: pretty; }
 .pillar ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--night-line); }
 .pillar li { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 99px; background: rgba(255, 255, 255, 0.07); font-size: 0.875rem; line-height: 1; color: var(--on-night); white-space: nowrap; }
-.catalog-note { margin-top: 20px; text-align: center; text-wrap: balance; font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--on-night-2); }
+.catalog-note { margin-top: 24px; text-align: center; text-wrap: balance; font-size: 0.9375rem; color: var(--on-night-2); }
+.catalog-note a { color: inherit; text-underline-offset: 4px; }
 
 /* pricing — one card: the 15% and what it applies to, then 0% of sales */
 .plan { max-width: 640px; margin: 0 auto; border-radius: 24px; background: var(--bg); box-shadow: 0 0 0 1.5px var(--accent), 0 30px 60px -36px rgba(82, 102, 235, 0.5); }

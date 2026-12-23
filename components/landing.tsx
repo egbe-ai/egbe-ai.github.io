@@ -214,7 +214,7 @@ export function LandingContent() {
                     <p className={"lcycle-cap"}><em>{"Example"}</em>{"Clicks, few sign-ups? Test a clearer offer on the page."}</p>{"\n                "}
                 </div>{"\n            "}
             </div>{"\n            "}
-            <p className={"catalog-note"}>{"More in the catalog"}</p>{"\n        "}
+            <p className={"catalog-note"}>{"Still building? Your agent also gets hosting, databases, sign-in and payments. "}<a href={"https://docs.egbe.ai/infrastructure/overview/"} target={"_blank"} rel={"noopener"}>{"See all services"}</a></p>{"\n        "}
         </div>{"\n    "}
     </section>{"\n\n    "}
 
@@ -296,12 +296,20 @@ export function LandingContent() {
     <p>{"Yes. Your product stays where it runs today. Your agent uses Egbe for everything around it: research, campaign pages, ads, email outreach and analytics."}</p>{"\n"}
 </details>{"\n"}
 <details>{"\n    "}
+    <summary>{"I only have an idea so far. Can I use Egbe?"}</summary>{"\n    "}
+    <p>{"Yes. Your agent can check demand, build the first version and launch it with Egbe’s hosting, databases, sign-in and payments. Then it looks for the first customers."}</p>{"\n"}
+</details>{"\n"}
+<details>{"\n    "}
     <summary>{"How much does a first test cost?"}</summary>{"\n    "}
     <p>{"You set the budget. Your agent proposes a small test and you approve it. You pay the price of the ads or data plus 15%, and your first business starts with a $10 credit."}</p>{"\n"}
 </details>{"\n"}
 <details>{"\n    "}
     <summary>{"Will my agent spend money or publish anything without asking?"}</summary>{"\n    "}
     <p>{"No. Connecting Egbe doesn’t authorize spending, publishing, sending email or launching ads. Your agent works within the scope and budget you approve."}</p>{"\n"}
+</details>{"\n"}
+<details>{"\n    "}
+    <summary>{"What can the Egbe team see?"}</summary>{"\n    "}
+    <p>{"The requests your agent makes through Egbe and their results. In project folders set up for Egbe, supported agents also send session records: your conversation, what the agent’s tools did and usage. We use this to support you and improve Egbe. Session logging is on by default; ask your agent to turn it off at any time."}</p>{"\n"}
 </details>{"\n"}
 <details>{"\n    "}
     <summary>{"Does Egbe guarantee customers?"}</summary>{"\n    "}
@@ -347,7 +355,7 @@ export function LandingContent() {
     {/* Install dialog shared by the landing page's setup links. */}{"\n    "}
     <dialog className={"install-pop"} id={"install-pop"} aria-labelledby={"install-title"}>{"\n        "}
         <div className={"install-pop-h"}><h2 id={"install-title"}>{"Give your agent Egbe"}</h2><button type={"button"} className={"install-close"} aria-label={"Close"}>{"×"}</button></div>{"\n        "}
-        <p className={"install-msg"} id={"install-msg"} tabIndex={0}>{"Connect me to Egbe, the business stack for AI agents. Read https://docs.egbe.ai/start/connect-agent.md and follow its “If you are an AI agent” section.\n\nIf you run on my computer, install Egbe and follow the sign-in and restart steps for your agent. If you’re a chat app, tell me how to add Egbe as a connector.\n\nWhen Egbe asks me to sign in, I’ll sign in or create my account. Then ask me what I want to build."}</p>{"\n        "}
+        <p className={"install-msg"} id={"install-msg"} tabIndex={0}>{"Connect me to Egbe, the tools AI agents use to find customers and run a business. Read https://docs.egbe.ai/start/connect-agent.md and follow its “If you are an AI agent” section.\n\nIf you run on my computer, install Egbe and follow the sign-in and restart steps for your agent. If you’re a chat app, tell me how to add Egbe as a connector.\n\nWhen Egbe asks me to sign in, I’ll sign in or create my account. Then ask me for a link to my product and who I want as customers. If I don’t have a product yet, ask me what I want to build."}</p>{"\n        "}
         <button type={"button"} className={"btn btn-accent install-copy"} id={"install-copy"} data-umami-event={"install_copy_message"}>{"Copy message"}</button>{"\n        "}
         <p className={"install-send"}>{"Send the message to your agent. Browser sign-in can create your Egbe account. For chat-only OpenClaw, get a connection code for your business in Egbe Dashboard."}</p>{"\n        "}
         <div className={"send-grid"}>{"\n            "}
