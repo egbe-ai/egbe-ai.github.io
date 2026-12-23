@@ -10,6 +10,7 @@
     var REFUSAL_KEY = 'egbe_attribution_refusal';
     var KEEP_FOR = 180 * 24 * 60 * 60 * 1000; // ask again after about six months
     var attributionOnly = document.currentScript?.hasAttribute('data-egbe-attribution-only');
+    var settingsOnly = document.currentScript?.hasAttribute('data-egbe-settings-only');
     var ZONES = [
         // EU, with its outermost regions
         'Africa/Ceuta', 'America/Cayenne', 'America/Guadeloupe', 'America/Marigot', 'America/Martinique',
@@ -205,6 +206,7 @@
     }
 
     function applyChoice() {
+        if (settingsOnly) return;
         var allowed = attributionOnly ? savedChoice()?.choice === 'granted' : websiteTrackingAllowed();
         if (allowed) runTrackers();
         else if (running) location.reload(); // trackers already on this page can only stop with it
@@ -248,23 +250,26 @@
         document.querySelectorAll('[data-consent-settings]').forEach(function (link) {
             link.hidden = false;
         });
+        if (settingsOnly) return;
         if (!choice || (!attributionOnly && choice === 'granted' && !websiteTrackingAllowed())) showBanner();
     }
 
-    var decision = savedChoice();
-    var shared = sharedDecision();
-    if (decision && (decision.at !== shared?.at || decision.choice !== shared?.choice)) saveSharedDecision(decision);
-    if (decision?.choice === 'denied') clearTraces();
-    applyChoice();
+    // On pages without tracking, offer the same settings on request only.
+    if (!settingsOnly) {
+        var decision = savedChoice();
+        var shared = sharedDecision();
+        if (decision && (decision.at !== shared?.at || decision.choice !== shared?.choice)) saveSharedDecision(decision);
+        if (decision?.choice === 'denied') clearTraces();
+        applyChoice();
 
-    window.addEventListener('pageshow', applyChoice);
-    window.addEventListener('storage', function (event) {
-        if (event.key === KEY || event.key === null) applyChoice();
-    });
-    document.addEventListener('visibilitychange', function () {
-        if (!document.hidden) applyChoice();
-    });
-
+        window.addEventListener('pageshow', applyChoice);
+        window.addEventListener('storage', function (event) {
+            if (event.key === KEY || event.key === null) applyChoice();
+        });
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) applyChoice();
+        });
+    }
     document.addEventListener('click', function (event) {
         var link = event.target.closest('[data-consent-settings]');
         if (!link) return;

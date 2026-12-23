@@ -1,4 +1,5 @@
-import { posts, postPath, formatDate } from "./blog";
+import { posts, postPath, formatDate, previewDrafts } from "./blog";
+import type { SolutionId } from "./solutions";
 
 export const pageSize = 12;
 export const pagePath = (page: number) => page === 1 ? "/blog/" : `/blog/page/${page}/`;
@@ -25,11 +26,20 @@ const subjects = {
   },
 };
 
+const guideSteps = ["start", "apply", "measure"] as const;
+type SolutionGuide = {
+  step: typeof guideSteps[number];
+  relevance: "direct" | "supporting";
+  title?: string;
+  previewOnly?: boolean;
+};
+
 type Entry = {
   topic: keyof typeof subjects;
   format?: "Egbe Guides" | "Comparisons" | "Egbe Labs";
   tags: string[];
   next: [string, string];
+  solutions?: Partial<Record<SolutionId, SolutionGuide>>;
 };
 
 // Keep editorial links out of the browser search index.
@@ -56,6 +66,10 @@ const entries: Record<string, Entry> = {
   },
   "check-competitor-reviews-by-version": {
     topic: "market-research", tags: ["GTM", "Competitors", "App stores"],
+    solutions: {
+      "customer-reviews": { step: "start", relevance: "direct", title: "Check which version a customer reviewed", previewOnly: true },
+      "competitor-monitoring": { step: "apply", relevance: "supporting", title: "Check a product change against release notes", previewOnly: true },
+    },
     next: ["market-research-for-founders", "recruit-customer-interview-participants"],
   },
   "choose-a-qr-poster-location-for-an-app": {
@@ -72,10 +86,17 @@ const entries: Record<string, Entry> = {
   },
   "choose-a-creator-for-an-app-demo": {
     topic: "growth-marketing", tags: ["Marketing", "Creators", "Advertising"],
+    solutions: {
+      "tiktok-reels": { step: "apply", relevance: "supporting", title: "Compare two 30-second scripts for the same app", previewOnly: true },
+      "youtube-videos": { step: "start", relevance: "supporting", title: "Decide what your demo needs to show", previewOnly: true },
+    },
     next: ["newsletter-sponsorship-calculator", "next-acquisition-channel"],
   },
   "recruit-customer-interview-participants": {
     topic: "market-research", tags: ["GTM", "Interviews", "Audience"],
+    solutions: {
+      "customer-reviews": { step: "apply", relevance: "supporting", title: "Recruit people to test what you learned from reviews", previewOnly: true },
+    },
     next: ["find-more-customers-like-your-first-buyers", "market-research-for-founders"],
   },
   "review-an-ai-marketing-experiment": {
@@ -84,6 +105,10 @@ const entries: Record<string, Entry> = {
   },
   "next-acquisition-channel": {
     topic: "growth-marketing", tags: ["GTM", "Marketing", "Acquisition", "Experiments"],
+    solutions: {
+      "reddit-marketing": { step: "apply", relevance: "supporting", title: "Test a new acquisition channel in 14 days", previewOnly: true },
+      "channel-research": { step: "apply", relevance: "direct", title: "Compare two channels and plan a 14-day test", previewOnly: true },
+    },
     next: ["choose-a-qr-poster-location-for-an-app", "referral-incentive-calculator"],
   },
   "claude-code-for-marketing": {
@@ -92,14 +117,33 @@ const entries: Record<string, Entry> = {
   },
   "find-more-customers-like-your-first-buyers": {
     topic: "market-research", tags: ["GTM", "Marketing", "Audience", "Acquisition"],
+    solutions: {
+      "reddit-marketing": { step: "start", relevance: "supporting", title: "Find communities where your buyers ask for help", previewOnly: true },
+      "x-threads": { step: "start", relevance: "supporting", title: "Turn a buyer interview into searches for conversations", previewOnly: true },
+      "seo-content": { step: "start", relevance: "supporting", title: "Find the words customers use when looking for help", previewOnly: true },
+      "reddit-ads": { step: "start", relevance: "supporting", title: "Check community demand before planning a paid test", previewOnly: true },
+    },
     next: ["recruit-customer-interview-participants", "next-acquisition-channel"],
   },
   "ai-agent-google-ads": {
     topic: "growth-marketing", format: "Egbe Guides", tags: ["Marketing", "Google Ads", "Advertising"],
+    solutions: {
+      "google-search-ads": { step: "start", relevance: "direct", title: "Set a budget for your first Google Search campaign", previewOnly: true },
+      "ad-spend": { step: "start", relevance: "supporting", title: "Decide what you can spend to win a customer", previewOnly: true },
+      "keyword-research": { step: "start", relevance: "supporting", title: "Work out what a first payment leaves for advertising", previewOnly: true },
+    },
     next: ["marketing-stack-for-ai-agents", "review-an-ai-marketing-experiment"],
   },
   "marketing-stack-for-ai-agents": {
     topic: "growth-marketing", format: "Comparisons", tags: ["Marketing", "Analytics", "Attribution"],
+    solutions: {
+      "reddit-marketing": { step: "measure", relevance: "supporting", title: "Trace your first sales back to their source", previewOnly: true },
+      "google-search-ads": { step: "measure", relevance: "supporting", title: "Check which payments came from paid search", previewOnly: true },
+      "ad-spend": { step: "measure", relevance: "supporting", title: "Check your purchase data before comparing campaigns", previewOnly: true },
+      "campaign-landing-pages": { step: "measure", relevance: "supporting", title: "Check for duplicate events after checkout", previewOnly: true },
+      "meta-ads": { step: "measure", relevance: "supporting", title: "Match purchases to campaigns before comparing ads", previewOnly: true },
+      "growth-review": { step: "measure", relevance: "supporting", title: "Check the events behind a first payment", previewOnly: true },
+    },
     next: ["ai-agent-google-ads", "next-acquisition-channel"],
   },
   "polsia-alternatives": {
@@ -112,6 +156,11 @@ const entries: Record<string, Entry> = {
   },
   "market-research-for-founders": {
     topic: "market-research", format: "Egbe Guides", tags: ["GTM", "Codex", "Audience"],
+    solutions: {
+      "channel-research": { step: "start", relevance: "supporting", title: "Find where your buyers already look for help", previewOnly: true },
+      "competitor-ads": { step: "start", relevance: "supporting", title: "Compare competitor offers and the ads behind them", previewOnly: true },
+      "market-expansion": { step: "start", relevance: "supporting", title: "Compare local alternatives and buyer access", previewOnly: true },
+    },
     next: ["recruit-customer-interview-participants", "check-competitor-reviews-by-version"],
   },
   "one-plan-100-codex-runs": {
@@ -125,6 +174,29 @@ const entries: Record<string, Entry> = {
 };
 
 const published = posts.filter(post => post.publishedAt);
+
+// Keep editorial matches server-side. One useful article per step, in reader order.
+export function solutionGuides(id: SolutionId) {
+  const candidates = published.flatMap(post => {
+    const guide = entries[post.slug]?.solutions?.[id];
+    if (!guide || (guide.previewOnly && !previewDrafts)) return [];
+    return [{ post, guide }];
+  }).sort((a, b) =>
+    Number(b.guide.relevance === "direct") - Number(a.guide.relevance === "direct") ||
+    b.post.publishedAt!.localeCompare(a.post.publishedAt!) ||
+    a.post.slug.localeCompare(b.post.slug)
+  );
+  return guideSteps.flatMap(step => {
+    const pick = candidates.find(({ guide }) => guide.step === step);
+    if (!pick) return [];
+    const { post, guide } = pick;
+    return [{
+      step, path: postPath(post), title: guide.title ?? post.title,
+      image: post.cover.illustration, minutes: post.minutes, topic: subjects[entries[post.slug].topic].name,
+    }];
+  });
+}
+
 const slugs = new Set(published.map(post => post.slug));
 export const cards = published.map(post => {
   const entry = entries[post.slug];

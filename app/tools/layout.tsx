@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Script from "next/script";
-import { catalogPath } from "../../lib/tools";
+import { SiteFooter } from "../../components/site-footer";
+import { SiteHeader } from "../../components/site-header";
 import "./tools.css";
 
 // Separate document from (site). Only the consented counter and first-touch
@@ -18,31 +19,13 @@ export default function ToolLayout({ children }: { children: ReactNode }) {
       <a className="skip" href="#content">
         Skip to content
       </a>
-      <header>
-        <div className="wrap">
-          <a className="brand" href="/" aria-label="Egbe home">
-            Egbe<span>.</span>
-          </a>
-          <nav aria-label="Primary">
-            <a href={catalogPath}>Tools</a>
-            <a href="/blog/">Blog</a>
-            <a href="https://docs.egbe.ai/">Docs</a>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader section="tools" />
       <main id="content" className="wrap">
         {children}
       </main>
-      <footer className="wrap">
-        <a href="/">Egbe</a>
-        <a href="/privacy/">Privacy</a>
-        <a href="/terms/">Terms</a>
-        <a href="#" data-consent-settings="" hidden>
-          Cookie settings
-        </a>
-      </footer>
+      <SiteFooter />
       <div hidden dangerouslySetInnerHTML={{ __html: counters }} />
-      <Script src="/site-integrations.js?v=9" strategy="afterInteractive" />
+      <Script src="/site-integrations.js?v=10" strategy="afterInteractive" />
     </>
   );
 }

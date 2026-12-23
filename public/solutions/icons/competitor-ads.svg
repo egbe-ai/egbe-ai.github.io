@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="funnel">
+      <stop stop-color="#35e4bf"/>
+      <stop offset=".45" stop-color="#11b994"/>
+      <stop offset="1" stop-color="#008370"/>
+    </linearGradient>
+  </defs>
+  <path d="M16 33q8 2.8 16 0l-4 5v4l-8 3v-7Z" fill="#078c79"/>
+  <path d="M9 24q15 5 30 0l-5.3 6.1c-3.1 2.4-16.3 2.4-19.4 0Z" fill="url(#funnel)"/>
+  <path d="M3.3 14.8h41.4L40 21c-4.2 4.3-27.8 4.3-32 0Z" fill="url(#funnel)"/>
+  <ellipse cx="24" cy="14" rx="21" ry="5.6" fill="#5be4c2"/>
+  <ellipse cx="24" cy="14" rx="17.4" ry="3.5" fill="#077f70"/>
+  <g transform="rotate(-12 23 10)">
+    <rect x="11" y="2.8" width="24" height="14.4" rx="3.6" fill="#5c63f1" stroke="white" stroke-width="1.8"/>
+    <path d="M16 6.4 21.3 10 16 13.6Z" fill="white" stroke="white" stroke-linejoin="round"/>
+    <path d="M24.5 8h6m-6 4h3.5" stroke="white" stroke-width="2" stroke-linecap="round"/>
+  </g>
+</svg>

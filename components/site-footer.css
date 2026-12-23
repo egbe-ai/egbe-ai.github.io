@@ -1,0 +1,126 @@
+/* This stylesheet is also bundled into the standalone HTML pages. */
+.egbe-footer {
+  --foot-ink: #1b1c2e;
+  --foot-text: #50536b;
+  --foot-accent: #4153d4;
+  --foot-line: #e0e3ef;
+  position: relative;
+  flex: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: #fff;
+  color: var(--foot-text);
+  font: 400 15px/1.4 Figtree, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: normal;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: light;
+}
+.egbe-footer, .egbe-footer * { box-sizing: border-box; }
+.egbe-footer a { color: inherit; text-decoration: none; text-underline-offset: .23em; }
+.egbe-footer a:hover, .egbe-footer a:focus-visible { color: var(--foot-accent); text-decoration: underline; }
+.egbe-footer :focus-visible { outline: 2px solid var(--foot-accent); outline-offset: 3px; border-radius: 4px; }
+.egbe-footer [hidden] { display: none; }
+.egbe-foot-inner { max-width: 1176px; margin: auto; padding: 0 28px; }
+.egbe-foot-head, .egbe-foot-brand, .egbe-foot-contact, .egbe-foot-base, .egbe-foot-base > div {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.egbe-foot-head, .egbe-foot-base { justify-content: space-between; }
+.egbe-foot-head { padding: 36px 0 26px; }
+.egbe-footer .egbe-foot-brand a {
+  font-size: 32px; font-weight: 600; color: var(--foot-ink); line-height: 1;
+  letter-spacing: -.05em;
+}
+.egbe-foot-brand a:hover, .egbe-foot-contact a[aria-label]:hover { text-decoration: none; }
+.egbe-foot-brand a span { color: #5266eb; }
+.egbe-footer .egbe-foot-brand p { margin: 4px 0 0; font-size: 16px; color: inherit; text-wrap: pretty; }
+.egbe-foot-contact { gap: 0; margin-right: -10px; }
+.egbe-foot-contact a { display: flex; align-items: center; min-height: 44px; font-weight: 500; }
+.egbe-foot-contact a[aria-label] { width: 42px; justify-content: center; }
+.egbe-foot-contact a:first-child { margin-right: 12px; }
+.egbe-footer nav {
+  display: grid;
+  grid-template-columns: 1.18fr 1.33fr 1.32fr .8fr 1fr .68fr;
+  gap: 24px;
+  padding: 36px 0 54px;
+  border-top: 1px solid var(--foot-line);
+}
+.egbe-footer .egbe-foot-column h2 {
+  margin: 0 0 13px;
+  font: 600 16px/1.32 Figtree, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -.015em;
+  color: var(--foot-ink);
+}
+.egbe-foot-column ul, .egbe-foot-column li { list-style: none; padding: 0; margin: 0; }
+.egbe-foot-column a { display: inline-flex; align-items: center; padding: 6px 0; min-height: 34px; }
+.egbe-foot-horizon {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.egbe-foot-base {
+  position: relative;
+  border-top: 1px solid var(--foot-line);
+  padding: 24px 0 32px;
+  font-size: 14px;
+  color: #60647b;
+}
+.egbe-foot-base address { font: inherit; }
+.egbe-foot-base a { padding-block: 6px; white-space: nowrap; }
+@media (max-width: 1139px) {
+  .egbe-footer nav { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; }
+  .egbe-foot-base > div:first-child { flex-direction: column; align-items: flex-start; gap: 4px; }
+}
+@media (max-width: 840px) {
+  .egbe-foot-inner { padding-inline: 20px; }
+  .egbe-foot-brand { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .egbe-footer .egbe-foot-brand p { margin: 0; font-size: 15px; }
+  .egbe-foot-base { flex-direction: column-reverse; gap: 12px; align-items: flex-start; }
+  .egbe-foot-column a, .egbe-foot-base a { min-height: 44px; padding-block: 8px; }
+  .egbe-foot-base a { display: inline-flex; align-items: center; }
+}
+@media (max-width: 719px) {
+  .egbe-foot-head { flex-direction: column; align-items: stretch; gap: 6px; padding: 30px 0 16px; }
+  .egbe-foot-contact a:first-child { margin-right: auto; }
+  .egbe-footer nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; padding: 0; }
+  .egbe-foot-horizon { width: 154px; height: auto; }
+  .egbe-foot-base { margin-top: 32px; }
+  .egbe-foot-column { padding: 24px 0; }
+  .egbe-foot-column:nth-child(n + 3) { border-top: 1px solid var(--foot-line); }
+  .egbe-footer .egbe-foot-column h2 { margin-bottom: 8px; text-wrap: balance; }
+  .egbe-foot-column a { text-wrap: pretty; }
+  .egbe-foot-base { padding-top: 14px; }
+  .egbe-foot-base > div { gap: 18px; flex-wrap: wrap; }
+
+  /* Keep the complete two-column layout when scripting is unavailable. */
+  .egbe-footer nav:has(button:not([hidden])) { display: block; }
+  .egbe-footer nav:has(button:not([hidden])) .egbe-foot-column {
+    position: relative; padding: 0; border-top: 1px solid var(--foot-line);
+  }
+  .egbe-footer nav:has(button:not([hidden])) .egbe-foot-column:first-child { border-top: 0; }
+  .egbe-footer .egbe-foot-column:has(button:not([hidden])) h2 {
+    display: flex; align-items: center; height: 54px; margin: 0; padding-right: 32px;
+  }
+  .egbe-foot-column button {
+    position: absolute; inset: 0 0 auto; width: 100%; height: 54px;
+    font: inherit; background: transparent; padding: 0; border: 0; border-radius: 0; color: var(--foot-text); cursor: pointer;
+  }
+  .egbe-foot-column button::before, .egbe-foot-column button::after {
+    content: ""; position: absolute; top: 50%; right: 3px; width: 14px; height: 1.5px;
+    background: currentColor;
+  }
+  .egbe-foot-column button[aria-expanded=false]::after { transform: rotate(90deg); }
+  .egbe-foot-column button[aria-expanded=false] + ul { display: none; }
+  .egbe-foot-column button[aria-expanded=true] { color: var(--foot-accent); }
+  .egbe-foot-column button[aria-expanded=true] + ul { padding-bottom: 12px; }
+  .egbe-foot-column button[aria-expanded=true] + ul a { display: flex; width: 100%; }
+}
+@media (max-width: 370px) {
+  .egbe-foot-inner { padding-inline: 16px; }
+  .egbe-footer nav { column-gap: 16px; }
+  .egbe-foot-base > div { gap: 14px; }
+}

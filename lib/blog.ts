@@ -36,7 +36,7 @@ export type Post = {
   Content: ComponentType;
 };
 
-const previewDrafts = process.env.NODE_ENV === "development" || process.env.BLOG_PREVIEW_DRAFTS === "1";
+export const previewDrafts = process.env.NODE_ENV === "development" || process.env.BLOG_PREVIEW_DRAFTS === "1";
 export const posts: readonly Post[] = [storeKeywords, waitlistBatch, directoryChoice, planReview, newsletterSwap, reviewVersion, posterLocation, referralLimit, newsletterQuote, creatorDemo, interviewSample, experimentReview, nextChannel, repeatCampaign, findCommunities, adsBudget, paymentSources, polsiaAlternatives, polsiaMigration, marketResearch, onePlan, byoa].filter((post) => post.publishedAt || previewDrafts);
 
 export function postPath(post: Pick<Post, "slug">) {

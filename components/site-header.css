@@ -1,0 +1,183 @@
+:root { --egbe-bar-height: 68px; }
+@media (max-width: 999px) { :root { --egbe-bar-height: 62px; } }
+/* The homepage and Solutions already set offsets on their anchor targets. */
+html:has(.egbe-header:not([data-section="home"], [data-section="solutions"])) {
+  scroll-padding-top: calc(var(--egbe-bar-height) + 10px);
+}
+.egbe-header {
+  --primary: #4153d4;
+  --text: #1b1c2e;
+  --secondary: #54566b;
+  --edge: #e3e5ee;
+  --spacing: clamp(16px, 1.95vw, 26px);
+  --available: calc(100dvh - 84px - env(safe-area-inset-bottom));
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  flex: none;
+  border-bottom: 1px solid var(--edge);
+  background: rgb(255 255 255 / 97%);
+  backdrop-filter: blur(16px);
+  color: var(--text);
+  color-scheme: light;
+  font: 500 15.5px/1.35 Figtree, "Helvetica Neue", Arial, sans-serif;
+}
+.egbe-header *, .egbe-header *::before { box-sizing: border-box; }
+.egbe-header a { color: inherit; text-decoration: none; }
+.egbe-header :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 6px; }
+.egbe-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--egbe-bar-height);
+  max-width: 1176px;
+  padding-inline: 28px;
+  margin: auto;
+  gap: 20px;
+}
+.egbe-header .egbe-logo { font-size: 25px; font-weight: 600; letter-spacing: -.045em; }
+.egbe-logo span { color: #5266eb; }
+.egbe-header .egbe-signup {
+  padding: 9px 19px;
+  border-radius: 100px;
+  background: #5266eb;
+  color: white;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.egbe-header .egbe-signup:hover { background: var(--primary); }
+.egbe-nav { color: var(--secondary); }
+.egbe-links, .egbe-sections, .egbe-resources {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing);
+  white-space: nowrap;
+}
+.egbe-nav summary, .egbe-sections a, .egbe-resources a { display: flex; align-items: center; min-height: 44px; }
+.egbe-nav summary { gap: 5px; cursor: pointer; list-style: none; }
+.egbe-nav summary::-webkit-details-marker { display: none; }
+.egbe-nav summary, .egbe-nav a { transition: color .15s; }
+.egbe-nav [open] > summary, .egbe-nav summary:hover, .egbe-nav [aria-current], .egbe-nav a:hover { color: var(--primary); }
+.egbe-resources::before { content: ""; height: 18px; width: 1px; background: var(--edge); }
+.egbe-toggle { display: none; }
+.egbe-solutions[open] > summary svg { transform: rotate(180deg); }
+.egbe-panel {
+  position: absolute;
+  top: calc(100% - 1px);
+  width: min(1030px, 100% - 36px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-height: var(--available);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  white-space: normal;
+  color: var(--text);
+  border: 1px solid var(--edge);
+  background: #fff;
+  border-radius: 22px;
+  box-shadow: 0 18px 56px -16px #22244a40, 0 3px 8px #22244a08;
+}
+body:has(#egbe-consent) .egbe-header { --available: max(96px, 100dvh - 270px - env(safe-area-inset-bottom)); }
+.egbe-groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 22px 18px 16px; }
+.egbe-group strong {
+  display: block;
+  margin: 0 0 12px 12px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+.egbe-group a, .egbe-actions button { display: flex; gap: 12px; align-items: center; font-weight: 600; }
+.egbe-group a { width: 100%; padding: 9px 12px; border-radius: 13px; }
+.egbe-group a:hover, .egbe-group a:focus-visible { background: #f5f6fd; color: var(--primary); }
+.egbe-group small { display: block; color: var(--secondary); font-size: 13px; font-weight: 400; margin-top: 3px; }
+.egbe-group img { display: block; flex: none; }
+.egbe-actions { display: flex; justify-content: center; border-top: 1px solid var(--edge); background: #f8f9fd; }
+.egbe-actions button {
+  font: inherit; min-height: 58px; gap: 7px; color: var(--primary); cursor: pointer;
+  background: transparent; padding: 0; border: 0;
+}
+.egbe-actions button:hover { text-decoration: underline; }
+@media (min-width: 1000px) and (max-height: 760px) {
+  .egbe-group a { padding-block: 6px; }
+  .egbe-group small { margin-top: 1px; }
+  .egbe-groups { padding-block: 14px; }
+}
+@media (min-width: 1000px) and (max-width: 1100px) {
+  .egbe-header { --spacing: 16px; font-size: 15px; }
+  .egbe-bar { padding-inline: 20px; }
+}
+@media (max-width: 999px) {
+  .egbe-bar { padding: 0 14px 0 20px; gap: 10px; }
+  .egbe-header .egbe-signup { margin-left: auto; padding: 9px 17px; }
+  .egbe-nav { order: 1; color: var(--text); }
+  .egbe-toggle { display: block; }
+  .egbe-toggle summary {
+    width: 44px; justify-content: center; border-radius: 50%; color: var(--text);
+  }
+  .egbe-toggle[open] summary, .egbe-toggle summary:hover { background: #f3f4f9; }
+  .egbe-toggle[open] path:first-child, .egbe-toggle:not([open]) path:last-child { display: none; }
+  .egbe-toggle:not([open]) + .egbe-links { display: none; }
+  .egbe-links {
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    max-height: var(--available);
+    background: white;
+    padding: 0 20px 10px;
+    border-block: 1px solid var(--edge);
+    border-radius: 0 0 20px 20px;
+    font-size: 17px;
+    box-shadow: 0 18px 40px -20px #1b1c2e40;
+  }
+  .egbe-sections { display: block; padding-block: 6px; }
+  .egbe-sections a, .egbe-resources a { min-height: 46px; }
+  .egbe-resources {
+    justify-content: space-between; padding-top: 5px; border-top: 1px solid var(--edge); font-size: 16px;
+  }
+  .egbe-resources::before { display: none; }
+  .egbe-solutions { border-bottom: 1px solid var(--edge); }
+  .egbe-solutions > summary {
+    position: sticky; top: 0; background: white;
+    justify-content: space-between; min-height: 56px; font-weight: 600;
+  }
+  .egbe-solutions > summary svg { width: 20px; height: 20px; }
+  .egbe-panel {
+    position: static; transform: none; max-height: none; overflow: visible;
+    box-shadow: none; width: auto; border: 0; font-size: 15px;
+  }
+  .egbe-groups { display: grid; grid-template-columns: 1fr; gap: 14px; padding: 0 0 8px; }
+  .egbe-group strong {
+    margin: 0; padding: 9px 0; font-size: 12px; color: var(--secondary); border-top: 1px solid var(--edge);
+  }
+  .egbe-group a { min-height: 46px; padding: 6px 0; scroll-margin-block: 60px 6px; }
+  .egbe-group small { display: none; }
+  .egbe-group img { width: 32px; height: 32px; }
+  .egbe-actions { border: 0; border-radius: 12px; margin-bottom: 14px; }
+  .egbe-actions button { min-height: 48px; }
+  @media (scripting: enabled) {
+    html:has(.egbe-toggle[open]) { overflow: hidden; }
+    /* With the viewport locked, overflow-x: hidden on body would re-anchor the sticky bar to body. */
+    body:has(.egbe-toggle[open]) { overflow-x: clip; }
+    .egbe-header:has(.egbe-toggle[open])::before {
+      content: ""; position: absolute; inset: 100% 0 auto; height: 100dvh; background: rgb(27 28 46 / 25%);
+    }
+  }
+}
+/* Keep the full-width list scrollable above the consent prompt in landscape. */
+@media (max-width: 999px) and (max-height: 520px) {
+  body:has(#egbe-consent) .egbe-links { max-height: calc(100dvh - 238px - env(safe-area-inset-bottom)); }
+  body:has(#egbe-consent) .egbe-solutions > summary { position: static; }
+}
+@media (scripting: none) { .egbe-actions { display: none; } }
+@media (prefers-reduced-motion: reduce) { .egbe-nav summary, .egbe-nav a { transition: none; } }
+/* The standalone 404 styles the header element itself. Keep its page inset on main. */
+body:has(.egbe-header[data-section=error]) { padding: 0; }
+.egbe-header[data-section=error] { height: auto; display: block; padding: 0; }
+.egbe-header[data-section=error] + main { margin: 12px; }
+.egbe-header[data-section=logos] + main .hero { position: relative; }

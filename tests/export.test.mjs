@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { test } from "node:test";
 
 const site = "https://egbe.ai";
+const channels = ["google-search-ads", "meta-ads", "reddit-ads", "openai-ads", "linkedin-ads"];
 const articlePath = "/blog/bring-your-own-ai-agent/";
 const get = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -14,14 +15,96 @@ function structuredData(document) {
 test("original routes, promo redirect, public verification and assets survive export", async () => {
   for (const path of [
     "CNAME", ".nojekyll", ".well-known/glama.json", ".well-known/mcp-registry-auth",
-    "attribution.js", "consent.js", "iia/index.html", "career/index.html",
-    "career/ai-engineer/index.html", "pricing/index.html", "privacy/index.html", "research/index.html", "terms/index.html", "g/index.html", "i/index.html", "t/index.html", "x/index.html", "y/index.html", "logos/index.html",
+    "attribution.js", "consent.js", "iia/index.html", "research/index.html",
+    "g/index.html", "i/index.html", "t/index.html", "x/index.html", "y/index.html", "logos/_render.html", "career/ai-engineer/index.html",
   ]) {
     assert.equal(await get(`out/${path}`), await get(path), path);
   }
-  assert.equal(await get("out/404.html"), await get("404.html"));
+  for (const file of ["404.html", "career/index.html", "logos/index.html",
+    "pricing/index.html", "privacy/index.html", "terms/index.html"]) {
+    const original = await get(file);
+    const page = await get("out/" + file);
+    // Keep every original head tag (including redirects and consent settings),
+    // page contents and inline scripts unchanged around the common navigation.
+    assert.ok(page.startsWith(original.split("</head>")[0]), file);
+    assert.ok(page.includes(original.match(/<main\b[^>]*>[\s\S]*?<\/main>/)[0]), file);
+    for (const script of original.match(/<script\b[^>]*>[\s\S]*?<\/script>/g) ?? []) {
+      assert.ok(page.includes(script), file);
+    }
+    assert.ok(page.includes('href="/site-shell.css"'), file);
+    assert.equal(page.match(/id="install-pop"/g)?.length, 1, file);
+  }
+  assert.match(await get("out/pricing/index.html"), /data-umami-event="pricing_page_nav_sign_up"/);
   assert.match(await get("out/404.html"), /name="robots" content="noindex"/);
   assert.match(await get("out/404.html"), /var prefix = "\/p\/"/);
+});
+
+test("all public pages share the primary navigation and the same 20 solution destinations", async () => {
+  const paths = [...(await get("out/sitemap.xml")).matchAll(/<loc>https:\/\/egbe\.ai(\/[^<]*)<\/loc>/g)]
+    .map(match => match[1] + "index.html");
+  const home = await get("out/index.html");
+  const destinations = html => Array.from(html.matchAll(/<a [^>]*href="([^"]+)"/g), match => match[1]);
+  const anchors = ["how", "product", "why", "pricing", "mission", "team", "faq"];
+  for (const id of anchors) assert.match(home, new RegExp('<section [^>]*id="' + id + '"'));
+  const allSolutions = destinations(home.match(/<header id="nav"[\s\S]*?<\/header>/)[0])
+    .filter(href => href.startsWith("/solutions/"));
+  assert.equal(new Set(allSolutions).size, 20);
+  for (const file of [...paths, "/404.html", "/logos/index.html"]) {
+    const page = await get("out" + file);
+    const headers = page.match(/<header id="nav"[\s\S]*?<\/header>/g);
+    assert.equal(headers?.length, 1, file);
+    const isHome = file === "/index.html";
+    assert.deepEqual(destinations(headers[0]), [
+      isHome ? "#top" : "/", ...allSolutions,
+      ...anchors.map(id => isHome ? "#" + id : id === "pricing" ? "/pricing/" : "/#" + id),
+      "/tools/", "/blog/", "https://docs.egbe.ai/", "https://dashboard.egbe.ai/",
+    ], file);
+    assert.ok(page.includes('/site-header.js') && page.includes('/agent-install.js'), file);
+  }
+});
+
+test("every page exports one shared footer with crawlable links to all solutions", async () => {
+  const files = await readdir(new URL("../out/", import.meta.url), { recursive: true });
+  const skipped = new Set(["g", "i", "t", "x", "y", "iia", "research", "career/ai-engineer"]
+    .map(folder => folder + "/index.html"));
+  skipped.add("logos/_render.html");
+  const home = await get("out/index.html");
+  const directory = html => Array.from(html.matchAll(/<a [^>]*href="(\/solutions\/[^"/]+\/)"/g), match => match[1]);
+  const solutions = directory(home.match(/<header id="nav"[\s\S]*?<\/header>/)[0]);
+  const canonical = html => html.replaceAll("blog_footer", "footer").replaceAll("<!-- -->", "");
+  const reference = canonical(home.match(/<footer\b[\s\S]*?<\/footer>/)[0]);
+  assert.equal(new Set(solutions).size, 20);
+  assert.deepEqual(directory(reference), solutions);
+  const profiles = {
+    LinkedIn: "https://www.linkedin.com/company/egbe-ai/",
+    X: "https://x.com/Egbe_ai",
+    YouTube: "https://www.youtube.com/@egbe-ai",
+    Reddit: "https://www.reddit.com/user/EgbeAI/",
+  };
+  for (const [name, url] of Object.entries(profiles)) {
+    assert.ok(reference.includes(`href="${url}" aria-label="${name}"`), name);
+  }
+  assert.deepEqual(structuredData(home).find(data => data["@type"] === "Organization").sameAs, Object.values(profiles));
+  const groups = Array.from(reference.matchAll(/<h2 id="footer-[^"]+">([^<]+)<\/h2>/g), m => m[1].replaceAll("&amp;", "&"));
+  assert.deepEqual(groups, ["Grow organically", "Test & scale paid channels", "Choose your next channel",
+    "Product", "Resources", "Company"]);
+  for (const href of reference.matchAll(/<a [^>]*href="(\/[^"]*)"/g)) {
+    const { pathname, hash } = new URL(href[1], site);
+    assert.ok(files.includes(pathname.slice(1) + "index.html"), href[1]);
+    if (hash) assert.ok(home.includes('id="' + hash.slice(1) + '"'), href[1]);
+  }
+  for (const file of files.filter(file => file.endsWith(".html") && !skipped.has(file))) {
+    const page = await get("out/" + file);
+    const footers = page.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/g);
+    assert.equal(footers?.length, 1, file);
+    assert.equal(canonical(footers[0]), reference, file);
+    assert.ok(page.includes("/site-footer.js"), file);
+    if (file.startsWith("blog/")) assert.match(footers[0], /utm_campaign=blog_footer"/);
+  }
+  const index = JSON.parse(await get("out/blog/search-index.json"));
+  for (const post of index) {
+    assert.ok(!post.headings.includes("Test & scale paid channels"), post.path);
+  }
 });
 
 test("landing stays HTML-first and only consent-eligible tracker tags are emitted", async () => {
@@ -153,5 +236,164 @@ test("article navigation uses published topics and distinct recommendations with
   assert.ok(guides.has("/blog/review-an-ai-marketing-experiment/"));
   for (const next of guides.values()) {
     for (const path of next) assert.ok(guides.has(path), path);
+  }
+});
+
+test("the Solutions menu, static catalog and structured data agree on every destination", async () => {
+  const hub = await get("out/solutions/index.html");
+  const url = site + "/solutions/";
+  assert.ok(hub.includes(`rel="canonical" href="${url}"`));
+  assert.equal((await get("out/sitemap.xml")).split(`<loc>${url}</loc>`).length - 1, 1);
+  const collection = structuredData(hub).find(data => data["@type"] === "CollectionPage");
+  assert.equal(collection.url, url);
+  const items = collection.mainEntity.itemListElement;
+  assert.equal(items.length, 20);
+  const sitemap = await get("out/sitemap.xml");
+  const headings = new Set();
+  const descriptions = new Set();
+  const titles = new Set();
+  const results = new Set();
+  assert.equal(new Set(items.map(item => item.url)).size, items.length);
+  const pages = await Promise.all(["", "blog/", "tools/", "solutions/", "solutions/reddit-marketing/"].map(path => get(`out/${path}index.html`)));
+  for (const item of items) {
+    const { pathname, hash } = new URL(item.url);
+    assert.equal(hash, "");
+    const id = pathname.split("/").at(-2);
+    assert.equal(item.url, url + id + "/");
+    assert.ok(hub.includes(`id="${id}"`));
+    assert.ok(hub.includes(`href="${pathname}"`));
+    const page = await get("out" + pathname + "index.html");
+    assert.ok(page.includes(`rel="canonical" href="${item.url}"`));
+    assert.equal(sitemap.split(`<loc>${item.url}</loc>`).length - 1, 1);
+    const schema = structuredData(page).find(data => data["@type"] === "WebPage");
+    assert.equal(schema.url, item.url);
+    assert.deepEqual(schema.breadcrumb.itemListElement.map(entry => entry.item), [site + "/", url, item.url]);
+    const main = page.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+    const headingsOnPage = [...main.matchAll(/<h1\b[^>]*>(.*?)<\/h1>/g)];
+    assert.equal(headingsOnPage.length, 1);
+    headings.add(headingsOnPage[0][1]);
+    descriptions.add(schema.description);
+    titles.add(schema.name);
+    assert.ok(schema.name.endsWith(" | Egbe"));
+    for (const [, result] of main.matchAll(/>What you get<\/span><p>([^<]+)<\/p>/g)) results.add(result);
+    const count = id === "reddit-marketing" || channels.includes(id) ? 4 : 3;
+    assert.ok(main.includes('href="#capabilities"'));
+    assert.equal((main.match(/aria-controls="steps-/g) || []).length, count, id);
+    assert.equal((main.match(/>What you get<\/span>/g) || []).length, count, id);
+    assert.equal((main.match(/<h3>[^<]+<\/h3>/g) || []).length >= count * 3, true, id);
+    assert.doesNotMatch(main, /Illustrative example|Choose the searches|Who is buying software|groomers|See an example|\$1\.50 per click/i);
+    assert.match(main, /id="capabilities-title"[^>]*>[^<]+<\/h2>/);
+    assert.ok(main.indexOf('id="capabilities"') < main.indexOf('id="questions"'));
+    if (id !== "reddit-marketing") assert.doesNotMatch(main, /example-output|Explore the example/);
+    assert.doesNotMatch(main, /href="https:\/\/egbe\.dev\/(skills|playbooks)\//, id);
+    assert.equal((main.match(/<span [^>]*data-method="/g) || []).length, count * 3, id);
+    const workflow = {
+      "competitor-ads": "archives",
+      "customer-reviews": "reviews",
+      "keyword-research": "keywords",
+      "market-expansion": "markets",
+      "seo-content": "keywords",
+    }[id];
+    if (workflow) assert.ok(main.includes('data-method="' + workflow + '"'), id);
+    for (const section of ["demo", "capabilities", "questions"]) assert.ok(main.includes('id="' + section + '"'));
+    assert.equal((main.match(/>Sign up free <span/g) || []).length >= 3, true);
+    for (const [, path] of main.matchAll(/href="(\/(?:blog|tools)\/[^"#?]*)/g)) {
+      await get("out" + path + "index.html");
+    }
+    const icon = `/solutions/icons/${id}.svg`;
+    assert.match(await get("out" + icon), /<svg\b/);
+    for (const page of pages) {
+      const header = page.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0];
+      assert.ok(header.includes(`href="${pathname}${hash}"`), item.name);
+      assert.ok(!header.includes('href="/solutions/"'));
+      assert.doesNotMatch(page, /<a [^>]*data-install-open[^>]*data-umami-event/);
+      assert.ok(header.includes(`src="${icon}"`), item.name);
+    }
+  }
+  assert.equal(headings.size, 20);
+  assert.equal(descriptions.size, 20);
+  assert.equal(titles.size, 20);
+  assert.equal(results.size, 66);
+  for (const [, path] of hub.matchAll(/href="(\/(?:blog|tools)\/[^"]*)"/g)) {
+    await get(`out${path}index.html`);
+  }
+});
+
+test("paid channels stay together and explain Egbe account access before signup", async () => {
+  const header = (await get("out/index.html")).match(/<header\b[^>]*>[\s\S]*?<\/header>/)[0];
+  const group = header.split("Test &amp; scale paid channels</strong>")[1].split("</div>")[0];
+  assert.deepEqual([...group.matchAll(/href="\/solutions\/([^/]+)\/"/g)].map(([, id]) => id),
+    [...channels, "ad-spend", "campaign-landing-pages"]);
+  for (const id of channels) {
+    const page = await get(`out/solutions/${id}/index.html`);
+    const hero = page.match(/<section\b[^>]*id="start"[^>]*>([\s\S]*?)<\/section>/)[1];
+    const benefit = hero.match(/<strong>([^<]+)<\/strong>/)?.[1];
+    assert.match(benefit, /Egbe’s .*account/i, id);
+    assert.ok(hero.indexOf(benefit) < hero.indexOf("Sign up free"), id);
+    const faq = page.match(/<section\b[^>]*aria-labelledby="questions"[^>]*>([\s\S]*?)<\/section>/)[1];
+    assert.match(faq, /Egbe Wallet/);
+    assert.match(faq, /How do I turn the ads on/);
+    assert.match(faq, /scheduled tasks/);
+    assert.doesNotMatch(faq, /These prompts leave the campaign paused/);
+    assert.match(hero, /launch/i, id);
+    for (const task of ["plan", "launch", "monitor", "optimize"]) {
+      assert.ok(page.includes('id="steps-' + task + '"'), id + " " + task);
+    }
+    if (id === "google-search-ads") {
+      assert.match(page, /Google Search playbook/);
+      assert.match(page, /Google Ads skill/);
+      assert.match(hero, /launch campaigns.*monitor.*adjust spend/i);
+      assert.match(faq, /You manage ads, targeting, keywords, bids and conversion setup in Google Ads/);
+      assert.match(page, /keyword_economics/);
+      assert.match(faq, /Settings → Integrations → Connect Google Ads/);
+      assert.match(page, /estimated bid ranges/);
+    }
+    assert.match(faq, /reserve (?:Wallet )?funds/);
+    if (id === "meta-ads" || id === "reddit-ads") assert.match(faq, /paused campaign can reserve/);
+    if (id === "google-search-ads") assert.match(benefit, /approv/i);
+    if (id === "meta-ads") assert.match(faq, /separate campaign for each platform/);
+    if (id === "openai-ads") {
+      assert.match(benefit, /egbe\.app/);
+      assert.match(faq, /business account in a supported country/);
+      assert.match(faq, /twice the daily average/);
+      assert.match(faq, /For campaigns in Egbe’s account/);
+    }
+  }
+});
+
+test("the Reddit solution has its own canonical page, breadcrumbs and sitemap entry", async () => {
+  const page = await get("out/solutions/reddit-marketing/index.html");
+  const url = site + "/solutions/reddit-marketing/";
+  assert.ok(!page.includes("recorder.js"));
+  assert.ok(page.includes("analytics.hz.egbe.dev/script.js"));
+  assert.ok(page.includes(`rel="canonical" href="${url}"`));
+  assert.equal(page.match(/<h1\b/g)?.length, 1);
+  assert.equal((await get("out/sitemap.xml")).split(`<loc>${url}</loc>`).length - 1, 1);
+  const data = structuredData(page).find(item => item["@type"] === "WebPage");
+  assert.equal(data.url, url);
+  assert.deepEqual(data.breadcrumb.itemListElement.map(item => item.item), [site + "/", site + "/solutions/", url]);
+});
+
+test("solution guides stay out of blog search and link to published articles in reading order", async () => {
+  const index = JSON.parse(await get("out/blog/search-index.json"));
+  assert.ok(index.every(card => !("solutions" in card) && !("previewOnly" in card)));
+  const html = await get("out/solutions/reddit-marketing/index.html");
+  const block = html.match(/<section [^>]*id="related-guides"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  if (!block) {
+    assert.notEqual(process.env.BLOG_PREVIEW_DRAFTS, "1", "Expected the staged Reddit reading list");
+    assert.ok(!html.includes("solutions_reddit-marketing_guide_"));
+    return;
+  }
+  assert.ok(html.indexOf('id="questions"') < html.indexOf(block));
+  assert.ok(html.indexOf(block) < html.indexOf("Find your first thread to answer"));
+  const links = [...block.matchAll(/<a href="([^"]+)" data-umami-event="solutions_reddit-marketing_guide_(\w+)"/g)];
+  const steps = links.map(match => match[2]);
+  assert.ok(steps.length);
+  assert.deepEqual(steps, ["start", "apply", "measure"].filter(step => steps.includes(step)));
+  assert.equal(new Set(links.map(match => match[1])).size, links.length);
+  for (const [, path] of links) {
+    const article = index.find(card => card.path === path);
+    assert.ok(article && block.includes('src="' + article.image + '"'), path);
+    assert.ok((await get("out" + path + "index.html")).includes('rel="canonical" href="' + site + path + '"'));
   }
 });

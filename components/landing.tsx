@@ -1,39 +1,4 @@
-import type { CSSProperties } from "react";
-
-// Agent marks: Simple Icons 16.39.0 (CC0) and Lobe Icons 1.104.0 (MIT); Codex uses a terminal glyph.
-export function AgentMarks() {
-  return (
-<svg width={"0"} height={"0"} style={{"position": "absolute"} as CSSProperties} aria-hidden={"true"}>{"\n    "}
-    <symbol id={"i-claude"} viewBox={"0 0 24 24"}><path fill={"#D97757"} d={"m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"} /></symbol>{"\n    "}
-    <symbol id={"i-claudecode"} viewBox={"0 0 24 24"}><path fill={"#D97757"} d={"M21 10.5h3v3h-3v3h-1.5v3H18v-3h-1.5v3H15v-3H9v3H7.5v-3H6v3H4.5v-3H3v-3H0v-3h3v-6h18Zm-15 0h1.5v-3H6Zm10.5 0H18v-3h-1.5z"} /></symbol>{"\n    "}
-    <symbol id={"i-gemini"} viewBox={"0 0 24 24"}><path fill={"#8E75B2"} d={"M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81"} /></symbol>{"\n    "}
-    <symbol id={"i-opencode"} viewBox={"0 0 24 24"}><path fill={"currentColor"} d={"M22 24H2V0h20zM17 4.8H7v14.4h10z"} /></symbol>{"\n    "}
-    <symbol id={"i-openclaw"} viewBox={"0 0 24 24"}><defs><linearGradient id={"oc-g0"} gradientUnits={"userSpaceOnUse"} x1={"-.659"} x2={"27.023"} y1={".458"} y2={"22.855"}><stop stopColor={"#FF4D4D"} /><stop offset={"1"} stopColor={"#991B1B"} /></linearGradient><linearGradient id={"oc-g1"} gradientUnits={"userSpaceOnUse"} x1={"0"} x2={"4.311"} y1={"9.672"} y2={"14.949"}><stop stopColor={"#FF4D4D"} /><stop offset={"1"} stopColor={"#991B1B"} /></linearGradient><linearGradient id={"oc-g2"} gradientUnits={"userSpaceOnUse"} x1={"19.385"} x2={"24.399"} y1={"9.953"} y2={"14.462"}><stop stopColor={"#FF4D4D"} /><stop offset={"1"} stopColor={"#991B1B"} /></linearGradient></defs><path fill={"url(#oc-g0)"} d={"M12 2.568c-6.33 0-9.495 5.275-9.495 9.495 0 4.22 3.165 8.44 6.33 9.494v2.11h2.11v-2.11s1.055.422 2.11 0v2.11h2.11v-2.11c3.165-1.055 6.33-5.274 6.33-9.494S18.33 2.568 12 2.568z"} /><path fill={"url(#oc-g1)"} d={"M3.56 9.953C.396 8.898-.66 11.008.396 13.118c1.055 2.11 3.164 1.055 4.22-1.055.632-1.477 0-2.11-1.056-2.11z"} /><path fill={"url(#oc-g2)"} d={"M20.44 9.953c3.164-1.055 4.22 1.055 3.164 3.165-1.055 2.11-3.164 1.055-4.22-1.055-.632-1.477 0-2.11 1.056-2.11z"} /><path fill={"#FF4D4D"} d={"M5.507 1.875c.476-.285 1.036-.233 1.615.037.577.27 1.223.774 1.937 1.488a.316.316 0 01-.447.447c-.693-.693-1.279-1.138-1.757-1.361-.475-.222-.795-.205-1.022-.069a.317.317 0 01-.326-.542zM16.877 1.913c.58-.27 1.14-.323 1.616-.038a.317.317 0 01-.326.542c-.227-.136-.547-.153-1.022.069-.478.223-1.064.668-1.756 1.361a.316.316 0 11-.448-.447c.714-.714 1.36-1.218 1.936-1.487z"} /><path fill={"#050810"} d={"M8.835 9.109a1.266 1.266 0 100-2.532 1.266 1.266 0 000 2.532zM15.165 9.109a1.266 1.266 0 100-2.532 1.266 1.266 0 000 2.532z"} /><path fill={"#00E5CC"} d={"M9.046 8.16a.527.527 0 100-1.056.527.527 0 000 1.055zM15.376 8.16a.527.527 0 100-1.055.527.527 0 000 1.054z"} /></symbol>{"\n    "}
-    <symbol id={"i-codex"} viewBox={"0 0 24 24"}><path fill={"none"} stroke={"currentColor"} strokeWidth={"2.2"} strokeLinecap={"round"} strokeLinejoin={"round"} d={"M5 7l5 5-5 5M12.5 17H19"} /></symbol>{"\n    "}
-    <symbol id={"i-more"} viewBox={"0 0 24 24"}><path fill={"currentColor"} d={"M6 10.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z"} /></symbol>{"\n"}
-</svg>
-  );
-}
-
-export function LandingHeader() {
-  return (
-<header className={"nav"} id={"nav"}>{"\n    "}
-    <div className={"wrap"}>{"\n        "}
-        <a href={"/"} className={"wordmark"} aria-label={"Egbe — home"}>{"Egbe"}<span>{"."}</span></a>{"\n        "}
-        <nav className={"nav-links"} aria-label={"Primary"}>{"\n            "}
-            <a href={"#how"}>{"How it works"}</a>{"\n            "}
-            <a href={"#product"}>{"Product"}</a>{"\n            "}
-            <a href={"#pricing"}>{"Pricing"}</a>{"\n            "}
-            <a href={"#mission"}>{"Mission"}</a>{"\n            "}
-            <a href={"#team"}>{"Team"}</a>{"\n            "}
-            <a className="nav-tools" href="/tools/">Tools</a>
-            <a className="nav-blog" href="/blog/">Blog</a>{"\n        "}
-        </nav>{"\n        "}
-        <a href={"https://dashboard.egbe.ai"} className={"btn btn-accent btn-sm"} data-umami-event={"nav_start_building"}>{"Sign up"}</a>{"\n    "}
-    </div>{"\n"}
-</header>
-  );
-}
+import { InstallButton } from "./install-button";
 
 export function LandingContent() {
   return (
@@ -338,28 +303,12 @@ export function LandingContent() {
             <h2><span className={"dim blk"}>{"Hand over one step"}</span><span className={"blk"}>{"or the whole cycle."}</span></h2>{"\n            "}
             <p className={"closing-sub"}>{"Install Egbe in your agent and ask it where your next customers are."}</p>{"\n            "}
             <div className={"actions"}>{"\n                "}
-                <a href={"#top"} className={"btn btn-accent btn-lg"} data-install-open={""} data-umami-event={"closing_install_with_agent"}>{"Install with your agent"}</a>{"\n                "}
+                <InstallButton className="btn btn-accent btn-lg" event="closing_install_with_agent">Install with your agent</InstallButton>{"\n                "}
                 <a href={"https://calendly.com/azamat-khalilov-egbe/30min"} className={"btn btn-line btn-lg"} target={"_blank"} rel={"noopener"} data-umami-event={"closing_book_demo"}>{"Book a demo"}</a>{"\n            "}
             </div>{"\n            "}
             <p className={"works"}>{"Works with any AI agent, like "}<b>{"Claude Code"}</b>{", "}<b>{"Codex"}</b>{", "}<b>{"OpenCode"}</b>{", "}<b>{"Hermes"}</b>{", "}<b>{"OpenClaw"}</b>{" and "}<b>{"Devin"}</b></p>{"\n        "}
         </div>{"\n    "}
     </section>{"\n    "}
-    {/* Install dialog shared by the landing page's setup links. */}{"\n    "}
-    <dialog className={"install-pop"} id={"install-pop"} aria-labelledby={"install-title"}>{"\n        "}
-        <div className={"install-pop-h"}><h2 id={"install-title"}>{"Give your agent Egbe"}</h2><button type={"button"} className={"install-close"} aria-label={"Close"}>{"×"}</button></div>{"\n        "}
-        <p className={"install-msg"} id={"install-msg"} tabIndex={0}>{"Connect me to Egbe, the business stack for AI agents. Read https://docs.egbe.ai/start/connect-agent.md and follow its “If you are an AI agent” section.\n\nIf you run on my computer, install Egbe and follow the sign-in and restart steps for your agent. If you’re a chat app, tell me how to add Egbe as a connector.\n\nWhen Egbe asks me to sign in, I’ll sign in or create my account. Then ask me what I want to build."}</p>{"\n        "}
-        <button type={"button"} className={"btn btn-accent install-copy"} id={"install-copy"} data-umami-event={"install_copy_message"}>{"Copy message"}</button>{"\n        "}
-        <p className={"install-send"}>{"Send the message to your agent. Browser sign-in can create your Egbe account. For chat-only OpenClaw, get a connection code for your business in Egbe Dashboard."}</p>{"\n        "}
-        <div className={"send-grid"}>{"\n            "}
-            <button type={"button"} className={"send-tile"} data-agent={"Claude Code"} data-umami-event={"install_send_claudecode"}><svg aria-hidden={"true"}><use href={"#i-claudecode"} /></svg><span>{"Claude Code"}</span></button>{"\n            "}
-            <button type={"button"} className={"send-tile"} data-agent={"Codex"} data-umami-event={"install_send_codex"}><svg aria-hidden={"true"}><use href={"#i-codex"} /></svg><span>{"Codex"}</span></button>{"\n            "}
-            <button type={"button"} className={"send-tile"} data-agent={"OpenCode"} data-umami-event={"install_send_opencode"}><svg aria-hidden={"true"}><use href={"#i-opencode"} /></svg><span>{"OpenCode"}</span></button>{"\n            "}
-            <button type={"button"} className={"send-tile"} data-agent={"OpenClaw"} data-umami-event={"install_send_openclaw"}><svg aria-hidden={"true"}><use href={"#i-openclaw"} /></svg><span>{"OpenClaw"}</span></button>{"\n            "}
-            <button type={"button"} className={"send-tile"} data-agent={"Gemini CLI"} data-umami-event={"install_send_gemini"}><svg aria-hidden={"true"}><use href={"#i-gemini"} /></svg><span>{"Gemini CLI"}</span></button>{"\n            "}
-            <a className={"send-tile"} href={"https://docs.egbe.ai/start/connect-agent/"} target={"_blank"} rel={"noopener"} data-umami-event={"install_send_other"}><svg aria-hidden={"true"}><use href={"#i-more"} /></svg><span>{"Other"}</span></a>{"\n        "}
-        </div>{"\n        "}
-        <p className={"install-hint"} id={"install-hint"} role={"status"} aria-live={"polite"}></p>{"\n    "}
-    </dialog>{"\n"}
 </main>
   );
 }
@@ -376,28 +325,5 @@ export function ScanCard() {
       <a href="https://scan.egbe.ai/?utm_source=egbe.ai&utm_medium=referral&utm_campaign=home_scan_card" className="btn btn-accent" target="_blank" rel="noopener" data-scan-link="" data-umami-event="scan_card_open">Get a free growth scan</a>
       <p className="scan-card-note">Built on Egbe playbooks. About two minutes.</p>
     </aside>
-  );
-}
-
-export function LandingFooter() {
-  return (
-<footer>{"\n    "}
-    <div className={"wrap foot"}>{"\n        "}
-        <div><a href={"/"} className={"wordmark"} aria-label={"Egbe — home"}>{"Egbe"}<span>{"."}</span></a><span className={"foot-tag"}>{"Your agent, equipped for growth."}</span><address>{"© 2026 Egbe, Inc."}<br />{"8 The Green, Suite 14245, Dover, DE 19901, USA"}</address></div>{"\n        "}
-        <nav aria-label={"Footer"}>{"\n            "}
-            <a href={"https://www.linkedin.com/company/egbe-ai/"} target={"_blank"} rel={"noopener"}>{"LinkedIn"}</a>{"\n            "}
-            <a href={"https://x.com/Egbe_ai"} target={"_blank"} rel={"noopener"}>{"X"}</a>{"\n            "}
-            <a href="/blog/">Blog</a>
-            <a href="/tools/">Tools</a>
-            <a href="https://scan.egbe.ai/?utm_source=egbe.ai&utm_medium=referral&utm_campaign=footer" target="_blank" rel="noopener" data-scan-link="" data-umami-event="footer_scan_open">Free growth scan</a>
-            <a href={"/pricing/"}>{"Pricing"}</a>{"\n            "}
-            <a href={"/career/"}>{"Careers"}</a>{"\n            "}
-            <a href={"/privacy/"}>{"Privacy"}</a>{"\n            "}
-            <a href={"/terms/"}>{"Terms"}</a>{"\n            "}
-            <a href={"#"} data-consent-settings={""} hidden>{"Cookie settings"}</a>{"\n            "}
-            <a href={"mailto:hello@egbe.ai"}>{"hello@egbe.ai"}</a>{"\n        "}
-        </nav>{"\n    "}
-    </div>{"\n"}
-</footer>
   );
 }

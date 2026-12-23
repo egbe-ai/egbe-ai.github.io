@@ -64,7 +64,7 @@ export function SiteTracking({ recordSession = true }: { recordSession?: boolean
   return (
     <>
       <div hidden aria-hidden="true" dangerouslySetInnerHTML={{ __html: heldTags + (recordSession ? recording : "") + attribution }} />
-      <Script src="/site-integrations.js?v=9" strategy="afterInteractive" />
+      <Script src="/site-integrations.js?v=10" strategy="afterInteractive" />
     </>
   );
 }
