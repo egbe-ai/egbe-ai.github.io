@@ -202,6 +202,21 @@ p {
   margin: 6px 0 10px;
   background: linear-gradient(90deg, var(--mint) 75.73%, #f8bf82 75.73% 92.4%, #aeaafa 92.4%);
 }
+.trial {
+  background: radial-gradient(ellipse at 70% 90%, #ffcd9b, transparent 75%), #fff0dc;
+}
+.trial .split {
+  background: linear-gradient(90deg, var(--mint) 75%, #f8bf82 75%);
+}
+@media (min-width: 1030px) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .sample {
+    width: 93%;
+    padding-inline: 16px;
+  }
+}
 .scan {
   background: radial-gradient(ellipse at 25% 80%, #b1e9da, transparent 75%), #e3f7f2;
 }
