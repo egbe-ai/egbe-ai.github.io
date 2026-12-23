@@ -381,9 +381,32 @@ test("first entry credits only a consented, corroborated editorial publisher lin
   async function journey(target, {
     host = first.publisherHost, referrerPolicy = "strict-origin", follow = target, approvals = entries, failed = false,
   } = {}) {
-    const context = await browser.newContext({ timezoneId: "Europe/Lisbon" });
+    const redirect = follow === `${site}/editorial-hop/`;
+    const context = await browser.newContext({
+      timezoneId: "Europe/Lisbon",
+      // The loopback preview cannot proxy CONNECT. Even a missed interception
+      // must fail locally instead of reaching a deployed document.
+      ...(redirect ? { offline: true, serviceWorkers: "block", proxy: { server: base, bypass: "127.0.0.1" } } : {}),
+    });
     t.after(() => context.close());
     const page = await context.newPage();
+    const local = new Set();
+    if (redirect) {
+      // Playwright routes only the first URL in a redirect chain. Intercept
+      // the destination document in Chromium itself, with the network offline.
+      const session = await context.newCDPSession(page);
+      const destination = site + article + "/";
+      const body = await readFile(new URL("../out" + article + "/index.html", import.meta.url), "base64");
+      session.on("Fetch.requestPaused", async ({ requestId, request }) => {
+        assert.equal(request.url, destination);
+        local.add(article + "/");
+        await session.send("Fetch.fulfillRequest", {
+          requestId, responseCode: 200, body,
+          responseHeaders: [{ name: "Content-Type", value: "text/html; charset=utf-8" }],
+        });
+      });
+      await session.send("Fetch.enable", { patterns: [{ urlPattern: destination, resourceType: "Document" }] });
+    }
     await context.route(/^https:\/\//, async (route) => {
       const url = new URL(route.request().url());
       if (url.origin === site) {
@@ -391,6 +414,7 @@ test("first entry credits only a consented, corroborated editorial publisher lin
         if (url.pathname === "/attribution.js") {
           if (failed) return route.abort();
           const response = await route.fetch({ url: base + url.pathname + url.search });
+          if (redirect && response.ok()) local.add(url.pathname);
           const script = await response.text();
           const approvalList = /var EDITORIAL_PLACEMENTS = \[[\s\S]*?\];/;
           assert.match(script, approvalList);
@@ -398,7 +422,9 @@ test("first entry credits only a consented, corroborated editorial publisher lin
             approvalList, `var EDITORIAL_PLACEMENTS = ${JSON.stringify(approvals)};`,
           ) });
         }
-        return route.fulfill({ response: await route.fetch({ url: base + url.pathname + url.search }) });
+        const response = await route.fetch({ url: base + url.pathname + url.search });
+        if (redirect && response.ok() && !route.request().isNavigationRequest()) local.add(url.pathname);
+        return route.fulfill({ response });
       }
       if (url.hostname === host) {
         return route.fulfill({ contentType: "text/html", headers: { "Referrer-Policy": referrerPolicy },
@@ -421,6 +447,18 @@ test("first entry credits only a consented, corroborated editorial publisher lin
         if (follow.startsWith("https://wrapper.example/")) await page.getByRole("link", { name: "Continue" }).click();
       }
       await page.waitForFunction(() => typeof window.egbeAttributionDecision === "function");
+      if (redirect) {
+        const [referrer, hops] = await page.evaluate(() => [
+          document.referrer, performance.getEntriesByType("navigation")[0].redirectCount,
+        ]);
+        assert.equal(referrer, `https://${host}/`);
+        assert.equal(hops, 1);
+        for (const path of [article + "/", "/attribution.js", "/consent.js", "/site-integrations.js"]) {
+          assert.ok(local.has(path), path);
+        }
+        assert.ok([...local].some(path => path.endsWith(".css")));
+        assert.equal(await entry(), null);
+      }
     }
     const accept = () => page.getByRole("button", { name: "Accept" }).click();
     const cookies = () => context.cookies("https://dashboard.egbe.ai");
@@ -471,6 +509,11 @@ test("first entry credits only a consented, corroborated editorial publisher lin
     const unverified = await journey(url, options);
     await unverified.land();
     await unverified.accept();
+    if (options.follow === `${site}/editorial-hop/`) {
+      const observed = await unverified.entry();
+      assert.equal(observed?.landing_path, article);
+      assert.equal(observed.egbe_ref, first.publisherHost);
+    }
     assert.equal((await unverified.entry())?.entry_signal, undefined);
     assert.doesNotMatch(unverified.page.url(), /egbe-editorial|should-not-be-saved/);
     await unverified.context.close();
@@ -1110,4 +1153,41 @@ test("blog pagination and topics have a working HTML-only path", async (t) => {
   await page.getByRole("link", { name: "AI Agents & Automation", exact: true }).click();
   await page.locator(".blog-card").first().click();
   await page.locator(".blog-prose").waitFor();
+});
+
+test("article recommendations work without scripts and count only consented events", async t => {
+  const path = "/blog/review-an-ai-marketing-experiment/";
+  const options = { timezoneId: "Europe/Lisbon", viewport: { width: 320, height: 640 } };
+  const { page: reader } = await openPage(t, { ...options, javaScriptEnabled: false });
+  await reader.goto(base + path);
+  await reader.locator(".blog-toc-mobile summary").click();
+  assert.ok(await reader.locator(".blog-toc-mobile a").first().isVisible());
+  const first = reader.locator(".reading-links a").first();
+  const destination = await first.getAttribute("href");
+  await first.focus();
+  await reader.keyboard.press("Enter");
+  await reader.waitForURL(base + destination);
+
+  for (const choice of ["Decline", "Accept"]) {
+    const { page } = await openPage(t, options);
+    await page.goto(base + path);
+    await page.getByRole("button", { name: choice }).click();
+    if (choice === "Accept") await page.waitForFunction(() => window.umami);
+    await page.evaluate(() => {
+      window.events = [];
+      window.umami = { track: (...args) => window.events.push(args) };
+      document.addEventListener("click", event => event.preventDefault());
+    });
+    const next = page.locator(".reading-links a").first();
+    await page.locator(".reading-links").scrollIntoViewIfNeeded();
+    if (choice === "Accept") await page.waitForFunction(() => window.events.length, null, { timeout: 5000 });
+    await next.click();
+    await page.locator(".practice-step a").click();
+    await page.locator(".blog-breadcrumbs a[href*='/topics/']").click();
+    await next.click();
+    assert.deepEqual(await page.evaluate(() => window.events), choice === "Decline" ? [] : [
+      ["blog_read_next_view"], ["blog_read_next_open"], ["blog_article_docs"],
+      ["blog_article_topic"], ["blog_read_next_open"],
+    ]);
+  }
 });

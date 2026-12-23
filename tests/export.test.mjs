@@ -122,3 +122,29 @@ test("catalog, topics and archive cover the same published articles as the sitem
     assert.equal(structuredData(html).find(item => item["@type"] === "BlogPosting").headline, card.title);
   }
 });
+
+test("article navigation uses published topics and distinct recommendations within the rollout", async () => {
+  const index = JSON.parse(await get("out/blog/search-index.json"));
+  const guides = new Map();
+  for (const card of index) {
+    const html = await get("out" + card.path + "index.html");
+    const nav = html.match(/<nav class="reading-links".*?<\/nav>/s);
+    if (!nav) continue;
+    const crumbs = structuredData(html).find(item => item["@type"] === "BreadcrumbList").itemListElement;
+    assert.equal(crumbs.length, 4);
+    assert.equal(crumbs[2].name, card.topic);
+    const topic = new URL(crumbs[2].item).pathname;
+    assert.ok(html.includes('href="' + topic + '"'));
+    assert.ok((await get("out" + topic + "index.html")).includes('href="' + card.path + '"'));
+    assert.equal(crumbs[3].item, site + card.path);
+    const next = [...nav[0].matchAll(/href="([^"]+)"/g)].map(match => match[1]);
+    assert.equal(next.length, 2);
+    assert.equal(new Set(next).size, 2);
+    assert.ok(!next.includes(card.path));
+    guides.set(card.path, next);
+  }
+  assert.ok(guides.has("/blog/review-an-ai-marketing-experiment/"));
+  for (const next of guides.values()) {
+    for (const path of next) assert.ok(guides.has(path), path);
+  }
+});
