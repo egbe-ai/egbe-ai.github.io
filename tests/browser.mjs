@@ -1194,6 +1194,15 @@ test("article recommendations work without scripts and count only consented even
 
 const trialPath = toolsPath + "free-trial-payback-calculator/";
 
+test("trial payback links the worked example to the reviewed code without JavaScript", async t => {
+  const { page } = await openPage(t, { javaScriptEnabled: false, viewport: { width: 320, height: 640 } });
+  await page.goto(base + trialPath);
+  const source = page.locator(".method").getByRole("link", { name: /calculation code and eight examples/ });
+  assert.ok(await source.isVisible());
+  assert.equal(await source.getAttribute("href"),
+    "https://github.com/egbe-ai/egbe-labs/tree/8c5274194ecf59f5a0b8610d4a20a8ac9cad7160/tools/free-trial-payback-calculator");
+});
+
 test("trial payback separates examples, first entry and consented interactions", async t => {
   const site = "https://egbe.ai";
   for (const landing of [trialPath, toolsPath, "direct", "decline"]) {
