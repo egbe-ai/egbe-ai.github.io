@@ -240,15 +240,15 @@ export function LandingContent() {
                 <div className={"plan-pitch"}>
                     <span className={"label"}>{"Pricing"}</span>
                     <h2><span className={"dim blk"}>{"Pay only for what you use."}</span><span className={"blk"}>{"Keep what you earn."}</span></h2>
-                    <p className={"plan-sub"}>{"Begin with $10 in Egbe credits. You decide what to run and how much to spend."}</p>
+                    <p className={"plan-sub"}>{"Start on Egbe credits, not your own money. You decide what to run and how much to spend."}</p>
                     <div className={"plan-rates"}>
                         <div><b>{"15%"}</b><span>{"on services you buy through Egbe"}</span></div>
                         <div className={"is-zero"}><b>{"0%"}</b><span>{"commission on your sales"}</span></div>
                     </div>
                 </div>
                 <div className={"plan-card"}>
-                    <span className={"label"}>{"To start"}</span>
-                    <div className={"plan-fig"}>{"$10"}<span>{"in Egbe credits"}</span></div>
+                    <span className={"label"}>{"We give you"}</span>
+                    <div className={"plan-fig"}>{"$10"}<span>{"in Egbe credits to start"}</span></div>
                     <p className={"plan-on"}>{"Spend them on"}</p>
                     <dl className={"plan-rows"}>
                         <div><dt>{"Ads"}</dt><dd>{"Meta, Reddit, LinkedIn, OpenAI, Google"}</dd></div>
