@@ -1,3 +1,6 @@
+import { directoryChoice } from "../content/blog/is-a-free-startup-directory-listing-worth-your-time";
+import { waitlistBatch } from "../content/blog/size-your-first-waitlist-invite-batch";
+import { storeKeywords } from "../content/blog/group-app-store-keywords-by-buyer-intent";
 import { planReview } from "../content/blog/how-to-review-ai-plan-changes";
 import { posterLocation } from "../content/blog/choose-a-qr-poster-location-for-an-app";
 import { reviewVersion } from "../content/blog/check-competitor-reviews-by-version";
@@ -34,7 +37,7 @@ export type Post = {
 };
 
 const previewDrafts = process.env.NODE_ENV === "development" || process.env.BLOG_PREVIEW_DRAFTS === "1";
-export const posts: readonly Post[] = [planReview, newsletterSwap, reviewVersion, posterLocation, referralLimit, newsletterQuote, creatorDemo, interviewSample, experimentReview, nextChannel, repeatCampaign, findCommunities, adsBudget, paymentSources, polsiaAlternatives, polsiaMigration, marketResearch, onePlan, byoa].filter((post) => post.publishedAt || previewDrafts);
+export const posts: readonly Post[] = [storeKeywords, waitlistBatch, directoryChoice, planReview, newsletterSwap, reviewVersion, posterLocation, referralLimit, newsletterQuote, creatorDemo, interviewSample, experimentReview, nextChannel, repeatCampaign, findCommunities, adsBudget, paymentSources, polsiaAlternatives, polsiaMigration, marketResearch, onePlan, byoa].filter((post) => post.publishedAt || previewDrafts);
 
 export function postPath(post: Pick<Post, "slug">) {
   return `/blog/${post.slug}/`;
