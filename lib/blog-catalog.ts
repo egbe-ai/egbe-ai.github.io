@@ -32,7 +32,7 @@ type Entry = {
   next: [string, string];
 };
 
-// Reviewed editorial links stay server-side until the article template can use them.
+// Keep editorial links out of the browser search index.
 const entries: Record<string, Entry> = {
   "group-app-store-keywords-by-buyer-intent": {
     topic: "growth-marketing", tags: ["GTM", "Marketing", "App stores"],
@@ -149,3 +149,34 @@ export const topics = Object.entries(subjects).map(([key, subject]) => ({
 export const pageCount = Math.ceil(cards.length / pageSize);
 export const tags = [...new Set(cards.flatMap(card => card.tags))].sort();
 export const formats = [...new Set(cards.map(card => card.format).filter(Boolean))].sort();
+
+// Only reviewed articles may introduce or receive new links. Use the approved
+// alternatives when a preferred destination is outside the current rollout.
+const alternatives: Record<string, [string, string]> = {
+  "referral-incentive-calculator": ["choose-a-creator-for-an-app-demo", "size-your-first-waitlist-invite-batch"],
+  "choose-a-creator-for-an-app-demo": ["referral-incentive-calculator", "review-an-ai-marketing-experiment"],
+  "recruit-customer-interview-participants": ["check-competitor-reviews-by-version", "size-your-first-waitlist-invite-batch"],
+  "review-an-ai-marketing-experiment": ["group-app-store-keywords-by-buyer-intent", "check-competitor-reviews-by-version"],
+  "check-competitor-reviews-by-version": ["recruit-customer-interview-participants", "group-app-store-keywords-by-buyer-intent"],
+  "choose-a-qr-poster-location-for-an-app": ["is-a-free-startup-directory-listing-worth-your-time", "choose-a-creator-for-an-app-demo"],
+  "group-app-store-keywords-by-buyer-intent": ["review-an-ai-marketing-experiment", "check-competitor-reviews-by-version"],
+  "size-your-first-waitlist-invite-batch": ["recruit-customer-interview-participants", "referral-incentive-calculator"],
+  "is-a-free-startup-directory-listing-worth-your-time": ["choose-a-qr-poster-location-for-an-app", "choose-a-creator-for-an-app-demo"],
+};
+
+export function readingGuide(slug: string) {
+  const fallback = alternatives[slug];
+  if (!fallback) return;
+  const entry = entries[slug];
+  const topic = topics.find(item => item.key === entry.topic);
+  if (!topic) throw new Error(`Missing topic for ${slug}`);
+  const candidates = [...new Set([...entry.next, ...fallback])];
+  const next = candidates.filter(key => key !== slug && Object.hasOwn(alternatives, key))
+    .slice(0, 2).map(key => {
+      const card = cards.find(card => card.path === postPath({ slug: key }));
+      if (!card) throw new Error(`Unpublished reading recommendation: ${key}`);
+      return card;
+    });
+  if (next.length !== 2) throw new Error(`Review reading recommendations for ${slug}`);
+  return { topic, tags: entry.tags, next };
+}

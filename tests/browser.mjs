@@ -1111,3 +1111,40 @@ test("blog pagination and topics have a working HTML-only path", async (t) => {
   await page.locator(".blog-card").first().click();
   await page.locator(".blog-prose").waitFor();
 });
+
+test("article recommendations work without scripts and count only consented events", async t => {
+  const path = "/blog/review-an-ai-marketing-experiment/";
+  const options = { timezoneId: "Europe/Lisbon", viewport: { width: 320, height: 640 } };
+  const { page: reader } = await openPage(t, { ...options, javaScriptEnabled: false });
+  await reader.goto(base + path);
+  await reader.locator(".blog-toc-mobile summary").click();
+  assert.ok(await reader.locator(".blog-toc-mobile a").first().isVisible());
+  const first = reader.locator(".reading-links a").first();
+  const destination = await first.getAttribute("href");
+  await first.focus();
+  await reader.keyboard.press("Enter");
+  await reader.waitForURL(base + destination);
+
+  for (const choice of ["Decline", "Accept"]) {
+    const { page } = await openPage(t, options);
+    await page.goto(base + path);
+    await page.getByRole("button", { name: choice }).click();
+    if (choice === "Accept") await page.waitForFunction(() => window.umami);
+    await page.evaluate(() => {
+      window.events = [];
+      window.umami = { track: (...args) => window.events.push(args) };
+      document.addEventListener("click", event => event.preventDefault());
+    });
+    const next = page.locator(".reading-links a").first();
+    await page.locator(".reading-links").scrollIntoViewIfNeeded();
+    if (choice === "Accept") await page.waitForFunction(() => window.events.length, null, { timeout: 5000 });
+    await next.click();
+    await page.locator(".practice-step a").click();
+    await page.locator(".blog-breadcrumbs a[href*='/topics/']").click();
+    await next.click();
+    assert.deepEqual(await page.evaluate(() => window.events), choice === "Decline" ? [] : [
+      ["blog_read_next_view"], ["blog_read_next_open"], ["blog_article_docs"],
+      ["blog_article_topic"], ["blog_read_next_open"],
+    ]);
+  }
+});
