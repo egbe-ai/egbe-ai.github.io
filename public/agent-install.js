@@ -53,10 +53,11 @@
     }
     document.querySelectorAll('.agent-rows').forEach(function (rows) {
         var inside = pop.contains(rows), status = document.getElementById(rows.getAttribute('data-status'));
-        function say(lead, rest) {
+        function say(lead, rest, failed) {
             var b = document.createElement('b');
             b.textContent = lead;
             status.replaceChildren(b, rest);
+            status.classList.toggle('is-plain', !!failed); // no "done" mark when nothing was copied
         }
         rows.addEventListener('click', function (e) {
             var row = e.target.closest('[data-agent], [data-copy-link]');
@@ -66,7 +67,7 @@
             var link = row.getAttribute('data-copy-link');
             if (link) {
                 copy(link, function () { say('Link copied.', ' Add it as a connector in your AI app.'); },
-                    function () { say(link, ' Add this link as a connector in your AI app.'); });
+                    function () { say(link, ' Add this link as a connector in your AI app.', true); });
                 return;
             }
             var name = row.getAttribute('data-agent');

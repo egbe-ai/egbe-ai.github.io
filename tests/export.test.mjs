@@ -31,7 +31,7 @@ test("original routes, promo redirect, public verification and assets survive ex
     for (const script of original.match(/<script\b[^>]*>[\s\S]*?<\/script>/g) ?? []) {
       assert.ok(page.includes(script), file);
     }
-    assert.ok(page.includes('href="/site-shell.css"'), file);
+    assert.ok(page.includes('href="/site-shell.css?v=2"'), file);
     assert.equal(page.match(/id="install-pop"/g)?.length, 1, file);
   }
   assert.match(await get("out/pricing/index.html"), /data-umami-event="pricing_page_nav_sign_up"/);

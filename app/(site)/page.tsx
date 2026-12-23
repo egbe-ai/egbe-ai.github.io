@@ -18,10 +18,12 @@ export const metadata = getMetadata({
 // First-screen test. A visitor sees version A (the agent list) or version B (a Dashboard sign-up
 // button before it), chosen once at random and kept in this browser. The choice is made and stored
 // only where trackers may run: the held tag below starts from /consent.js like the other trackers.
-// The inline script only reads an earlier choice, before the first screen is drawn.
+// The inline script only reads an earlier choice, before the first screen is drawn. Until the choice
+// is known the buttons stay hidden: /consent.js ends that at once where trackers will not run, the
+// held tag where they do, and the timer if neither script arrives.
 const readHeroVersion = `(function(){var d=document.documentElement,v=null;try{v=localStorage.getItem("egbe_hero_ab")}catch(e){}
 if(v==="a"||v==="b"){d.dataset.hero=v;d.dataset.heroTest="on";return}
-d.dataset.hero="pending";setTimeout(function(){if(d.dataset.hero==="pending")d.dataset.hero="a"},1500)})();`;
+d.dataset.hero="pending";setTimeout(function(){if(d.dataset.hero==="pending")d.dataset.hero="a"},3000)})();`;
 // A visitor who already saw the default first screen in this visit keeps it; the stored version
 // starts with the next visit, and only then counts in the test.
 const chooseHeroVersion = String.raw`<script type="text/plain" data-consent>
@@ -53,7 +55,7 @@ export default function Home() {
       <LandingContent />
       <ScanCard />
       <SiteFooter />
-      <Script src="/landing.js?v=2" strategy="afterInteractive" />
+      <Script src="/landing.js?v=3" strategy="afterInteractive" />
     </>
   );
 }

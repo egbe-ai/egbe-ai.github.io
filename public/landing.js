@@ -21,7 +21,9 @@ document.querySelectorAll('.connect').forEach(function (wrap) {
         showList(false);
         connect.focus({ preventScroll: true });
     });
-    list.addEventListener('click', function () { showList(false); });
+    // Choosing a row closes the list; focus goes back to the button, not nowhere.
+    list.addEventListener('click', function () { showList(false); connect.focus({ preventScroll: true }); });
+    wrap.addEventListener('focusout', function (e) { if (e.relatedTarget && !wrap.contains(e.relatedTarget)) showList(false); });
 });
 
 // First-screen test: every tracked control on the first screen and in the closing section reports the version the visitor
@@ -36,9 +38,17 @@ document.querySelectorAll('.connect').forEach(function (wrap) {
         sent = true;
         window.umami.track('hero_ab_exposure', { variant: version });
     }
-    addEventListener('egbe:hero-test', report);
-    report();
-    var timer = setInterval(function () { report(); if (sent || ++tries > 40) clearInterval(timer); }, 500);
+    // Umami can arrive long after the page: a visitor may answer the consent banner late. Watch for a
+    // minute from the load, and again from the moment the version is set.
+    var timer;
+    function watch() {
+        report();
+        tries = 0;
+        clearInterval(timer);
+        timer = setInterval(function () { report(); if (sent || ++tries > 120) clearInterval(timer); }, 500);
+    }
+    addEventListener('egbe:hero-test', watch);
+    watch();
 })();
 
 // free growth scan: the card shows once the visitor is past "How it works", on every visit until they

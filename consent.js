@@ -209,8 +209,11 @@
     function applyChoice() {
         if (settingsOnly) return;
         var allowed = attributionOnly ? savedChoice()?.choice === 'granted' : websiteTrackingAllowed();
-        if (allowed) runTrackers();
-        else if (running) location.reload(); // trackers already on this page can only stop with it
+        if (allowed) { runTrackers(); return; }
+        // The homepage first-screen test runs only with trackers; without them its buttons need not wait.
+        var root = document.documentElement;
+        if (root.dataset.hero === 'pending') root.dataset.hero = 'a';
+        if (running) location.reload(); // trackers already on this page can only stop with it
     }
 
     function showBanner(opener) {

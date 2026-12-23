@@ -331,6 +331,7 @@ body:has(#egbe-consent) .scan-card, .scan-card.at-footer:not(:focus-within) { di
 .connect-list[hidden] { display: none; }
 .connect-hint { min-height: 1.6em; text-wrap: balance; margin-top: 14px; font-size: 0.9375rem; font-weight: 500; color: var(--ink-2); }
 .connect-hint:not(:empty)::before { content: ""; width: 16px; height: 16px; display: inline-block; margin-right: 8px; vertical-align: -2px; background: var(--ok); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5 6.2 11.7 13 4.8'/%3E%3C/svg%3E") center / contain no-repeat; }
+.connect-hint.is-plain::before { display: none; }
 .connect-hint b { font-weight: inherit; color: var(--ink); }
 .connect-hint + .hero-free { margin-top: 6px; }
 .connect-hint + .works { margin-top: 6px; }
@@ -342,4 +343,10 @@ html[data-hero="pending"] .hero .actions, html[data-hero="pending"] .hero-free {
 @media (max-width: 640px) {
     .connect { display: flex; width: 100%; }
     .connect-list { right: 0; min-width: 0; }
+}
+
+/* Without scripts the agent list cannot open: both sections offer the sign-up button instead. */
+@media (scripting: none) {
+    .connect { display: none; }
+    html:not([data-hero="b"]) .hero .hero-b { display: inline-flex; }
 }

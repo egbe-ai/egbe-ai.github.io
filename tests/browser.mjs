@@ -701,7 +701,17 @@ test("the landing preserves the install flow, consent, attribution and Umami ide
   assert.equal(await page.locator("#connect-list").isVisible(), false);
   await closing.getByRole("menuitem", { name: /Claude Code/ }).click();
   await closing.locator(".connect-hint").filter({ hasText: "Message copied. Paste it into your AI agent." }).waitFor();
+  assert.ok(await closing.locator(".connect-open").evaluate(button => button === document.activeElement));
   assert.equal(await page.locator("#connect-hint").textContent(), "Message copied. Paste it into your AI agent.");
+  // Chosen from the keyboard, a row hands focus back to the button; tabbing past the list closes it.
+  await page.locator("#connect-open").press("Enter");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await page.locator("#connect-list").waitFor({ state: "hidden" });
+  assert.ok(await page.locator("#connect-open").evaluate(button => button === document.activeElement));
+  await page.locator("#connect-open").press("Enter");
+  await page.getByRole("link", { name: "No agent yet?" }).first().focus();
+  await page.locator("#connect-list").waitFor({ state: "hidden" });
 
   // The answer on connecting an agent opens the same list in a window.
   await page.locator("#faq details", { hasText: "How do I connect my agent?" }).evaluate((item) => { item.open = true; });
@@ -790,6 +800,32 @@ test("the install window opens within the viewport and returns focus to the invo
   await page.mouse.click(4, 4);
   await dialog.waitFor({ state: "hidden" });
   assert.ok(await secondary.evaluate(link => link === document.activeElement));
+});
+
+test("the first screen shows its buttons at once to visitors outside the first-screen test", async (t) => {
+  for (const decline of [false, true]) {
+    const { page } = await openPage(t, { timezoneId: "Europe/Berlin" });
+    await page.addInitScript((decline) => {
+      if (decline) localStorage.setItem("egbe_consent", JSON.stringify({ choice: "denied", at: Date.now() - 1000 }));
+      // Without the fallback timer, only /consent.js can end the wait.
+      const later = window.setTimeout;
+      window.setTimeout = (run, wait, ...rest) => wait === 3000 ? 0 : later(run, wait, ...rest);
+    }, decline);
+    await page.goto(base + "/");
+    await page.waitForFunction(() => document.documentElement.dataset.hero === "a");
+    assert.equal(await page.locator("#connect-open").isVisible(), true);
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.heroTest), undefined);
+    assert.equal(await page.evaluate(() => localStorage.getItem("egbe_hero_ab")), null);
+  }
+});
+
+test("without scripts both sections offer the sign-up button in place of the agent list", async (t) => {
+  const { page } = await openPage(t, { javaScriptEnabled: false });
+  await page.goto(base + "/");
+  for (const section of [".hero", ".closing"]) {
+    assert.equal(await page.locator(section).getByRole("link", { name: /Get \$10 in credits/ }).isVisible(), true);
+    assert.equal(await page.locator(section + " .connect").isVisible(), false);
+  }
 });
 
 test("when clipboard access fails, the install dialog selects the full message for manual copy", async (t) => {
