@@ -233,29 +233,25 @@ export function LandingContent() {
         </div>{"\n    "}
     </section>{"\n\n    "}
 
-    {/* Pricing: one card. What $0 gets you, then the two fees. Details live on /pricing/. */}
+    {/* Pricing: one card. The 15% and what it applies to, then 0% of sales. Details live on /pricing/. */}
     <section className={"section"} id={"pricing"}>
         <div className={"wrap"}>
             <div className={"head"}>
                 <span className={"label"}>{"Pricing"}</span>
-                <h2><span className={"dim blk"}>{"Free to start."}</span><span className={"blk"}>{"Pay when you use our services."}</span></h2>
+                <h2><span className={"dim blk"}>{"Pay only for what you use."}</span><span className={"blk"}>{"Keep what you earn."}</span></h2>
             </div>
             <div className={"plan"}>
                 <div className={"plan-main"}>
-                    <div className={"plan-fig"}>{"$0"}<span>{"to start"}</span></div>
-                    <ul className={"plan-list"}>
-                        <li>{"Playbooks to find customers"}</li>
-                        <li>{"Skills to run ads and outreach"}</li>
-                        <li>{"Loops that repeat what works"}</li>
-                        <li>{"Landing pages with hosting"}</li>
-                        <li>{"Signup and sales tracking"}</li>
-                        <li>{"Ready-to-use ad accounts"}</li>
-                    </ul>
+                    <div className={"plan-fig"}>{"15%"}<span>{"on services you buy through Egbe"}</span></div>
+                    <dl className={"plan-rows"}>
+                        <div><dt>{"Ads"}</dt><dd>{"Meta, Reddit, LinkedIn, OpenAI, Google"}</dd></div>
+                        <div><dt>{"Research"}</dt><dd>{"Web search, market and competitor data"}</dd></div>
+                        <div><dt>{"Outreach"}</dt><dd>{"Lead contacts, cold email campaigns"}</dd></div>
+                        <div><dt>{"Creative"}</dt><dd>{"AI images and videos"}</dd></div>
+                    </dl>
+                    <p className={"plan-free"}>{"Playbooks, skills and loops are free"}</p>
                 </div>
-                <div className={"plan-fees"}>
-                    <div className={"plan-fee"}><b>{"+15%"}</b><span>{"on ads, search and outreach you buy through Egbe"}</span></div>
-                    <div className={"plan-fee"}><b>{"0%"}</b><span>{"of your sales"}</span></div>
-                </div>
+                <div className={"plan-zero"}><b>{"0%"}</b><span>{"commission on your sales"}</span></div>
             </div>
             <div className={"actions"}>
                 <a href={"https://dashboard.egbe.ai/"} className={"btn btn-accent btn-lg"} data-umami-event={"pricing_get_credit"}>{"Get $10 to try it "}<span aria-hidden={"true"}>{"→"}</span></a>

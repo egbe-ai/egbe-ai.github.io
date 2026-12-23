@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#FFFFFF">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <title>Egbe pricing: free to start, 15% on what you buy</title>
-    <meta name="description" content="Egbe is free to start. You pay the service price plus 15% for the services you buy through Egbe, and Egbe takes 0% of your sales.">
+    <title>Egbe pricing: 15% on what you buy, 0% of your sales</title>
+    <meta name="description" content="Pay only for what you use: the service price plus 15% for ads, research and outreach you buy through Egbe. Egbe takes 0% commission on your sales.">
     <link rel="canonical" href="https://egbe.ai/pricing/">
     <meta name="robots" content="index, follow">
-    <meta property="og:title" content="Egbe pricing: free to start, 15% on what you buy">
-    <meta property="og:description" content="Egbe is free to start. You pay the service price plus 15% for the services you buy through Egbe, and Egbe takes 0% of your sales.">
+    <meta property="og:title" content="Egbe pricing: 15% on what you buy, 0% of your sales">
+    <meta property="og:description" content="Pay only for what you use: the service price plus 15% for ads, research and outreach you buy through Egbe. Egbe takes 0% commission on your sales.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://egbe.ai/pricing/">
     <meta property="og:site_name" content="Egbe">
@@ -19,8 +19,8 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Egbe pricing: free to start, 15% on what you buy">
-    <meta name="twitter:description" content="Egbe is free to start. You pay the service price plus 15% for the services you buy through Egbe, and Egbe takes 0% of your sales.">
+    <meta name="twitter:title" content="Egbe pricing: 15% on what you buy, 0% of your sales">
+    <meta name="twitter:description" content="Pay only for what you use: the service price plus 15% for ads, research and outreach you buy through Egbe. Egbe takes 0% commission on your sales.">
     <meta name="twitter:image" content="https://egbe.ai/og-image.png?v=20261209">
 
     <!-- Analytics tags stay inert until /consent.js below runs them: at once for most
@@ -92,7 +92,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
         /* Same system as the landing (/index.html): white page, cool greys, one periwinkle accent.
-           The page answers three things in order: what Egbe charges, what you get, what is paid. */
+           The page answers in order: what Egbe charges, on what, and what comes at no extra cost.
+           One spacing scale: 64 between sections, 24 heading to content, 16 between rows, 8 title to caption. */
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
         :root {
             --bg: #FFFFFF; --ink: #1B1C2E; --ink-2: #54566B; --ink-3: #686A82; --ghost: #85879E;
@@ -121,26 +122,26 @@
         h1 span { display: block; text-wrap: balance; }
         .dim { color: var(--ghost); }
 
-        .fees { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: clamp(2.25rem, 5vw, 3.5rem) 0; border-radius: 24px; box-shadow: 0 0 0 1.5px var(--accent), 0 30px 60px -36px rgba(82, 102, 235, 0.5); }
-        .fee { padding: clamp(22px, 3vw, 32px); }
-        .fee + .fee { border-left: 1px solid var(--line); }
-        .fee b { display: block; font-size: clamp(2.5rem, 5vw, 3.25rem); font-weight: 400; line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
-        .fee span { display: block; margin-top: 12px; font-size: 1rem; color: var(--ink-2); text-wrap: pretty; }
+        .fees { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 64px; }
+        .fee { padding: clamp(24px, 3vw, 32px); border-radius: 24px; box-shadow: 0 0 0 1.5px var(--accent); }
+        .fee.zero { background: rgba(82, 102, 235, 0.08); box-shadow: none; }
+        .fee b { display: block; font-size: clamp(2.75rem, 6vw, 3.5rem); font-weight: 400; line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+        .fee.zero b { color: var(--accent); }
+        .fee span { display: block; margin-top: 8px; color: var(--ink-2); text-wrap: pretty; }
+        .fee.zero span { color: var(--ink); }
 
+        section { margin-top: 64px; }
         h2 { font-size: clamp(1.375rem, 3vw, 1.625rem); font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; }
-        section + section { margin-top: clamp(2.5rem, 6vw, 3.5rem); }
         .lead { margin-top: 8px; color: var(--ink-2); }
-        .list { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; margin-top: 20px; }
+        .rows { margin-top: 24px; border-top: 1px solid var(--line-2); }
+        .rows div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+        .rows dt { font-weight: 500; }
+        .rows dd { color: var(--ink-2); }
+        .list { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 24px; margin-top: 24px; }
         .list li { display: flex; gap: 10px; line-height: 1.4; }
         .list li::before { content: ''; flex-shrink: 0; width: 16px; height: 16px; margin-top: 0.2em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235266EB' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5 6.2 11.7 13 4.8'/%3E%3C/svg%3E") center / contain no-repeat; }
-        .list.paid li::before { width: 6px; height: 6px; margin: 0.5em 5px 0; border-radius: 50%; background: var(--accent); }
 
-        dl { margin-top: 20px; border-top: 1px solid var(--line-2); }
-        dl div { padding: 18px 0; border-bottom: 1px solid var(--line); }
-        dt { font-weight: 500; }
-        dd { margin-top: 4px; color: var(--ink-2); }
-
-        .cta { margin-top: clamp(2.5rem, 6vw, 3.5rem); text-align: center; }
+        .cta { margin-top: 64px; text-align: center; }
         .cta p { margin-top: 24px; font-size: 1rem; }
         .link { color: var(--ink); text-underline-offset: 4px; text-decoration-color: var(--line-2); }
         .link:hover { text-decoration-color: var(--ink); }
@@ -151,9 +152,13 @@
         footer a { color: var(--ink-2); text-decoration: none; }
         footer a:hover { color: var(--ink); }
 
+        @media (max-width: 760px) {
+            .list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
         @media (max-width: 640px) {
             .fees, .list { grid-template-columns: 1fr; }
-            .fee + .fee { border-left: 0; border-top: 1px solid var(--line); }
+            .fees, section, .cta { margin-top: 48px; }
+            .rows div { grid-template-columns: 1fr; gap: 4px; }
             .cta .btn { width: 100%; }
         }
     </style>
@@ -169,54 +174,48 @@
     <main>
         <div class="head">
             <span class="label">Pricing</span>
-            <h1><span class="dim">Free to start.</span><span>Pay when you use our services.</span></h1>
+            <h1><span class="dim">Pay only for what you use.</span><span>Keep what you earn.</span></h1>
         </div>
 
         <div class="fees">
-            <div class="fee"><b>+15%</b><span>on services you buy through Egbe</span></div>
-            <div class="fee"><b>0%</b><span>of your sales</span></div>
-            <div class="fee"><b>$1</b><span>a month to keep a business online</span></div>
+            <div class="fee"><b>15%</b><span>on services you buy through Egbe</span></div>
+            <div class="fee zero"><b>0%</b><span>commission on your sales</span></div>
         </div>
-
-        <section>
-            <h2>Everything you get</h2>
-            <ul class="list">
-                <li>Playbooks to find customers</li>
-                <li>Skills to run ads and outreach</li>
-                <li>Loops that repeat what works</li>
-                <li>Landing pages with hosting</li>
-                <li>Signup and sales tracking</li>
-                <li>Ready-to-use ad accounts</li>
-                <li>Weekly updates</li>
-                <li>Your egbe.app address</li>
-                <li>Database for your product</li>
-                <li>Customer sign-in</li>
-                <li>Checkout and subscriptions</li>
-                <li>Business mailbox</li>
-            </ul>
-        </section>
 
         <section>
             <h2>Services you can buy through Egbe</h2>
             <p class="lead">You pay the service price plus 15%. Your agent asks before it spends.</p>
-            <ul class="list paid">
-                <li>Meta, Reddit, LinkedIn and OpenAI ads</li>
-                <li>Google ads, on approval</li>
-                <li>Web search and market data</li>
-                <li>Lead contacts</li>
-                <li>Email campaigns</li>
-                <li>AI images and videos</li>
-                <li>AI features in your product</li>
+            <dl class="rows">
+                <div><dt>Ads</dt><dd>Meta, Reddit, LinkedIn and OpenAI ads. Google ads, on approval.</dd></div>
+                <div><dt>Search and research</dt><dd>Web search, local business search, market and competitor data.</dd></div>
+                <div><dt>Lead search</dt><dd>Contacts of people and companies to reach.</dd></div>
+                <div><dt>Email outreach</dt><dd>Cold email campaigns and address checks.</dd></div>
+                <div><dt>AI requests</dt><dd>Text, images and videos.</dd></div>
+            </dl>
+        </section>
+
+        <section>
+            <h2>Included at no extra cost</h2>
+            <ul class="list">
+                <li>Playbooks</li>
+                <li>Skills</li>
+                <li>Loops</li>
+                <li>Weekly updates</li>
+                <li>Landing pages with hosting</li>
+                <li>Your egbe.app address</li>
+                <li>Business mailbox</li>
+                <li>Signup and sales tracking</li>
+                <li>Ready-to-use ad accounts</li>
             </ul>
         </section>
 
         <section>
             <h2>Questions</h2>
-            <dl>
-                <div><dt>How does the $10 credit work?</dt><dd>You get it once, with your first business. It's valid for 30 days.</dd></div>
+            <dl class="rows">
+                <div><dt>How do I get the $10 credit?</dt><dd>Sign up and create your first business. The credit is valid for 30 days.</dd></div>
                 <div><dt>Do I pay for my AI agent here?</dt><dd>No. Your Claude or Codex subscription stays with its provider.</dd></div>
-                <div><dt>What if I don't use any paid services?</dt><dd>You pay $1 a month to keep your business online.</dd></div>
                 <div><dt>What happens when my Wallet is empty?</dt><dd>Your business pauses until you top up.</dd></div>
+                <div><dt>What if I stop using Egbe?</dt><dd>After 30 days without spending, $1 a day is taken from your balance until it reaches zero. We email you a week before and a day before.</dd></div>
                 <div><dt>Do you really take 0% of my sales?</dt><dd>Yes. Payment processing fees and taxes still apply.</dd></div>
             </dl>
         </section>
