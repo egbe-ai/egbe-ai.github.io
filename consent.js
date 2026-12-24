@@ -187,8 +187,8 @@
             localStorage.removeItem('egbe_first_touch');
             localStorage.removeItem('egbe_hero_ab'); // the homepage first-screen test
         } catch (e) {}
-        // attribution.js keeps these cookies shared across egbe.ai subdomains.
-        ['egbe_first_touch', 'egbe_first_public_entry'].forEach(function (name) {
+        // attribution.js and the homepage first-screen test keep these cookies shared across egbe.ai subdomains.
+        ['egbe_first_touch', 'egbe_first_public_entry', 'egbe_hero_ab'].forEach(function (name) {
             document.cookie = name + '=; Max-Age=0; path=/';
             document.cookie = name + '=; Max-Age=0; path=/; domain=.egbe.ai';
         });

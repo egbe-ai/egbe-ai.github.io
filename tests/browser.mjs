@@ -892,6 +892,57 @@ test("when clipboard access fails, the install dialog selects the full message f
   await page.locator("#connect-hint").filter({ hasText: "https://egbe.dev/mcp Add this link as a connector in your AI app." }).waitFor();
 });
 
+test("the shown first-screen version reaches Dashboard as a cookie only for views that count", async (t) => {
+  const day = 24 * 60 * 60;
+  async function visitor(timezoneId, random) {
+    const context = await browser.newContext({ timezoneId });
+    t.after(() => context.close());
+    await context.route(/^https:\/\//, async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin === "https://egbe.ai") return route.fulfill({ response: await route.fetch({ url: base + url.pathname + url.search }) });
+      const body = url.hostname === "analytics.hz.egbe.dev" && url.pathname === "/script.js" ? "window.umami={track:function(){},identify:function(){}}" : "";
+      return route.fulfill({ contentType: "text/javascript", body });
+    });
+    const page = await context.newPage();
+    await page.addInitScript((value) => { Math.random = () => value; }, random);
+    const cookie = async () => (await context.cookies("https://dashboard.egbe.ai/")).find(({ name }) => name === "egbe_hero_ab");
+    return { page, cookie };
+  }
+
+  // Where consent is assumed, the first view already counts: Dashboard sees the version for 180 days.
+  const assumed = await visitor("America/New_York", 0.9);
+  await assumed.page.goto("https://egbe.ai/");
+  await assumed.page.waitForFunction(() => document.documentElement.dataset.heroTest === "on");
+  const shared = await assumed.cookie();
+  assert.deepEqual([shared.value, shared.domain, shared.path, shared.sameSite, shared.secure, shared.httpOnly], ["b", ".egbe.ai", "/", "Lax", true, false]);
+  assert.ok(Math.abs(shared.expires - Date.now() / 1000 - 180 * day) < 60);
+
+  // A visitor who answers the banner after seeing the default screen is not in the test in this visit.
+  const asked = await visitor("Europe/Berlin", 0.9);
+  await asked.page.goto("https://egbe.ai/");
+  await asked.page.getByRole("button", { name: "Accept" }).click();
+  await asked.page.waitForFunction(() => localStorage.getItem("egbe_hero_ab") === "b");
+  assert.equal(await asked.page.evaluate(() => document.documentElement.dataset.heroTest), undefined);
+  assert.equal(await asked.cookie(), undefined);
+  // The next view shows the stored version and shares it, for no longer than the consent choice lasts.
+  const grantedAt = Date.now() - 170 * day * 1000;
+  await asked.page.evaluate((at) => {
+    for (const storage of [localStorage, sessionStorage]) {
+      if (storage.getItem("egbe_consent")) storage.setItem("egbe_consent", JSON.stringify({ choice: "granted", at }));
+    }
+  }, grantedAt);
+  await asked.page.context().addCookies([{ name: "egbe_attribution_consent", value: "granted." + grantedAt, domain: ".egbe.ai", path: "/", secure: true, sameSite: "Lax" }]);
+  await asked.page.reload();
+  await asked.page.waitForFunction(() => document.cookie.includes("egbe_hero_ab=b"));
+  const left = (await asked.cookie()).expires - Date.now() / 1000;
+  assert.ok(left > 9 * day && left < 10 * day + 60, String(left));
+  // Withdrawing consent removes it.
+  await asked.page.getByRole("link", { name: "Cookie settings" }).click();
+  await Promise.all([asked.page.waitForEvent("load"), asked.page.getByRole("button", { name: "Decline" }).click()]);
+  assert.equal(await asked.cookie(), undefined);
+  assert.equal(await asked.page.evaluate(() => localStorage.getItem("egbe_hero_ab")), null);
+});
+
 test("the first-screen test keeps one version per browser and reports it only where trackers run", async (t) => {
   for (const [random, version] of [[0.9, "b"], [0.1, "a"]]) {
     const { page } = await openPage(t, { timezoneId: "America/New_York" });
@@ -901,6 +952,7 @@ test("the first-screen test keeps one version per browser and reports it only wh
     await page.goto(base + "/");
     await page.waitForFunction((expected) => document.documentElement.dataset.hero === expected && document.documentElement.dataset.heroTest === "on", version);
     assert.equal(await page.evaluate(() => localStorage.getItem("egbe_hero_ab")), version);
+    assert.ok(!(await page.evaluate(() => document.cookie)).includes("egbe_hero_ab")); // the cookie is for egbe.ai only
     const credits = page.locator(".hero").getByRole("link", { name: /Get \$10 in credits/ });
     assert.equal(await page.locator(".closing").getByRole("link", { name: /Get \$10 in credits/ }).isVisible(), true);
     assert.equal(await credits.isVisible(), version === "b");

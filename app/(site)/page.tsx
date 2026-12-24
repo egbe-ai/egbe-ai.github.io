@@ -36,10 +36,16 @@ if(off){d.dataset.hero="a";return}
 d.dataset.hero="pending";setTimeout(function(){if(d.dataset.hero==="pending")d.dataset.hero="a"},3000)})();`;
 // A visitor who already saw the default first screen in this visit keeps it; the stored version
 // starts with the next visit, and only then counts in the test.
+// Each view that counts also keeps the shown version in a cookie shared with egbe.ai subdomains, so
+// the Dashboard can record it with a new account (claw-swarm dashboard/lib/attribution.ts). Like the
+// first-touch cookie it never outlives the consent choice that allowed it, and /consent.js removes it.
 const chooseHeroVersion = String.raw`<script type="text/plain" data-consent>
 (function(){try{var d=document.documentElement,k="egbe_hero_ab",v=localStorage.getItem(k);
 if(v!=="a"&&v!=="b"){v=Math.random()<0.5?"a":"b";localStorage.setItem(k,v);if(d.dataset.hero!=="pending")return}
-d.dataset.hero=v;d.dataset.heroTest="on";window.dispatchEvent(new Event("egbe:hero-test"))}catch(e){}})();
+d.dataset.hero=v;d.dataset.heroTest="on";
+try{var at=window.egbeAttributionConsentTime&&window.egbeAttributionConsentTime(),left=Math.floor((${consentKeepFor}-(at?Date.now()-at:0))/1000);
+if(left>0&&location.protocol==="https:"&&/(^|\.)egbe\.ai$/.test(location.hostname))document.cookie=k+"="+v+"; Domain=.egbe.ai; Path=/; Max-Age="+left+"; SameSite=Lax; Secure"}catch(e){}
+window.dispatchEvent(new Event("egbe:hero-test"))}catch(e){}})();
 </script>`;
 
 function HeroTest() {
