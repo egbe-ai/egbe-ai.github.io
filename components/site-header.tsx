@@ -49,7 +49,12 @@ function Solutions({ current }: { current: boolean }) {
           ))}
         </div>
         <div className="egbe-actions">
-          <InstallButton>Connect your agent <span aria-hidden="true">→</span></InstallButton>
+          <InstallButton>
+            <span className="egbe-faces" aria-hidden="true">
+              <svg><use href="#i-claude" /></svg><svg><use href="#i-codex" /></svg><svg><use href="#i-gemini" /></svg>
+            </span>
+            Connect your agent
+          </InstallButton>
         </div>
       </div>
     </details>

@@ -29,7 +29,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <AgentInstall />
         <Script src="/site-header.js" strategy="afterInteractive" />
         <Script src="/site-footer.js" strategy="afterInteractive" />
-        <Script src="/agent-install.js" strategy="afterInteractive" />
+        <Script src="/agent-install.js?v=3" strategy="afterInteractive" />
       </body>
     </html>
   );

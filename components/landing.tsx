@@ -1,4 +1,28 @@
-import { InstallButton } from "./install-button";
+import { AgentRows } from "./agent-install";
+
+// The two ways to start, on the first screen and again in the closing section. First-screen test:
+// on the first screen version A shows the agent list alone and version B adds the Dashboard sign-up
+// button before it; <html data-hero> picks one (see HeroTest in app/(site)/page.tsx). The closing
+// section shows both to everyone. public/landing.js opens the list, public/agent-install.js runs it.
+function StartActions({ place }: { place: "hero" | "closing" }) {
+  const hero = place === "hero";
+  const list = hero ? "connect-list" : "connect-list-closing", hint = hero ? "connect-hint" : "connect-hint-closing";
+  return (
+    <>
+      <div className="actions">
+        <a href="https://dashboard.egbe.ai/" className={"btn btn-accent btn-lg" + (hero ? " hero-b" : "")} data-umami-event={place + "_get_credits"}>Get $10 in credits <span aria-hidden="true">→</span></a>
+        {/* One message for any agent; docs.egbe.ai/start/connect-agent.md holds each agent's steps (claw-swarm public-docs). */}
+        <div className="connect">
+          <button type="button" className={"btn btn-lg connect-open" + (hero ? "" : " is-line")} id={hero ? "connect-open" : undefined} aria-haspopup="menu" aria-expanded="false" aria-controls={list} data-umami-event={place + "_install_with_agent"}><span className="faces" aria-hidden="true"><svg><use href="#i-claude" /></svg><svg><use href="#i-codex" /></svg><svg><use href="#i-gemini" /></svg></span>Connect your agent<svg className="connect-caret" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path fill="currentColor" d="M1 3h8L5 8z" /></svg></button>
+          <div className="connect-list agent-rows" id={list} role="menu" aria-label="Choose your agent" data-status={hint} hidden>
+            <AgentRows place={place} />
+          </div>
+        </div>
+      </div>
+      <p className="connect-hint" id={hint} role="status" aria-live="polite"></p>
+    </>
+  );
+}
 
 export function LandingContent() {
   return (
@@ -8,17 +32,11 @@ export function LandingContent() {
          rising behind it. */}{"\n    "}
     <section className={"hero panel"}>{"\n        "}
         <div className={"wrap"}>{"\n            "}
-            <h1><span className={"dim blk"}>{"Give your AI agent the tools"}</span><span className={"blk"}>{"to find customers on autopilot."}</span></h1>{"\n            "}
-            <p className={"lede"}><strong>{"Tested playbooks, ready ad accounts and research tools in one toolkit."}</strong></p>{"\n            "}
-            <div className={"actions"}>{"\n                "}
-                {/* One message for any agent; docs.egbe.ai/start/connect-agent.md holds each agent's steps (claw-swarm public-docs). */}{"\n                "}
-                <div className={"install-wrap"}>{"\n                    "}
-                    <button type={"button"} className={"btn btn-accent btn-lg"} id={"install-open"} aria-expanded={"false"} aria-controls={"install-pop"} data-umami-event={"hero_install_with_agent"}><span className={"faces"} aria-hidden={"true"}><svg><use href={"#i-claude"} /></svg><svg><use href={"#i-codex"} /></svg><svg><use href={"#i-gemini"} /></svg></span>{"Install with your agent"}</button>{"\n                "}
-                </div>{"\n                "}
-                <a href={"https://calendly.com/azamat-khalilov-egbe/30min"} className={"btn btn-line btn-lg"} target={"_blank"} rel={"noopener"} data-umami-event={"hero_book_demo"}>{"Book a demo"}</a>{"\n            "}
-            </div>{"\n            "}
-            {/* Under the buttons, one line: what it costs to start, and a way in for visitors who have no agent yet. */}{"\n            "}
-            <p className={"hero-free"}><svg width={"16"} height={"16"} viewBox={"0 0 16 16"} fill={"none"} stroke={"currentColor"} strokeWidth={"2"} strokeLinecap={"round"} strokeLinejoin={"round"} aria-hidden={"true"}><path d={"M3 8.5 6.2 11.7 13 4.8"} /></svg>{"Free to start, pay as you go"}<span aria-hidden={"true"}>{"·"}</span><a href={"#no-agent"} data-umami-event={"hero_no_agent"}>{"No agent yet?"}</a></p>{"\n\n            "}
+            <h1><span className="dim blk">Find customers on autopilot</span><span className="blk">with the AI agent you already use.</span></h1>
+            <p className="lede"><span className="lede-lead">Egbe equips your agent with marketing playbooks, ad accounts, and tools</span>{" "}to research your market, launch ads, and reach potential customers.</p>
+            <StartActions place="hero" />
+            {/* Under the buttons, one line: what it costs to start, a way in for visitors who have no agent yet, and the demo. */}
+            <p className="hero-free"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8.5 6.2 11.7 13 4.8" /></svg>Free to start, pay as you go<span aria-hidden="true">·</span><a href="#no-agent" data-umami-event="hero_no_agent">No agent yet?</a><span aria-hidden="true">·</span><a href="https://calendly.com/azamat-khalilov-egbe/30min" target="_blank" rel="noopener" data-umami-event="hero_book_demo">Book a demo</a></p>{"\n\n            "}
 
             <div className={"stage"}>{"\n                "}
                 <div className={"scene"} aria-hidden={"true"}><div className={"sun"}></div><div className={"ridges"}><svg viewBox={"0 0 1440 400"} preserveAspectRatio={"xMidYMin slice"}><path className={"r1"} d={"M0,400 L0,150 L120,112 L250,166 L380,72 L500,136 L636,36 L724,118 L812,30 L940,104 L1070,62 L1200,140 L1320,88 L1440,120 L1440,400 Z"} /><path className={"r2"} d={"M0,400 L0,214 L150,180 L300,226 L440,150 L580,210 L700,170 L860,232 L1000,160 L1140,218 L1300,176 L1440,206 L1440,400 Z"} /><path className={"r3"} d={"M0,400 L0,268 L220,244 L440,272 L660,236 L880,266 L1100,240 L1320,268 L1440,252 L1440,400 Z"} /></svg></div></div>{"\n            "}
@@ -219,7 +237,7 @@ export function LandingContent() {
                 <div className={"plan-zero"}><b>{"0%"}</b><span>{"commission on your sales"}</span></div>
             </div>
             <div className={"actions"}>
-                <a href={"https://dashboard.egbe.ai/"} className={"btn btn-accent btn-lg"} data-umami-event={"pricing_get_credit"}>{"Get $10 to try it "}<span aria-hidden={"true"}>{"→"}</span></a>
+                <a href={"https://dashboard.egbe.ai/"} className={"btn btn-accent btn-lg"} data-umami-event={"pricing_get_credit"}>{"Get $10 in credits "}<span aria-hidden={"true"}>{"→"}</span></a>
                 <a className={"link plan-more"} href={"/pricing/"} data-umami-event={"pricing_details"}>{"Pricing details"}</a>
             </div>
         </div>
@@ -283,7 +301,7 @@ export function LandingContent() {
 </details>{"\n"}
 <details>{"\n    "}
     <summary>{"How do I connect my agent?"}</summary>{"\n    "}
-    <p>{"Choose "}<a href={"#top"} data-install-open={""}>{"Install with your agent"}</a>{", copy the message and send it to your agent. Follow its sign-in instructions. Browser sign-in can create your Egbe account. For details by agent, see "}<a href={"https://docs.egbe.ai/start/connect-agent/"} target={"_blank"} rel={"noopener"}>{"how to connect"}</a>{"."}</p>{"\n"}
+    <p>{"Choose "}<a href={"#top"} data-install-open={""}>{"Connect your agent"}</a>{", pick your agent and paste the copied message into it. Follow its sign-in instructions. Browser sign-in can create your Egbe account. For details by agent, see "}<a href={"https://docs.egbe.ai/start/connect-agent/"} target={"_blank"} rel={"noopener"}>{"how to connect"}</a>{"."}</p>{"\n"}
 </details>{"\n"}
 <details>{"\n    "}
     <summary>{"Do I need to be a marketer?"}</summary>{"\n    "}
@@ -301,11 +319,8 @@ export function LandingContent() {
     <section className={"closing panel"}>{"\n        "}
         <div className={"wrap"}>{"\n            "}
             <h2><span className={"dim blk"}>{"Hand over one step"}</span><span className={"blk"}>{"or the whole cycle."}</span></h2>{"\n            "}
-            <p className={"closing-sub"}>{"Install Egbe in your agent and ask it where your next customers are."}</p>{"\n            "}
-            <div className={"actions"}>{"\n                "}
-                <InstallButton className="btn btn-accent btn-lg" event="closing_install_with_agent">Install with your agent</InstallButton>{"\n                "}
-                <a href={"https://calendly.com/azamat-khalilov-egbe/30min"} className={"btn btn-line btn-lg"} target={"_blank"} rel={"noopener"} data-umami-event={"closing_book_demo"}>{"Book a demo"}</a>{"\n            "}
-            </div>{"\n            "}
+            <p className={"closing-sub"}>{"Connect Egbe to your agent and ask it where your next customers are."}</p>{"\n            "}
+            <StartActions place="closing" />
             <p className={"works"}>{"Works with any AI agent, like "}<b>{"Claude Code"}</b>{", "}<b>{"Codex"}</b>{", "}<b>{"OpenCode"}</b>{", "}<b>{"Hermes"}</b>{", "}<b>{"OpenClaw"}</b>{" and "}<b>{"Devin"}</b></p>{"\n        "}
         </div>{"\n    "}
     </section>{"\n    "}

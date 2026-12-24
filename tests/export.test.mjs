@@ -31,7 +31,7 @@ test("original routes, promo redirect, public verification and assets survive ex
     for (const script of original.match(/<script\b[^>]*>[\s\S]*?<\/script>/g) ?? []) {
       assert.ok(page.includes(script), file);
     }
-    assert.ok(page.includes('href="/site-shell.css"'), file);
+    assert.ok(page.includes('href="/site-shell.css?v=2"'), file);
     assert.equal(page.match(/id="install-pop"/g)?.length, 1, file);
   }
   assert.match(await get("out/pricing/index.html"), /data-umami-event="pricing_page_nav_sign_up"/);
@@ -109,15 +109,18 @@ test("every page exports one shared footer with crawlable links to all solutions
 
 test("landing stays HTML-first and only consent-eligible tracker tags are emitted", async () => {
   const home = await get("out/index.html");
-  assert.match(home, /<h1>.*Give your AI agent the tools.*to find customers on autopilot\.<\/span><\/h1>/);
+  assert.match(home, /<h1>.*Find customers on autopilot.*with the AI agent you already use\.<\/span><\/h1>/);
   assert.match(home, /<link rel="canonical" href="https:\/\/egbe\.ai\/"\/>/);
   for (const label of ["Primary", "Footer"]) {
     const nav = home.match(new RegExp(`<nav[^>]*aria-label="${label}"[^>]*>([\\s\\S]*?)<\\/nav>`))?.[1];
     assert.match(nav ?? "", /href="\/blog\/"[^>]*>Blog<\/a>/, label);
   }
   assert.match(home, /data-umami-event="hero_install_with_agent"/);
+  // Both versions of the first-screen test are in the markup; without JavaScript version A shows.
+  assert.match(home, /class="[^"]*\bhero-b\b[^"]*"[^>]*data-umami-event="hero_get_credits"/);
+  assert.match(home, /data-umami-event="hero_book_demo"/);
   assert.match(home, /href="https:\/\/calendly\.com\/azamat-khalilov-egbe\/30min"/);
-  assert.equal((home.match(/<script\b[^>]*type="text\/plain"[^>]*data-consent/g) ?? []).length, 6);
+  assert.equal((home.match(/<script\b[^>]*type="text\/plain"[^>]*data-consent/g) ?? []).length, 7);
   assert.equal(structuredData(home).find((data) => data["@type"] === "Organization").name, "Egbe");
 });
 

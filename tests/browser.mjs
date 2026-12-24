@@ -667,19 +667,73 @@ test("the landing preserves the install flow, consent, attribution and Umami ide
   assert.equal(await page.evaluate(() => localStorage.getItem("egbe_vid")), null);
   assert.deepEqual(trackers(), []);
 
-  const install = page.getByRole("button", { name: "Install with your agent" }).first();
+  // Declined: the first screen stays on version A and nothing about the test is stored.
+  await page.waitForFunction(() => document.documentElement.dataset.hero === "a");
+  assert.equal(await page.evaluate(() => localStorage.getItem("egbe_hero_ab")), null);
+  assert.equal(await page.locator(".hero").getByRole("link", { name: /Get \$10 in credits/ }).isVisible(), false);
+  await page.locator("#connect-open").click();
+  await page.getByRole("menuitem", { name: /Codex/ }).click();
+  await page.locator("#connect-hint").filter({ hasText: "Message copied. Paste it into your AI agent." }).waitFor();
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /docs\.egbe\.ai\/start\/connect-agent\.md/);
+  assert.equal(await page.locator("#connect-list").isVisible(), false);
+  await page.locator("#connect-open").click();
+  await page.getByRole("menuitem", { name: /OpenClaw/ }).click();
+  await page.locator("#connect-hint").filter({ hasText: "Message copied. For chat-only OpenClaw, get a connection code in Egbe Dashboard." }).waitFor();
+  // Any other agent gets the same message; an AI app gets the connector address; the guides stay a link.
+  const message = await page.evaluate(() => navigator.clipboard.readText());
+  await page.locator("#connect-open").click();
+  await page.getByRole("menuitem", { name: /Any other AI app/ }).click();
+  await page.locator("#connect-hint").filter({ hasText: "Link copied. Add it as a connector in your AI app." }).waitFor();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "https://egbe.dev/mcp");
+  await page.locator("#connect-open").click();
+  assert.equal(await page.getByRole("menuitem", { name: "All setup guides" }).getAttribute("href"), "https://docs.egbe.ai/start/connect-agent/");
+  const claude = new URL(await page.getByRole("menuitem", { name: "Claude Open", exact: true }).getAttribute("href"));
+  assert.equal(claude.origin + claude.pathname, "https://claude.ai/customize/connectors");
+  assert.deepEqual([...claude.searchParams], [["modal", "add-custom-connector"], ["connectorName", "Egbe"], ["connectorUrl", "https://egbe.dev/mcp"]]);
+  await page.getByRole("menuitem", { name: /Any other AI agent/ }).click();
+  await page.locator("#connect-hint").filter({ hasText: "Message copied. Paste it into your AI agent." }).waitFor();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), message);
+
+  // The closing section offers both ways to start, whatever the version, with its own list.
+  const closing = page.locator(".closing");
+  assert.equal(await closing.getByRole("link", { name: /Get \$10 in credits/ }).isVisible(), true);
+  await closing.getByRole("button", { name: "Connect your agent" }).click();
+  assert.equal(await page.locator("#connect-list").isVisible(), false);
+  await closing.getByRole("menuitem", { name: /Claude Code/ }).click();
+  await closing.locator(".connect-hint").filter({ hasText: "Message copied. Paste it into your AI agent." }).waitFor();
+  assert.ok(await closing.locator(".connect-open").evaluate(button => button === document.activeElement));
+  assert.equal(await page.locator("#connect-hint").textContent(), "Message copied. Paste it into your AI agent.");
+  // Chosen from the keyboard, a row hands focus back to the button; tabbing past the list closes it.
+  await page.locator("#connect-open").press("Enter");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab"); // past "Claude", which opens claude.ai in a new tab
+  assert.ok(await page.locator('#connect-list [data-agent="Claude Code"]').evaluate(row => row === document.activeElement));
+  await page.keyboard.press("Enter");
+  await page.locator("#connect-list").waitFor({ state: "hidden" });
+  assert.ok(await page.locator("#connect-open").evaluate(button => button === document.activeElement));
+  await page.locator("#connect-open").press("Enter");
+  await page.getByRole("link", { name: "No agent yet?" }).first().focus();
+  await page.locator("#connect-list").waitFor({ state: "hidden" });
+
+  // The answer on connecting an agent opens the same list in a window.
+  await page.locator("#faq details", { hasText: "How do I connect my agent?" }).evaluate((item) => { item.open = true; });
+  const install = page.getByRole("link", { name: "Connect your agent", exact: true });
   await install.click();
-  const dialog = page.getByRole("dialog", { name: "Give your agent Egbe" });
-  await dialog.getByRole("button", { name: "Copy message" }).click();
-  await dialog.getByRole("button", { name: "Copied" }).waitFor();
+  const dialog = page.getByRole("dialog", { name: "Connect your agent" });
+  await page.evaluate(() => navigator.clipboard.writeText(""));
+  await dialog.getByRole("menuitem", { name: /Claude Code/ }).click();
+  await dialog.getByRole("status").filter({ hasText: "Message copied. Paste it into your AI agent." }).waitFor();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   assert.match(copied, /docs\.egbe\.ai\/start\/connect-agent\.md/);
-  await dialog.getByRole("button", { name: "OpenClaw" }).click();
-  await dialog.getByRole("status").filter({ hasText: /OpenClaw browser dashboard.*Egbe Dashboard connection code/ }).waitFor();
+  await dialog.getByRole("menuitem", { name: /OpenClaw/ }).click();
+  await dialog.getByRole("status").filter({ hasText: /chat-only OpenClaw.*connection code in Egbe Dashboard/ }).waitFor();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), copied);
+  await dialog.getByRole("menuitem", { name: /Any other AI app/ }).click();
+  await dialog.getByRole("status").filter({ hasText: "Link copied. Add it as a connector in your AI app." }).waitFor();
+  assert.equal(await page.locator("#install-msg").isVisible(), false);
   await page.keyboard.press("Escape");
   await dialog.waitFor({ state: "hidden" });
-  await page.getByRole("link", { name: "No agent yet?" }).click();
+  await page.getByRole("link", { name: "No agent yet?" }).first().click();
   const faq = page.locator("#no-agent");
   assert.equal(await faq.evaluate((detail) => detail.open), true);
   assert.match(await faq.textContent(), /https:\/\/egbe\.dev\/mcp.*Add connector in Claude.*Start setup in Cowork/s);
@@ -691,6 +745,9 @@ test("the landing preserves the install flow, consent, attribution and Umami ide
   assert.equal(after.searchParams.get("utm_source"), "landing-test");
   assert.equal(after.searchParams.get("gclid"), "synthetic");
   assert.equal(after.searchParams.get("vid"), await page.evaluate(() => window.__egbeVid));
+  // Consent given mid-visit: a version is kept for the next visit, this one stays as it was shown.
+  assert.match(await page.evaluate(() => localStorage.getItem("egbe_hero_ab")), /^[ab]$/);
+  assert.deepEqual(await page.evaluate(() => [document.documentElement.dataset.hero, document.documentElement.dataset.heroTest]), ["a", undefined]);
   for (const uri of ["www.googletagmanager.com/gtag/js", "analytics.hz.egbe.dev/script.js", "analytics.hz.egbe.dev/recorder.js"]) {
     assert.equal(trackers().filter((request) => request === uri).length, 1, uri);
   }
@@ -702,9 +759,10 @@ test("the install window opens within the viewport and returns focus to the invo
   await page.goto(base + "/");
   await page.waitForFunction(() => typeof window.openLinkedFaq === "function");
   await page.getByRole("dialog", { name: /We use analytics/ }).waitFor();
-  const hero = page.locator("#install-open");
+  await page.locator("#faq details", { hasText: "How do I connect my agent?" }).evaluate((item) => { item.open = true; });
+  const hero = page.locator("[data-install-open]").last();
   const dialog = page.locator("#install-pop");
-  const copy = dialog.getByRole("button", { name: "Copy message" });
+  const copy = dialog.getByRole("menuitem").first();
   for (const [width, height] of [[390, 844], [1440, 900]]) {
     await page.setViewportSize({ width, height });
     assert.ok(await page.evaluate(() => document.documentElement.clientWidth < window.innerWidth));
@@ -715,7 +773,7 @@ test("the install window opens within the viewport and returns focus to the invo
     assert.ok(box.x >= 16 && Math.abs(box.x - (clientWidth - box.x - box.width)) < 1);
     assert.ok(box.y >= 16 && box.y + box.height <= height - 16);
     assert.ok(await copy.evaluate(button => button === document.activeElement));
-    for (const control of [copy, dialog.locator(".send-grid")]) {
+    for (const control of [copy, dialog.locator(".agent-guides")]) {
       const bounds = await control.boundingBox();
       assert.ok(bounds.y >= box.y && bounds.y + bounds.height <= box.y + box.height);
     }
@@ -726,6 +784,7 @@ test("the install window opens within the viewport and returns focus to the invo
 
   await page.getByRole("button", { name: "Decline" }).click();
   await page.setViewportSize({ width: 320, height: 568 });
+  await page.evaluate(() => scrollTo(0, 0));
   const secondary = page.locator("[data-install-open]").last();
   await secondary.scrollIntoViewIfNeeded();
   const scrollY = await page.evaluate(() => window.scrollY);
@@ -733,8 +792,10 @@ test("the install window opens within the viewport and returns focus to the invo
   assert.equal(await page.evaluate(() => window.scrollY), scrollY);
   const button = await copy.boundingBox();
   assert.ok(button.y >= 0 && button.y + button.height <= 568);
-  await page.keyboard.press("Shift+Tab");
-  assert.ok(await page.locator("#install-msg").evaluate(msg => msg === document.activeElement && msg.scrollHeight > msg.clientHeight));
+  assert.ok(await copy.evaluate(row => row === document.activeElement));
+  await dialog.locator(".agent-guides").scrollIntoViewIfNeeded();
+  const last = await dialog.locator(".agent-guides").boundingBox();
+  assert.ok(last.y >= 0 && last.y + last.height <= 568);
   await dialog.getByRole("button", { name: "Close" }).click();
   assert.ok(await secondary.evaluate(link => link === document.activeElement));
   await secondary.click();
@@ -743,27 +804,132 @@ test("the install window opens within the viewport and returns focus to the invo
   assert.ok(await secondary.evaluate(link => link === document.activeElement));
 });
 
+test("the first screen shows its buttons at once to visitors outside the first-screen test", async (t) => {
+  // Without the fallback timer, and with /consent.js held back, only the page's own inline script can decide.
+  const hold = (page, blockConsent) => Promise.all([
+    page.addInitScript(() => {
+      const later = window.setTimeout;
+      window.setTimeout = (run, ...rest) => String(run).includes("pending") ? 0 : later(run, ...rest);
+    }),
+    blockConsent ? page.route(/\/consent\.js/, route => route.abort()) : null,
+  ]);
+  const decision = (choice, storage) => page => page.addInitScript(([choice, storage]) => {
+    window[storage].setItem("egbe_consent", JSON.stringify({ choice, at: Date.now() - 1000 }));
+  }, [choice, storage]);
+  const cases = [
+    ["Europe/Berlin", null, "a"], // the consent region, no answer yet
+    ["Europe/Berlin", decision("denied", "localStorage"), "a"],
+    ["America/New_York", decision("denied", "sessionStorage"), "a"], // a decline counts in any time zone
+    ["America/New_York", null, "pending"], // will be in the test: waits for its version
+    ["Europe/Berlin", decision("granted", "localStorage"), "pending"],
+  ];
+  for (const [timezoneId, prepare, expected] of cases) {
+    const { page } = await openPage(t, { timezoneId });
+    await hold(page, true);
+    if (prepare) await prepare(page);
+    await page.goto(base + "/", { waitUntil: "domcontentloaded" });
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.hero), expected, timezoneId);
+    assert.equal(await page.locator("#connect-open").isVisible(), expected === "a");
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.heroTest), undefined);
+    assert.equal(await page.evaluate(() => localStorage.getItem("egbe_hero_ab")), null);
+  }
+  // /consent.js ends the wait in the cases the page cannot settle alone: here a decline that only it knows about.
+  const { page } = await openPage(t, { timezoneId: "America/New_York" });
+  await hold(page, false);
+  await page.context().addCookies([{ name: "egbe_attribution_refusal", value: "denied." + (Date.now() - 1000), url: base }]);
+  await page.goto(base + "/");
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.hero), "pending");
+  await page.waitForFunction(() => document.documentElement.dataset.hero === "a");
+  assert.equal(await page.evaluate(() => localStorage.getItem("egbe_hero_ab")), null);
+});
+
+test("without scripts both sections offer the sign-up button in place of the agent list", async (t) => {
+  const { page } = await openPage(t, { javaScriptEnabled: false });
+  await page.goto(base + "/");
+  for (const section of [".hero", ".closing"]) {
+    assert.equal(await page.locator(section).getByRole("link", { name: /Get \$10 in credits/ }).isVisible(), true);
+    assert.equal(await page.locator(section + " .connect").isVisible(), false);
+  }
+});
+
 test("when clipboard access fails, the install dialog selects the full message for manual copy", async (t) => {
   const { page } = await openPage(t);
   await page.goto(base + "/");
   await page.waitForFunction(() => typeof window.openLinkedFaq === "function");
-  await page.locator("#install-open").click();
+  await page.locator("#faq details", { hasText: "How do I connect my agent?" }).evaluate((item) => { item.open = true; });
+  await page.locator("[data-install-open]").last().click();
   const message = await page.locator("#install-msg").textContent();
   await page.evaluate(() => { navigator.clipboard.writeText = async () => {}; });
-  await page.locator("#install-copy").click();
-  assert.equal(await page.locator("#install-copy").textContent(), "Copied");
+  await page.locator('#install-pop [data-agent="Codex"]').click();
+  await page.locator("#install-hint").filter({ hasText: "Message copied." }).waitFor();
+  assert.equal(await page.locator("#install-msg").isVisible(), false);
   await page.evaluate(() => { navigator.clipboard.writeText = async () => { throw new Error("Denied"); }; });
-  await page.locator("#install-copy").click();
-  assert.equal(await page.locator("#install-copy").textContent(), "Copy message");
+  await page.locator('#install-pop [data-agent="Codex"]').click();
+  await page.locator("#install-msg").waitFor();
   assert.equal(await page.evaluate(() => getSelection().toString()), message);
   assert.match(await page.locator("#install-hint").textContent(), /Message selected/);
   await page.evaluate(() => {
     getSelection().removeAllRanges();
     Object.defineProperty(navigator, "clipboard", { value: undefined });
   });
-  await page.locator('[data-agent="OpenClaw"]').click();
+  await page.locator('#install-pop [data-agent="OpenClaw"]').click();
   assert.equal(await page.evaluate(() => getSelection().toString()), message);
   assert.match(await page.locator("#install-hint").textContent(), /Message selected/);
+
+  // The first-screen list has no message to select, so it falls back to the install window.
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => getSelection().removeAllRanges());
+  await page.locator("#connect-open").click();
+  await page.getByRole("menuitem", { name: /Gemini CLI/ }).click();
+  await page.locator("#install-pop").waitFor();
+  assert.equal(await page.evaluate(() => getSelection().toString()), message);
+  assert.match(await page.locator("#install-hint").textContent(), /Message selected/);
+  assert.equal(await page.locator("#connect-hint").textContent(), "");
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => document.activeElement === document.getElementById("connect-open"));
+  await page.locator("#connect-open").click();
+  await page.getByRole("menuitem", { name: /Any other AI app/ }).click();
+  await page.locator("#connect-hint").filter({ hasText: "https://egbe.dev/mcp Add this link as a connector in your AI app." }).waitFor();
+});
+
+test("the first-screen test keeps one version per browser and reports it only where trackers run", async (t) => {
+  for (const [random, version] of [[0.9, "b"], [0.1, "a"]]) {
+    const { page } = await openPage(t, { timezoneId: "America/New_York" });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.addInitScript((value) => { Math.random = () => value; }, random);
+    await page.goto(base + "/");
+    await page.waitForFunction((expected) => document.documentElement.dataset.hero === expected && document.documentElement.dataset.heroTest === "on", version);
+    assert.equal(await page.evaluate(() => localStorage.getItem("egbe_hero_ab")), version);
+    const credits = page.locator(".hero").getByRole("link", { name: /Get \$10 in credits/ });
+    assert.equal(await page.locator(".closing").getByRole("link", { name: /Get \$10 in credits/ }).isVisible(), true);
+    assert.equal(await credits.isVisible(), version === "b");
+    assert.equal(await page.locator(".hero").getByText("Free to start, pay as you go").isVisible(), true);
+    if (version === "b") assert.equal(new URL(await credits.getAttribute("href")).hostname, "dashboard.egbe.ai");
+
+    await page.waitForFunction(() => window.umami);
+    await page.evaluate(() => { window.events = []; window.umami.track = (...args) => window.events.push(args); });
+    await page.waitForFunction(() => window.events.length > 0);
+    assert.deepEqual(await page.evaluate(() => window.events), [["hero_ab_exposure", { variant: version }]]);
+    for (const control of ["#connect-open", ".hero-free a >> nth=0", ".hero-free a >> nth=1", "#connect-list [data-agent] >> nth=0", ".closing a >> nth=0", ".closing a >> nth=1"]) {
+      assert.equal(await page.locator(control).getAttribute("data-umami-event-variant"), version);
+    }
+
+    // A return visit shows the same version at once, with nothing hidden in between.
+    await page.reload({ waitUntil: "domcontentloaded" });
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.hero), version);
+    const menu = page.locator("#connect-list");
+    await page.waitForFunction(() => typeof window.openLinkedFaq === "function");
+    await page.locator("#connect-open").click();
+    await menu.waitFor();
+    await page.keyboard.press("Escape");
+    await menu.waitFor({ state: "hidden" });
+    assert.ok(await page.locator("#connect-open").evaluate((button) => button === document.activeElement));
+    await page.locator("#connect-open").click();
+    await page.locator("h1").click();
+    await menu.waitFor({ state: "hidden" });
+    assert.deepEqual(errors, []);
+  }
 });
 
 test("the scan card waits for consent and scroll, returns every visit and stops once the scan is opened", async (t) => {
@@ -843,7 +1009,7 @@ test("the scan card waits for consent and scroll, returns every visit and stops 
   await page.evaluate(() => localStorage.removeItem("egbe_scan_opened"));
   await newVisit();
   await open();
-  await page.getByRole("button", { name: "Install with your agent" }).first().click();
+  await page.locator("#connect-open").click();
   await page.keyboard.press("Escape");
   await readOn();
   await page.waitForTimeout(200);
@@ -1779,8 +1945,8 @@ test("Connect your agent in the Solutions menu stays in place on every layout", 
     const menu = page.locator("header#nav");
     await openSolutions(page);
     await menu.getByRole("button", { name: "Connect your agent" }).click();
-    const dialog = page.getByRole("dialog", { name: "Give your agent Egbe" });
-    await dialog.getByRole("button", { name: "Copy message" }).waitFor();
+    const dialog = page.getByRole("dialog", { name: "Connect your agent" });
+    await dialog.getByRole("menuitem", { name: /Claude Code/ }).waitFor();
     assert.equal(page.url(), base + path);
     assert.equal(await menu.locator("details[open]").count(), 0);
     await page.keyboard.press("Escape");

@@ -18,7 +18,7 @@
     }
     function startConsent() {
         var consent = document.createElement('script');
-        consent.src = '/consent.js?v=4';
+        consent.src = '/consent.js?v=6';
         document.head.appendChild(consent);
     }
     attribution.addEventListener('load', startConsent, { once: true });
