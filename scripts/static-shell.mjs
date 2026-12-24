@@ -23,7 +23,7 @@ export async function renderStandalone(file, section, directory = "public") {
     '<script defer src="/consent.js" data-egbe-settings-only></script>';
   const result = html
     .replace("</head>", () => `${font}
-    <link rel="stylesheet" href="/site-shell.css?v=2">
+    <link rel="stylesheet" href="/site-shell.css?v=3">
     <script defer src="/site-header.js"></script>
     <script defer src="/site-footer.js"></script>
     ${settings}

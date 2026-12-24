@@ -1,15 +1,10 @@
 import { dashboardUrl, docsUrl } from "../lib/site";
-import { goals, solutions, solutionPath } from "../lib/solutions";
-import { InstallButton } from "./install-button";
+import { menuGroups, solutions, solutionPath, solutionsPath } from "../lib/solutions";
+import { catalogPath } from "../lib/tools";
 
 const sections = [
   ["how", "How it works"],
-  ["product", "Product"],
-  ["why", "Why Egbe"],
   ["pricing", "Pricing"],
-  ["mission", "Mission"],
-  ["team", "Team"],
-  ["faq", "FAQ"],
 ] as const;
 
 const signupEvents = {
@@ -36,25 +31,21 @@ function Solutions({ current }: { current: boolean }) {
       </summary>
       <div className="egbe-panel">
         <div className="egbe-groups">
-          {Object.entries(goals).map(([goal, label]) => (
-            <div className="egbe-group" key={goal}>
-              <strong>{label}</strong>
-              {solutions.filter(item => item.goal === goal).map(item => (
+          {menuGroups.map(({ title, ids }) => (
+            <div className="egbe-group" key={title}>
+              <strong>{title}</strong>
+              {ids.map(id => solutions.find(item => item.id === id)!).map(item => (
                 <a key={item.id} href={solutionPath(item)}>
-                  <img src={`/solutions/icons/${item.id}.svg`} fetchPriority="low" alt="" width="42" height="42" />
-                  <span>{item.title}<small>{item.hint}</small></span>
+                  <img src={`/solutions/icons/${item.id}.svg`} fetchPriority="low" alt="" width="24" height="24" />
+                  <span>{item.title}</span>
                 </a>
               ))}
             </div>
           ))}
         </div>
-        <div className="egbe-actions">
-          <InstallButton>
-            <span className="egbe-faces" aria-hidden="true">
-              <svg><use href="#i-claude" /></svg><svg><use href="#i-codex" /></svg><svg><use href="#i-gemini" /></svg>
-            </span>
-            Connect your agent
-          </InstallButton>
+        <div className="egbe-more">
+          <a href={solutionsPath}>{`All ${solutions.length} solutions `}<span aria-hidden="true">→</span></a>
+          <a href={catalogPath}>Free tools</a>
         </div>
       </div>
     </details>
@@ -87,7 +78,6 @@ export function SiteHeader({ section }: { section: keyof typeof signupEvents }) 
               ))}
             </div>
             <div className="egbe-resources">
-              <a href="/tools/" aria-current={section === "tools" || undefined}>Tools</a>
               <a href="/blog/" aria-current={section === "blog" || undefined}>Blog</a>
               <a href={docsUrl}>Docs</a>
             </div>
