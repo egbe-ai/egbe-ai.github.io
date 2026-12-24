@@ -52,7 +52,7 @@ const entries: Record<string, Entry> = {
     topic: "growth-marketing", tags: ["GTM", "Marketing", "Acquisition"],
     solutions: {
       "channel-research": { step: "measure", relevance: "supporting", title: "Compare two channels after counting your hours", previewOnly: true },
-      "ad-spend": { step: "measure", relevance: "supporting", title: "Compare cash and time per new buyer", previewOnly: true },
+      "ad-spend": { step: "measure", relevance: "supporting", title: "Compare time and cost per buyer for a forum and a newsletter ad" },
     },
     next: ["marketing-stack-for-ai-agents", "next-acquisition-channel"],
   },
