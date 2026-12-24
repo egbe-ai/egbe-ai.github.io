@@ -31,7 +31,7 @@ test("original routes, promo redirect, public verification and assets survive ex
     for (const script of original.match(/<script\b[^>]*>[\s\S]*?<\/script>/g) ?? []) {
       assert.ok(page.includes(script), file);
     }
-    assert.ok(page.includes('href="/site-shell.css?v=2"'), file);
+    assert.ok(page.includes('href="/site-shell.css?v=3"'), file);
     assert.equal(page.match(/id="install-pop"/g)?.length, 1, file);
   }
   assert.match(await get("out/pricing/index.html"), /data-umami-event="pricing_page_nav_sign_up"/);
@@ -39,25 +39,26 @@ test("original routes, promo redirect, public verification and assets survive ex
   assert.match(await get("out/404.html"), /var prefix = "\/p\/"/);
 });
 
-test("all public pages share the primary navigation and the same 20 solution destinations", async () => {
+test("all public pages share the short primary navigation and the same 12 menu solutions", async () => {
   const paths = [...(await get("out/sitemap.xml")).matchAll(/<loc>https:\/\/egbe\.ai(\/[^<]*)<\/loc>/g)]
     .map(match => match[1] + "index.html");
   const home = await get("out/index.html");
   const destinations = html => Array.from(html.matchAll(/<a [^>]*href="([^"]+)"/g), match => match[1]);
-  const anchors = ["how", "product", "why", "pricing", "mission", "team", "faq"];
-  for (const id of anchors) assert.match(home, new RegExp('<section [^>]*id="' + id + '"'));
-  const allSolutions = destinations(home.match(/<header id="nav"[\s\S]*?<\/header>/)[0])
-    .filter(href => href.startsWith("/solutions/"));
-  assert.equal(new Set(allSolutions).size, 20);
+  const anchors = ["how", "pricing"];
+  // The footer still links to the sections that left the header.
+  for (const id of [...anchors, "product", "why", "mission", "team", "faq"]) assert.match(home, new RegExp('<section [^>]*id="' + id + '"'));
+  const menuSolutions = destinations(home.match(/<header id="nav"[\s\S]*?<\/header>/)[0])
+    .filter(href => /^\/solutions\/[^/]+\/$/.test(href));
+  assert.equal(new Set(menuSolutions).size, 12);
   for (const file of [...paths, "/404.html", "/logos/index.html"]) {
     const page = await get("out" + file);
     const headers = page.match(/<header id="nav"[\s\S]*?<\/header>/g);
     assert.equal(headers?.length, 1, file);
     const isHome = file === "/index.html";
     assert.deepEqual(destinations(headers[0]), [
-      isHome ? "#top" : "/", ...allSolutions,
+      isHome ? "#top" : "/", ...menuSolutions, "/solutions/", "/tools/",
       ...anchors.map(id => isHome ? "#" + id : id === "pricing" ? "/pricing/" : "/#" + id),
-      "/tools/", "/blog/", "https://docs.egbe.ai/", "https://dashboard.egbe.ai/",
+      "/blog/", "https://docs.egbe.ai/", "https://dashboard.egbe.ai/",
     ], file);
     assert.ok(page.includes('/site-header.js') && page.includes('/agent-install.js'), file);
   }
@@ -70,7 +71,7 @@ test("every page exports one shared footer with crawlable links to all solutions
   skipped.add("logos/_render.html");
   const home = await get("out/index.html");
   const directory = html => Array.from(html.matchAll(/<a [^>]*href="(\/solutions\/[^"/]+\/)"/g), match => match[1]);
-  const solutions = directory(home.match(/<header id="nav"[\s\S]*?<\/header>/)[0]);
+  const solutions = [...new Set(directory((await get("out/solutions/index.html")).match(/<main\b[\s\S]*?<\/main>/)[0]))];
   const canonical = html => html.replaceAll("blog_footer", "footer").replaceAll("<!-- -->", "");
   const reference = canonical(home.match(/<footer\b[\s\S]*?<\/footer>/)[0]);
   assert.equal(new Set(solutions).size, 20);
@@ -168,7 +169,7 @@ test("tools have static discovery, calculation guidance and no session recorder"
   assert.match(payback, /How to check by hand/);
   assert.ok(payback.includes("The $60 left covers the bill exactly"));
   assert.equal(await get("out/tools/trial-payback.js"), await get("public/tools/trial-payback.js"));
-  assert.match(home, /href="\/tools\/">Tools/);
+  assert.match(home, /href="\/tools\/">Free tools/);
   assert.ok(hub.includes('href="' + calculator + '"'));
   assert.ok(hub.includes('href="https://scan.egbe.ai/"'));
   for (const [path, html] of [[catalog, hub], [calculator, tool], [trial, payback]]) {
@@ -306,11 +307,9 @@ test("the Solutions menu, static catalog and structured data agree on every dest
     const icon = `/solutions/icons/${id}.svg`;
     assert.match(await get("out" + icon), /<svg\b/);
     for (const page of pages) {
-      const header = page.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0];
-      assert.ok(header.includes(`href="${pathname}${hash}"`), item.name);
-      assert.ok(!header.includes('href="/solutions/"'));
+      const footer = page.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0];
+      assert.ok(footer.includes(`href="${pathname}"`), item.name);
       assert.doesNotMatch(page, /<a [^>]*data-install-open[^>]*data-umami-event/);
-      assert.ok(header.includes(`src="${icon}"`), item.name);
     }
   }
   assert.equal(headings.size, 20);
@@ -323,8 +322,8 @@ test("the Solutions menu, static catalog and structured data agree on every dest
 });
 
 test("paid channels stay together and explain Egbe account access before signup", async () => {
-  const header = (await get("out/index.html")).match(/<header\b[^>]*>[\s\S]*?<\/header>/)[0];
-  const group = header.split("Test &amp; scale paid channels</strong>")[1].split("</div>")[0];
+  const footer = (await get("out/index.html")).match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)[0];
+  const group = footer.split("Test &amp; scale paid channels</h2>")[1].split("</ul>")[0];
   assert.deepEqual([...group.matchAll(/href="\/solutions\/([^/]+)\/"/g)].map(([, id]) => id),
     [...channels, "ad-spend", "campaign-landing-pages"]);
   for (const id of channels) {

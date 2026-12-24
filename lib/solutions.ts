@@ -7,7 +7,7 @@ export const goals = {
   research: "Choose your next channel",
 };
 
-// Only menu-sized data belongs in the shared navigation.
+// The footer, directory and sitemap list every entry. The header shows menuGroups only.
 export const solutions = [
   { id: "reddit-marketing", goal: "organic", title: "Reddit Marketing", hint: "Find the right conversations" },
   { id: "free-tools", goal: "organic", title: "Free Tools & Quizzes", hint: "Turn a question into a tool" },
@@ -33,6 +33,13 @@ export const solutions = [
 
 export type Solution = typeof solutions[number];
 export type SolutionId = Solution["id"];
+
+// The short header menu. "All solutions" in the menu leads to the rest.
+export const menuGroups: { title: string; ids: SolutionId[] }[] = [
+  { title: "Grow organically", ids: ["reddit-marketing", "seo-content", "tiktok-reels", "x-threads"] },
+  { title: "Run paid ads", ids: ["google-search-ads", "meta-ads", "reddit-ads", "linkedin-ads"] },
+  { title: "Research your market", ids: ["channel-research", "competitor-ads", "keyword-research", "customer-reviews"] },
+];
 
 export function solutionPath(solution: Solution) {
   return solutionsPath + solution.id + "/";

@@ -8,13 +8,14 @@ tracker scripts and static assets at their original URLs.
 
 ## Shared navigation
 
-Edit the links once in `components/site-header.tsx` and the solution list in
-`lib/solutions.ts`. On the homepage, section links keep the current query
-string. On other pages they lead to the corresponding homepage section, with
+Edit the links once in `components/site-header.tsx`. The Solutions menu shows
+the short selection in `menuGroups` (`lib/solutions.ts`) and links to the full
+directory and the free tools. Other homepage sections are linked in the footer.
+On the homepage, section links keep the current query string. On other pages they lead to the corresponding homepage section, with
 Pricing linking to the full pricing page.
 
 Use `SiteFooter` from `components/site-footer.tsx` on every new page. The three
-solution columns come from the same list as the header. Each link is in the
+solution columns list every entry of `lib/solutions.ts`. Each link is in the
 exported HTML. On phones the script adds keyboard-accessible controls for
 the six groups. Without it, all links remain visible. Article search reads
 headings from the main content only. Preserve the blog's scan campaign when
@@ -92,8 +93,9 @@ The production list starts empty. Use fixture publishers for release tests.
 ## Solution pages
 
 - Add a stable ID, category, name and short benefit to `lib/solutions.ts`.
-  The site header, directory and sitemap use this list. Each menu entry
-  opens its own static URL. Add the matching SVG to `public/solutions/icons/`.
+  The footer, directory and sitemap use this list. Each entry opens its own
+  static URL. Add the ID to `menuGroups` only if it belongs in the short menu.
+  Add the matching SVG to `public/solutions/icons/`.
 - Create a typed story in `app/(product)/solutions/stories/` and register it
   in that folder's `index.ts`. Explain what connecting Egbe adds before
   the first click. Offer distinct tasks, each with three actions,
