@@ -1569,7 +1569,7 @@ test("trial payback separates examples, first entry and consented interactions",
   }
 });
 
-test("Solutions menu and filtered catalog lead directly to all twenty pages", async (t) => {
+test("the short Solutions menu and the filtered catalog lead to all twenty pages", async (t) => {
   const { page } = await openPage(t, { timezoneId: "Europe/Lisbon", reducedMotion: "reduce" });
   page.setDefaultTimeout(5000);
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: base });
@@ -1578,13 +1578,16 @@ test("Solutions menu and filtered catalog lead directly to all twenty pages", as
   const header = page.locator("header#nav");
   const trigger = header.locator(".egbe-solutions summary");
   await trigger.press("Enter");
-  assert.equal(await header.getByRole("link", { name: "All solutions" }).count(), 0);
   await header.getByRole("link", { name: /Reddit Marketing/ }).focus();
   await page.keyboard.press("Escape");
   assert.equal(await header.locator("details[open]").count(), 0);
   assert.ok(await trigger.evaluate(node => node === document.activeElement));
   await trigger.click();
-  assert.equal(await header.locator('a[href^="/solutions/"]').count(), 20);
+  assert.equal(await header.locator('.egbe-group a[href^="/solutions/"]').count(), 12);
+  assert.equal(await header.getByRole("link", { name: "Free tools" }).getAttribute("href"), "/tools/");
+  await header.getByRole("link", { name: "All 20 solutions" }).click();
+  assert.equal(page.url(), base + "/solutions/");
+  await trigger.click();
   await header.getByRole("link", { name: /Google Search Ads/ }).click();
   assert.equal(page.url(), base + "/solutions/google-search-ads/");
   assert.equal(await page.getByRole("dialog").count(), 0);
@@ -1676,7 +1679,7 @@ test("standalone footer settings only open on request and do not load trackers",
   assert.ok(!outside.some(url => /analytics\.hz\.egbe\.dev|googletagmanager|google-analytics/.test(url)));
 });
 
-test("all landing sections are visible below the sticky header, with or without the mobile menu", async t => {
+test("the landing sections in the header are visible below the sticky header, with or without the mobile menu", async t => {
   const { page } = await openPage(t, { timezoneId: "Europe/Lisbon", reducedMotion: "reduce" });
   page.setDefaultTimeout(4000);
   await page.goto(base + "/?source=test");
@@ -1684,7 +1687,7 @@ test("all landing sections are visible below the sticky header, with or without 
   const header = page.locator("#nav");
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 844 });
-    for (const id of ["how", "product", "why", "pricing", "mission", "team", "faq"]) {
+    for (const id of ["how", "pricing"]) {
       if (width === 390) await header.locator(".egbe-toggle summary").click();
       const link = header.locator('a[href="#' + id + '"]');
       await link.click();
@@ -1715,8 +1718,8 @@ test("mobile navigation reopens in place after jumping to a landing section", as
   // Tap the same screen coordinates each time. Locator actions can scroll a displaced header back into view.
   const toggle = () => page.touchscreen.tap(button.x + button.width / 2, button.y + button.height / 2);
   await toggle();
-  await panel.locator('a[href="#product"]').tap();
-  await page.waitForFunction(() => location.hash === "#product" && scrollY > innerHeight);
+  await panel.locator('a[href="#pricing"]').tap();
+  await page.waitForFunction(() => location.hash === "#pricing" && scrollY > innerHeight);
   const position = await page.evaluate(() => scrollY);
   await toggle();
   const bar = await header.boundingBox();
@@ -1754,10 +1757,10 @@ test("mobile navigation closes on Escape, tap outside and resize, with access to
   await page.getByRole("button", { name: "Decline" }).click();
   await page.setViewportSize({ width: 375, height: 800 });
   await button.click();
-  await header.getByRole("link", { name: "Team", exact: true }).click();
-  await page.waitForURL(base + "/#team");
-  await page.waitForFunction(() => document.getElementById("team").getBoundingClientRect().top < 120);
-  assert.ok((await page.locator("#team").boundingBox()).y >= (await header.boundingBox()).height);
+  await header.getByRole("link", { name: "How it works", exact: true }).click();
+  await page.waitForURL(base + "/#how");
+  await page.waitForFunction(() => document.getElementById("how").getBoundingClientRect().top < 120);
+  assert.ok((await page.locator("#how").boundingBox()).y >= (await header.boundingBox()).height);
 });
 
 test("Solutions stays usable alongside consent choices at small and wide viewports", async (t) => {
@@ -1987,24 +1990,6 @@ for (const [channel, checks] of Object.entries(adChecks)) {
     assert.ok(!outside.some(r => /^(?:egbe\.dev|dashboard\.egbe\.ai)\//.test(r)));
   });
 }
-
-test("Connect your agent in the Solutions menu stays in place on every layout", async (t) => {
-  const { page } = await openPage(t, { viewport: { width: 390, height: 844 }, timezoneId: "Europe/Lisbon" });
-  page.setDefaultTimeout(5000);
-  for (const path of ["/", "/solutions/", "/blog/", "/tools/", "/pricing/", "/terms/", "/privacy/", "/career/"]) {
-    await page.goto(base + path);
-    if (path === "/") await page.getByRole("button", { name: "Decline" }).click();
-    const menu = page.locator("header#nav");
-    await openSolutions(page);
-    await menu.getByRole("button", { name: "Connect your agent" }).click();
-    const dialog = page.getByRole("dialog", { name: "Connect your agent" });
-    await dialog.getByRole("menuitem", { name: /Claude Code/ }).waitFor();
-    assert.equal(page.url(), base + path);
-    assert.equal(await menu.locator("details[open]").count(), 0);
-    await page.keyboard.press("Escape");
-    await page.waitForSelector(".egbe-toggle summary:focus");
-  }
-});
 
 test("the Reddit Marketing menu leads to three useful examples with verifiable sources", async (t) => {
   const { page } = await openPage(t, { timezoneId: "Europe/Lisbon", reducedMotion: "reduce" });
