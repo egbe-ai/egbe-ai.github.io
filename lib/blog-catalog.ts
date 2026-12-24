@@ -44,6 +44,22 @@ type Entry = {
 
 // Keep editorial links out of the browser search index.
 const entries: Record<string, Entry> = {
+  "do-lifetime-sales-prove-subscription-demand": {
+    topic: "growth-marketing", tags: ["Marketing", "App stores", "Analytics"],
+    next: ["next-acquisition-channel", "ai-agent-google-ads"],
+  },
+  "compare-acquisition-costs-including-founder-time": {
+    topic: "growth-marketing", tags: ["GTM", "Marketing", "Acquisition"],
+    solutions: {
+      "channel-research": { step: "measure", relevance: "supporting", title: "Compare two channels after counting your hours", previewOnly: true },
+      "ad-spend": { step: "measure", relevance: "supporting", title: "Compare cash and time per new buyer", previewOnly: true },
+    },
+    next: ["marketing-stack-for-ai-agents", "next-acquisition-channel"],
+  },
+  "check-subscription-payback-from-collected-payments": {
+    topic: "growth-marketing", tags: ["Marketing", "Acquisition", "Analytics"],
+    next: ["marketing-stack-for-ai-agents", "ai-agent-google-ads"],
+  },
   "group-app-store-keywords-by-buyer-intent": {
     topic: "growth-marketing", tags: ["GTM", "Marketing", "App stores"],
     solutions: {
@@ -231,6 +247,9 @@ export const formats = [...new Set(cards.map(card => card.format).filter(Boolean
 // Only reviewed articles may introduce or receive new links. Use the approved
 // alternatives when a preferred destination is outside the current rollout.
 const alternatives: Record<string, [string, string]> = {
+  "do-lifetime-sales-prove-subscription-demand": ["group-app-store-keywords-by-buyer-intent", "check-competitor-reviews-by-version"],
+  "compare-acquisition-costs-including-founder-time": ["is-a-free-startup-directory-listing-worth-your-time", "choose-a-qr-poster-location-for-an-app"],
+  "check-subscription-payback-from-collected-payments": ["referral-incentive-calculator", "review-an-ai-marketing-experiment"],
   "referral-incentive-calculator": ["choose-a-creator-for-an-app-demo", "size-your-first-waitlist-invite-batch"],
   "choose-a-creator-for-an-app-demo": ["referral-incentive-calculator", "review-an-ai-marketing-experiment"],
   "recruit-customer-interview-participants": ["check-competitor-reviews-by-version", "size-your-first-waitlist-invite-batch"],
