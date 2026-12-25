@@ -44,6 +44,24 @@ type Entry = {
 
 // Keep editorial links out of the browser search index.
 const entries: Record<string, Entry> = {
+  "flat-fee-or-commission-for-an-app-demo": {
+    topic: "growth-marketing", tags: ["Marketing", "Creators", "Advertising"],
+    next: ["choose-a-creator-for-an-app-demo", "claude-code-for-marketing"],
+  },
+  "app-store-featuring-nomination-for-an-update": {
+    topic: "growth-marketing", tags: ["Marketing", "App stores"],
+    solutions: {
+      "youtube-videos": { step: "apply", relevance: "supporting", title: "Check what viewers can verify in an app demo", previewOnly: true },
+    },
+    next: ["market-research-for-founders", "next-acquisition-channel"],
+  },
+  "localize-app-store-screenshots-or-text-first": {
+    topic: "growth-marketing", tags: ["Marketing", "App stores"],
+    solutions: {
+      "market-expansion": { step: "apply", relevance: "supporting", title: "Check a translated App Store claim against the screen", previewOnly: true },
+    },
+    next: ["market-research-for-founders", "next-acquisition-channel"],
+  },
   "do-lifetime-sales-prove-subscription-demand": {
     topic: "growth-marketing", tags: ["Marketing", "App stores", "Analytics"],
     next: ["next-acquisition-channel", "ai-agent-google-ads"],
@@ -247,6 +265,9 @@ export const formats = [...new Set(cards.map(card => card.format).filter(Boolean
 // Only reviewed articles may introduce or receive new links. Use the approved
 // alternatives when a preferred destination is outside the current rollout.
 const alternatives: Record<string, [string, string]> = {
+  "flat-fee-or-commission-for-an-app-demo": ["compare-acquisition-costs-including-founder-time", "referral-incentive-calculator"],
+  "app-store-featuring-nomination-for-an-update": ["check-competitor-reviews-by-version", "review-an-ai-marketing-experiment"],
+  "localize-app-store-screenshots-or-text-first": ["group-app-store-keywords-by-buyer-intent", "review-an-ai-marketing-experiment"],
   "do-lifetime-sales-prove-subscription-demand": ["group-app-store-keywords-by-buyer-intent", "check-competitor-reviews-by-version"],
   "compare-acquisition-costs-including-founder-time": ["is-a-free-startup-directory-listing-worth-your-time", "choose-a-qr-poster-location-for-an-app"],
   "check-subscription-payback-from-collected-payments": ["referral-incentive-calculator", "review-an-ai-marketing-experiment"],
