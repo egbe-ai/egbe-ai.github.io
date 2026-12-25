@@ -1,3 +1,6 @@
+import { storeLocalization } from "../content/blog/localize-app-store-screenshots-or-text-first";
+import { featuringNomination } from "../content/blog/app-store-featuring-nomination-for-an-update";
+import { creatorQuotes } from "../content/blog/flat-fee-or-commission-for-an-app-demo";
 import { cohortPayback } from "../content/blog/check-subscription-payback-from-collected-payments";
 import { founderTime } from "../content/blog/compare-acquisition-costs-including-founder-time";
 import { lifetimeSales } from "../content/blog/do-lifetime-sales-prove-subscription-demand";
@@ -40,7 +43,7 @@ export type Post = {
 };
 
 export const previewDrafts = process.env.NODE_ENV === "development" || process.env.BLOG_PREVIEW_DRAFTS === "1";
-export const posts: readonly Post[] = [lifetimeSales, founderTime, cohortPayback, storeKeywords, waitlistBatch, directoryChoice, planReview, newsletterSwap, reviewVersion, posterLocation, referralLimit, newsletterQuote, creatorDemo, interviewSample, experimentReview, nextChannel, repeatCampaign, findCommunities, adsBudget, paymentSources, polsiaAlternatives, polsiaMigration, marketResearch, onePlan, byoa].filter((post) => post.publishedAt || previewDrafts);
+export const posts: readonly Post[] = [creatorQuotes, featuringNomination, storeLocalization, lifetimeSales, founderTime, cohortPayback, storeKeywords, waitlistBatch, directoryChoice, planReview, newsletterSwap, reviewVersion, posterLocation, referralLimit, newsletterQuote, creatorDemo, interviewSample, experimentReview, nextChannel, repeatCampaign, findCommunities, adsBudget, paymentSources, polsiaAlternatives, polsiaMigration, marketResearch, onePlan, byoa].filter((post) => post.publishedAt || previewDrafts);
 
 export function postPath(post: Pick<Post, "slug">) {
   return `/blog/${post.slug}/`;
