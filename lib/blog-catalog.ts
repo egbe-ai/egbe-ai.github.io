@@ -58,7 +58,7 @@ const entries: Record<string, Entry> = {
   "localize-app-store-screenshots-or-text-first": {
     topic: "growth-marketing", tags: ["Marketing", "App stores"],
     solutions: {
-      "market-expansion": { step: "apply", relevance: "supporting", title: "Check a translated App Store claim against the screen", previewOnly: true },
+      "market-expansion": { step: "apply", relevance: "supporting", title: "Check a translated App Store claim against the screen" },
     },
     next: ["market-research-for-founders", "next-acquisition-channel"],
   },
