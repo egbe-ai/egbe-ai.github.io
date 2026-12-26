@@ -47,7 +47,7 @@ const entries: Record<string, Entry> = {
   "google-ads-conversion-actions-for-purchase-bidding": {
     topic: "growth-marketing", tags: ["Marketing", "Google Ads", "Advertising", "Analytics"],
     solutions: {
-      "google-search-ads": { step: "measure", relevance: "supporting", title: "Check which actions count for purchase bidding", previewOnly: true },
+      "google-search-ads": { step: "measure", relevance: "supporting", title: "Check which actions count for purchase bidding" },
     },
     next: ["ai-agent-google-ads", "marketing-stack-for-ai-agents"],
   },
