@@ -1,0 +1,7 @@
+/* Leave space for seven columns before the table stacks on phones. */
+@media (min-width: 641px) {
+  table.renewals th, table.renewals td {
+    padding-inline: .28rem;
+    font-size: .9rem;
+  }
+}
