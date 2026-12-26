@@ -44,6 +44,24 @@ type Entry = {
 
 // Keep editorial links out of the browser search index.
 const entries: Record<string, Entry> = {
+  "google-ads-conversion-actions-for-purchase-bidding": {
+    topic: "growth-marketing", tags: ["Marketing", "Google Ads", "Advertising", "Analytics"],
+    solutions: {
+      "google-search-ads": { step: "measure", relevance: "supporting", title: "Check which actions count for purchase bidding", previewOnly: true },
+    },
+    next: ["ai-agent-google-ads", "marketing-stack-for-ai-agents"],
+  },
+  "compare-second-purchases-over-the-same-window": {
+    topic: "growth-marketing", tags: ["Marketing", "Analytics", "Audience"],
+    solutions: {
+      "growth-review": { step: "measure", relevance: "supporting", title: "Compare groups after the same number of days", previewOnly: true },
+    },
+    next: ["market-research-for-founders", "marketing-stack-for-ai-agents"],
+  },
+  "count-paid-subscription-renewals": {
+    topic: "growth-marketing", tags: ["Analytics", "Marketing"],
+    next: ["check-subscription-payback-from-collected-payments", "marketing-stack-for-ai-agents"],
+  },
   "flat-fee-or-commission-for-an-app-demo": {
     topic: "growth-marketing", tags: ["Marketing", "Creators", "Advertising"],
     next: ["choose-a-creator-for-an-app-demo", "claude-code-for-marketing"],
@@ -265,6 +283,9 @@ export const formats = [...new Set(cards.map(card => card.format).filter(Boolean
 // Only reviewed articles may introduce or receive new links. Use the approved
 // alternatives when a preferred destination is outside the current rollout.
 const alternatives: Record<string, [string, string]> = {
+  "google-ads-conversion-actions-for-purchase-bidding": ["compare-acquisition-costs-including-founder-time", "review-an-ai-marketing-experiment"],
+  "compare-second-purchases-over-the-same-window": ["recruit-customer-interview-participants", "check-subscription-payback-from-collected-payments"],
+  "count-paid-subscription-renewals": ["do-lifetime-sales-prove-subscription-demand", "compare-second-purchases-over-the-same-window"],
   "flat-fee-or-commission-for-an-app-demo": ["compare-acquisition-costs-including-founder-time", "referral-incentive-calculator"],
   "app-store-featuring-nomination-for-an-update": ["check-competitor-reviews-by-version", "review-an-ai-marketing-experiment"],
   "localize-app-store-screenshots-or-text-first": ["group-app-store-keywords-by-buyer-intent", "review-an-ai-marketing-experiment"],
