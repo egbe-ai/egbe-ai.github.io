@@ -44,6 +44,25 @@ type Entry = {
 
 // Keep editorial links out of the browser search index.
 const entries: Record<string, Entry> = {
+  "when-to-count-a-stripe-checkout-payment": {
+    topic: "growth-marketing", tags: ["Marketing", "Analytics", "Attribution"],
+    next: ["marketing-stack-for-ai-agents", "claude-code-for-marketing"],
+  },
+  "compare-shopify-and-ga4-orders-when-totals-match": {
+    topic: "growth-marketing", tags: ["Marketing", "Analytics", "Attribution"],
+    solutions: {
+      "campaign-landing-pages": { step: "measure", relevance: "supporting", title: "Match recorded purchases to paid orders", previewOnly: true },
+    },
+    next: ["marketing-stack-for-ai-agents", "ai-agent-google-ads"],
+  },
+  "check-ai-marketing-report-date-ranges": {
+    topic: "growth-marketing", tags: ["Marketing", "Analytics", "Advertising"],
+    solutions: {
+      "growth-review": { step: "apply", relevance: "supporting", title: "Check for incomplete days before comparing groups", previewOnly: true },
+      "ad-spend": { step: "start", relevance: "supporting", title: "Check which days both reports cover", previewOnly: true },
+    },
+    next: ["marketing-stack-for-ai-agents", "ai-agent-google-ads"],
+  },
   "google-ads-conversion-actions-for-purchase-bidding": {
     topic: "growth-marketing", tags: ["Marketing", "Google Ads", "Advertising", "Analytics"],
     solutions: {
@@ -283,6 +302,9 @@ export const formats = [...new Set(cards.map(card => card.format).filter(Boolean
 // Only reviewed articles may introduce or receive new links. Use the approved
 // alternatives when a preferred destination is outside the current rollout.
 const alternatives: Record<string, [string, string]> = {
+  "when-to-count-a-stripe-checkout-payment": ["count-paid-subscription-renewals", "check-subscription-payback-from-collected-payments"],
+  "compare-shopify-and-ga4-orders-when-totals-match": ["google-ads-conversion-actions-for-purchase-bidding", "compare-second-purchases-over-the-same-window"],
+  "check-ai-marketing-report-date-ranges": ["compare-acquisition-costs-including-founder-time", "compare-second-purchases-over-the-same-window"],
   "google-ads-conversion-actions-for-purchase-bidding": ["compare-acquisition-costs-including-founder-time", "review-an-ai-marketing-experiment"],
   "compare-second-purchases-over-the-same-window": ["recruit-customer-interview-participants", "check-subscription-payback-from-collected-payments"],
   "count-paid-subscription-renewals": ["do-lifetime-sales-prove-subscription-demand", "compare-second-purchases-over-the-same-window"],

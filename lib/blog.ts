@@ -1,3 +1,6 @@
+import { reportDates } from "../content/blog/check-ai-marketing-report-date-ranges";
+import { orderLists } from "../content/blog/compare-shopify-and-ga4-orders-when-totals-match";
+import { checkoutDay } from "../content/blog/when-to-count-a-stripe-checkout-payment";
 import { paidRenewals } from "../content/blog/count-paid-subscription-renewals";
 import { repeatWindow } from "../content/blog/compare-second-purchases-over-the-same-window";
 import { purchaseGoals } from "../content/blog/google-ads-conversion-actions-for-purchase-bidding";
@@ -46,7 +49,7 @@ export type Post = {
 };
 
 export const previewDrafts = process.env.NODE_ENV === "development" || process.env.BLOG_PREVIEW_DRAFTS === "1";
-export const posts: readonly Post[] = [purchaseGoals, repeatWindow, paidRenewals, creatorQuotes, featuringNomination, storeLocalization, lifetimeSales, founderTime, cohortPayback, storeKeywords, waitlistBatch, directoryChoice, planReview, newsletterSwap, reviewVersion, posterLocation, referralLimit, newsletterQuote, creatorDemo, interviewSample, experimentReview, nextChannel, repeatCampaign, findCommunities, adsBudget, paymentSources, polsiaAlternatives, polsiaMigration, marketResearch, onePlan, byoa].filter((post) => post.publishedAt || previewDrafts);
+export const posts: readonly Post[] = [checkoutDay, orderLists, reportDates, purchaseGoals, repeatWindow, paidRenewals, creatorQuotes, featuringNomination, storeLocalization, lifetimeSales, founderTime, cohortPayback, storeKeywords, waitlistBatch, directoryChoice, planReview, newsletterSwap, reviewVersion, posterLocation, referralLimit, newsletterQuote, creatorDemo, interviewSample, experimentReview, nextChannel, repeatCampaign, findCommunities, adsBudget, paymentSources, polsiaAlternatives, polsiaMigration, marketResearch, onePlan, byoa].filter((post) => post.publishedAt || previewDrafts);
 
 export function postPath(post: Pick<Post, "slug">) {
   return `/blog/${post.slug}/`;

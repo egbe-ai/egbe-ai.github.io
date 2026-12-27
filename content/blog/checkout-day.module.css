@@ -1,0 +1,13 @@
+/* Leave space for six columns before the table stacks on phones. */
+@media (min-width: 641px) {
+  table.checkout { overflow-wrap: anywhere; }
+  table.checkout th, table.checkout td {
+    padding-inline: .28rem;
+    font-size: .9rem;
+  }
+}
+
+.event {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
