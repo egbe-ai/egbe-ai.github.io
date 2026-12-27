@@ -51,14 +51,14 @@ const entries: Record<string, Entry> = {
   "compare-shopify-and-ga4-orders-when-totals-match": {
     topic: "growth-marketing", tags: ["Marketing", "Analytics", "Attribution"],
     solutions: {
-      "campaign-landing-pages": { step: "measure", relevance: "supporting", title: "Match recorded purchases to paid orders", previewOnly: true },
+      "campaign-landing-pages": { step: "measure", relevance: "supporting", title: "Match recorded purchases to paid orders" },
     },
     next: ["marketing-stack-for-ai-agents", "ai-agent-google-ads"],
   },
   "check-ai-marketing-report-date-ranges": {
     topic: "growth-marketing", tags: ["Marketing", "Analytics", "Advertising"],
     solutions: {
-      "growth-review": { step: "apply", relevance: "supporting", title: "Check for incomplete days before comparing groups", previewOnly: true },
+      "growth-review": { step: "apply", relevance: "supporting", title: "Check for incomplete days before comparing groups" },
       "ad-spend": { step: "start", relevance: "supporting", title: "Check which days both reports cover", previewOnly: true },
     },
     next: ["marketing-stack-for-ai-agents", "ai-agent-google-ads"],
