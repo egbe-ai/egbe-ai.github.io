@@ -24,12 +24,12 @@ export default {
       id: "launch",
       label: "Set up & launch",
       steps: [
-        { icon: "account", method: "meta", title: "Check the identity", text: "See which Page and advertiser people will see on Facebook and Instagram." },
-        { icon: "pause", method: "destination", title: "Review before launch", text: "Check the page and tracking. Approve the ads, budget and wallet reservation before the paused build." },
-        { icon: "ad", method: "meta", title: "Start the test", text: "After launch approval, your agent verifies which ads are active and whether impressions have started." }
+        { icon: "account", method: "meta", title: "Check the identity", text: "Check the Page, advertiser, destination and tracking for each placement." },
+        { icon: "pause", method: "destination", title: "Approve the setup", text: "Review the ads, budget and wallet hold before authorizing a build with delivery paused." },
+        { icon: "ad", method: "meta", title: "Verify before launch", text: "If the build times out, the status stays unknown. Wait for confirmation that every level is paused before approving launch." }
       ],
-      output: "A status for each ad, any delivery issues and the funds reserved for the test.",
-      prompt: "Use my approved Meta test or an existing paused campaign. Verify the Page, advertiser, placements, assets, destination, tracking and stop rules. Show the exact plan, including the wallet hold at build time. Get approval for that plan and hold before building paused. Use one campaign per audience and confirm each ad and ad set. For changes to the plan, ask again. Request separate launch approval. Activate only the agreed ads, ad sets and campaign. Read back their states, review status, fresh wallet balance and any observed impressions. Leave delivery off without approval."
+      output: "Confirmed ad and wallet details, or a status report showing what still needs verification.",
+      prompt: "Use my approved Meta test or an existing paused campaign. Verify the Page, advertiser, placements, assets, destination, tracking and stop rules. Show the exact plan, budget and wallet hold at build time. Obtain approval for the plan, hold and paused build. Use one campaign per audience. Ask again for any plan change. If the reply is lost, the build is in progress or the outcome is unknown, keep the original plan and token. Report what happened. For every build, check the original campaign, ad set and ads with expect=PAUSED. Do not create a duplicate. Until all levels are confirmed paused, flag any unknown status and stop without claiming delivery is off. Only after verification, request separate launch approval. Activate only the agreed ads, ad sets and campaign. Read back their states, review status, fresh wallet balance and any observed impressions."
     },
     {
       id: "monitor",
@@ -57,7 +57,7 @@ export default {
   faq: [
     ["Do I need my own Meta ad account?", "You can use Egbe’s account. Your agent checks the connected Facebook Page and how your business will appear on each placement."],
     ["Can I use a photo I already have?", "Yes. Share an image you have permission to use. Your agent can use it as supplied or find stock alternatives."],
-    ["How do I turn the ads on?", "Choose Set up & launch. Approve the paused build and wallet reservation first. You can then authorize delivery for just the ads you want to run."],
+    ["How do I turn the ads on?", "Choose Set up & launch. Approve the build and wallet hold first. If the reply is lost, wait while your agent checks the original campaign. Once the campaign, ad set and ads are confirmed paused, you can separately authorize delivery."],
     ["Can I compare Facebook with Instagram?", "Use a separate campaign for each platform. Egbe reports results by ad and doesn’t split a single campaign by placement."],
     ["Can my agent test another audience?", "Yes. Egbe builds a separate campaign for each audience. You review the new budget and wallet reservation before it creates the campaign."]
   ],

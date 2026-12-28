@@ -7,7 +7,7 @@ export default {
   accountLine: "Use Egbe’s OpenAI Ads account with a page on egbe.app.",
   pitch: "Your agent can turn buyer questions into ads, launch an approved campaign and refine the message using campaign results.",
   heading: "When would your offer be useful?",
-  workflow: "Egbe’s OpenAI playbook helps you describe the situations your ad fits. Its Ads skill checks delivery and can update your ad or its context hints.",
+  workflow: "Egbe’s playbook helps you choose when an ad fits. Your agent can make approved edits in Egbe’s account. In your own Ads Manager, you apply the suggested changes.",
   flows: [
     {
       id: "plan",
@@ -46,12 +46,12 @@ export default {
       id: "optimize",
       label: "Refine the ad",
       steps: [
-        { icon: "search", method: "openaiPlan", title: "Choose what to test", text: "Use campaign results to pick one idea, such as a clearer promise or a narrower use case." },
-        { icon: "write", method: "openai", title: "Revise the message", text: "Your agent can edit an existing headline or update the context hints for an ad group." },
-        { icon: "trend", method: "analytics", title: "Check the outcome", text: "Compare campaign costs and tracked signups after the change, allowing time for conversions." }
+        { icon: "search", method: "openaiPlan", title: "Choose what to test", text: "Use campaign results to pick one idea, such as a headline that names the buyer’s task." },
+        { icon: "write", method: "openai", title: "Check who can edit", text: "In your own account, you enter the suggested headline in Ads Manager. Your agent needs access and approval to edit in Egbe’s account." },
+        { icon: "trend", method: "analytics", title: "Check the outcome", text: "After an edit, check that it was saved. Allow time for conversions before comparing costs and signups." }
       ],
-      output: "A verified change to the ad or its context hints, with a plan to measure the effect.",
-      prompt: optimizeCampaign("For my own Ads Manager, return suggested edits only and stop. In Egbe’s account, compare campaign outcomes without claiming to know which conversation drove a sale. Propose one headline or context hint update. Read the full ad or group, preserve unaffected creative fields, URL, budget, bid, objective and delivery settings. Verify the saved change and review status. Changing the campaign objective requires a separate campaign. Do not create one.")
+      output: "A suggested edit with manual steps, or a verified update in Egbe’s account after approval.",
+      prompt: optimizeCampaign("If I use my own Ads Manager or you lack edit access, return suggested edits only. Include manual steps to apply and verify the recommendation in Ads Manager. Do not change anything or claim an edit was made. Stop there. For an authorized campaign in Egbe’s account, compare campaign outcomes without claiming to know which conversation drove a sale. Propose one headline or context hint update. Read the full ad or group, preserve unaffected creative fields, URL, budget, bid, objective and delivery settings. After my approval, verify the saved change and review status. Report any unconfirmed result as pending. Changing the campaign objective requires a separate campaign. Do not create one.")
     }
   ],
   faq: [
@@ -59,7 +59,7 @@ export default {
     ["Can my agent see what people ask in private chats?", "No. Context hints describe situations where your offer could help. They do not reveal conversations or measure how often a question is asked."],
     ["How do I turn the ads on?", "Choose Set up & launch for an eligible egbe.app page. You approve setup and launch separately. Your agent checks actual delivery after activation. OpenAI review and market availability can affect when ads appear."],
     ["Is the daily budget a hard limit?", "No. With an unchanged budget, OpenAI can spend up to twice the daily average on a single day. If OpenAI rejects a low budget, your agent asks before increasing it."],
-    ["Can I change my campaign goal?", "A new objective or conversion optimization goal needs a new campaign. Your agent can edit copy and context hints on the existing campaign with your approval."]
+    ["Can I change my campaign goal?", "A new objective or conversion optimization goal needs a new campaign. In Egbe’s account, your agent can edit copy and context hints with your approval. In your own account, you make those edits yourself."]
   ],
   closing: "Plan your first OpenAI ad"
 } satisfies Story;

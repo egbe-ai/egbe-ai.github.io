@@ -3,8 +3,8 @@ import type { Story } from "./schema";
 export default {
   title: "Find where users drop out of your signup funnel",
   headline: ["Where do new users", "get stuck?"],
-  pitch: "Your agent uses Egbe analytics and checkout data to find where people drop out between signup, first use and payment. See what to fix before buying traffic.",
-  heading: "What should you fix first?",
+  pitch: "Use Egbe analytics and checkout data to find where people drop out between signup, first use and payment. Decide what to measure or test next.",
+  heading: "What should you check first?",
   workflow: "Egbe’s product analytics show where people stop. The diagnosis playbook helps your agent check for missing events before recommending a product change.",
   flows: [
     {
@@ -31,14 +31,14 @@ export default {
     },
     {
       id: "test",
-      label: "Plan a fix",
+      label: "Plan the next step",
       steps: [
-        { icon: "site", method: "diagnose", title: "Inspect the step", text: "Walk through the point where new users stop and identify a likely obstacle." },
-        { icon: "tools", method: "build", title: "Scope a change", text: "Pick the smallest change that would test your explanation." },
-        { icon: "time", method: "reports", title: "Define success", text: "Agree on the event to watch and when to review the next group of users." }
+        { icon: "site", method: "diagnose", title: "Check the evidence", text: "A drop after signup tells you where to look. What did people try to do next?" },
+        { icon: "tools", method: "analytics", title: "Compare the evidence", text: "For example, compare upload attempts and completions in the same group before changing the upload screen." },
+        { icon: "time", method: "reports", title: "Choose the next step", text: "If the cause is unclear, decide what to measure. If the evidence supports it, plan one reversible change." }
       ],
-      output: "A small product change to test and a clear way to check the result.",
-      prompt: "Start with a verified drop and inspect the relevant product step using authorized test access. Separate possible causes from observed facts. Choose a reversible change, define an event, comparison group and review date, and specify what would rule out the explanation. Do not implement."
+      output: "A measurement plan if the cause is unclear, or one change to test with a review date.",
+      prompt: "Verify the drop and inspect the relevant step using authorized test access. Separate facts from possible causes. With signup counts alone, ask for the first useful action and check its tracking. If the cause is unclear, propose the smallest measurement that distinguishes the explanations, such as upload attempts and completions for the same cohort and time window. Explain how each result would guide the decision. Stop before recommending a change. Only if evidence supports a cause, propose one reversible change and what would rule out that explanation. Define the event, comparison group and review date. Do not implement anything."
     }
   ],
   faq: [
