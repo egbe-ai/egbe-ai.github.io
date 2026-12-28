@@ -1913,6 +1913,35 @@ function solutionTaskCount(path) {
   return id === "reddit-marketing" || Object.hasOwn(adChecks, id) ? 4 : 3;
 }
 
+test("See how it works shows the task, result and prompt together on mobile", async t => {
+  const { page } = await openPage(t, {
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+    timezoneId: "Europe/Lisbon", reducedMotion: "reduce",
+  });
+  await page.goto(base + "/solutions/");
+  const paths = await page.locator('main a[href^="/solutions/"]').evaluateAll(links => links.map(a => a.pathname));
+  assert.equal(paths.length, 20);
+  for (const path of paths) {
+    await page.goto(base + path);
+    await page.getByRole("button", { name: "Decline" }).waitFor();
+    await page.getByRole("link", { name: "See how it works" }).tap();
+    await page.waitForURL(base + path + "#capabilities");
+    // Measure before focusing or clicking anything that might scroll the page.
+    const visible = await page.evaluate(() => {
+      const task = document.querySelector("#capabilities input:checked + label");
+      const panel = task.nextElementSibling;
+      const top = document.querySelector("#nav").getBoundingClientRect().bottom;
+      const bottom = document.querySelector("#egbe-consent").getBoundingClientRect().top;
+      return [task, panel.querySelector("div > p"), panel.querySelector("button")].every(el => {
+        const box = el.getBoundingClientRect();
+        return box.top >= top && box.bottom <= Math.min(innerHeight, bottom) &&
+          el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+      });
+    });
+    assert.ok(visible, path);
+  }
+});
+
 test("the mobile Solutions menu and tasks work without JavaScript", async (t) => {
   const { page } = await openPage(t, { javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   page.setDefaultTimeout(5000);
