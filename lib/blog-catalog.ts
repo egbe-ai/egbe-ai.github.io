@@ -44,6 +44,17 @@ type Entry = {
 
 // Keep editorial links out of the browser search index.
 const entries: Record<string, Entry> = {
+  "when-to-automate-a-weekly-marketing-report": {
+    topic: "ai-agents-automation", tags: ["Marketing", "Analytics", "Newsletters"],
+    solutions: {
+      "competitor-monitoring": { step: "measure", relevance: "supporting", title: "Compare the time spent on repeated checks", previewOnly: true },
+    },
+    next: ["claude-code-for-marketing", "check-ai-marketing-report-date-ranges"],
+  },
+  "cost-of-one-ai-marketing-task": {
+    topic: "ai-agents-automation", tags: ["Marketing", "Competitors"],
+    next: ["claude-code-for-marketing", "ai-agent-google-ads"],
+  },
   "when-to-count-a-stripe-checkout-payment": {
     topic: "growth-marketing", tags: ["Marketing", "Analytics", "Attribution"],
     next: ["marketing-stack-for-ai-agents", "claude-code-for-marketing"],
@@ -302,6 +313,8 @@ export const formats = [...new Set(cards.map(card => card.format).filter(Boolean
 // Only reviewed articles may introduce or receive new links. Use the approved
 // alternatives when a preferred destination is outside the current rollout.
 const alternatives: Record<string, [string, string]> = {
+  "when-to-automate-a-weekly-marketing-report": ["check-ai-marketing-report-date-ranges", "review-an-ai-marketing-experiment"],
+  "cost-of-one-ai-marketing-task": ["review-an-ai-marketing-experiment", "check-competitor-reviews-by-version"],
   "when-to-count-a-stripe-checkout-payment": ["count-paid-subscription-renewals", "check-subscription-payback-from-collected-payments"],
   "compare-shopify-and-ga4-orders-when-totals-match": ["google-ads-conversion-actions-for-purchase-bidding", "compare-second-purchases-over-the-same-window"],
   "check-ai-marketing-report-date-ranges": ["compare-acquisition-costs-including-founder-time", "compare-second-purchases-over-the-same-window"],

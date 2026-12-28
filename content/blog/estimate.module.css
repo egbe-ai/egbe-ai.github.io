@@ -1,0 +1,9 @@
+/* Keep the full estimate legible until the shared mobile rows take over. */
+@media (min-width: 641px) {
+  table.estimate th, table.estimate td {
+    padding-inline: .35rem;
+    font-size: .92rem;
+    overflow-wrap: normal;
+    font-variant-numeric: tabular-nums;
+  }
+}
