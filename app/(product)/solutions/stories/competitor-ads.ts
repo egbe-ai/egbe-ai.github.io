@@ -26,7 +26,11 @@ export default {
         { icon: "site", method: "read", title: "Check the destination", text: "Verify the price, limits and trial terms visible on the public page." },
         { icon: "route", method: "destination", title: "Find the first hurdle", text: "See where the visitor is asked for an account, card or sales call." }
       ],
-      output: "A record of the path from ad to offer, with any hidden conditions you could verify.",
+      output: "An ad-to-page comparison.",
+      example: {
+        summary: "The ad offers a free trial. The US page shows 14 days free on Pro only.",
+        detail: "The next screen requires sign-in, so the card requirement is unknown. If your trial has limits, test stating them next to the button and compare signup completion rates.",
+      },
       prompt: "Use a public ad archive or ad and destination URLs I supply. Inspect the destination without clicking paid placements or submitting forms. Compare promise, plan, price and CTA for the same market. Stop at logins and label inaccessible steps. Save dated evidence and identify the biggest mismatch."
     },
     {

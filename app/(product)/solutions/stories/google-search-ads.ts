@@ -16,7 +16,11 @@ export default {
         { icon: "target", method: "paidSearch", title: "Choose buyer searches", text: "Match keywords to your offer and flag searches that could waste your budget." },
         { icon: "wallet", method: "paidTest", title: "Set spending rules", text: "Choose a goal, an affordable cost per signup or sale, and when to stop the test." }
       ],
-      output: "A plan with keywords, ad copy, a budget and clear rules for when to pause.",
+      output: "A keyword and budget plan.",
+      example: {
+        summary: "QueueNote supports time-stamped comments.",
+        detail: "The product page backs the ad copy “Leave time-stamped feedback.” Frame-level accuracy is unverified. Last month, “video feedback software” cost $40 for 20 clicks ($2 per click). Check search volume and bid ranges in an existing US Keyword Planner export without buying new research.",
+      },
       prompt: "Use my product and market to plan a Google Search campaign. Check account access, keyword ideas, search volume and bid ranges. If no advertiser is available, use the keyword_economics workflow of egbe-os-product-market-research for volume and historical click costs after I approve research costs, or use my export. Distinguish estimates from actual click costs. Group keywords by intent, check exclusions and match each draft ad to a landing page. Agree on the conversion event, target cost, daily budget, total test limit, review window and stop rules. Return the plan only. Do not create or change anything."
     },
     {

@@ -26,7 +26,11 @@ export default {
         { icon: "check", method: "market", title: "Rule out false alarms", text: "Check for currency, billing period or location differences." },
         { icon: "decide", method: "signals", title: "Choose a response", text: "Identify whether the change affects your offer or simply needs another check." }
       ],
-      output: "A brief showing what changed, the source and whether you need to act.",
+      output: "A report on changes to verify.",
+      example: {
+        summary: "The same US monthly plan included 5 seats on Dec 21 and 3 on Dec 28.",
+        detail: "Monthly billing still costs $12. The $9 monthly rate requires annual billing. Confirm the new seat limit in the plan terms before updating your sales comparison.",
+      },
       prompt: "Use the market-signals preset. Find the previous dated observation or ask for one. Recheck the same public pages, market and billing settings. Compare like for like. Separate verified changes, possible experiments and collection failures. Show before and after evidence and recommend an action only for material differences."
     },
     {

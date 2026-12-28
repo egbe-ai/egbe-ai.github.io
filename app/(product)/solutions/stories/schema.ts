@@ -86,6 +86,7 @@ export type Flow = {
   label: string;
   steps: [Action, Action, Action];
   output: string;
+  example?: { summary: string; detail: string };
   prompt: string;
 };
 
