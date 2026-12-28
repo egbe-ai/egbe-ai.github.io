@@ -1364,17 +1364,19 @@ test("tools only count consented events, keep inputs local and preserve the firs
   }
 });
 
-test("budget example and method remain usable without JavaScript", async t => {
-  const { page } = await openPage(t, { javaScriptEnabled: false });
+test("budget method links to both modes and 29 examples without JavaScript", async t => {
+  const { page } = await openPage(t, { javaScriptEnabled: false, viewport: { width: 320, height: 640 } });
   await page.goto(base + budgetPath);
   await page.getByText("How to check by hand", { exact: true }).press("Enter");
   assert.ok(await page.getByText(/entire test could cost at most/).isVisible());
   assert.ok(await page.getByText(/One more cent takes you/).isVisible());
-  const source = page.locator(".method").getByRole("link", { name: /method, code and tests in Egbe Labs/ });
+  const source = page.locator(".method").getByRole("link", {
+    name: "Code for both modes and 29 examples in Egbe Labs (v2)", exact: true,
+  });
   assert.ok(await source.isVisible());
   assert.equal(
     await source.getAttribute("href"),
-    "https://github.com/egbe-ai/egbe-labs/tree/38ace1e3f860bc3c848a08c51e39ad9116e2addb/tools/google-ads-budget-calculator"
+    "https://github.com/egbe-ai/egbe-labs/tree/97222df071814bb965a819aa12d847d566c633f7/tools/google-ads-budget-calculator"
   );
   assert.equal(await page.locator("#tool").isVisible(), false);
 });

@@ -363,8 +363,8 @@ export default function Calculator() {
           </a>
         </p>
         <p>
-          <a href="https://github.com/egbe-ai/egbe-labs/tree/38ace1e3f860bc3c848a08c51e39ad9116e2addb/tools/google-ads-budget-calculator">
-            View the detailed method, code and tests in Egbe Labs (v1.1)
+          <a href="https://github.com/egbe-ai/egbe-labs/tree/97222df071814bb965a819aa12d847d566c633f7/tools/google-ads-budget-calculator">
+            Code for both modes and 29 examples in Egbe Labs (v2)
           </a>
         </p>
       </details>
