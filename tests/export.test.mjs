@@ -366,6 +366,21 @@ test("paid channels stay together and explain Egbe account access before signup"
   }
 });
 
+test("solution outcomes and copyable prompts cover missing access and evidence", async () => {
+  const cases = [
+    ["free-tools", "build", /specification.*pending checks/, /working project.*permission to build.*list untested cases/],
+    ["growth-review", "test", /measurement plan if the cause is unclear/, /signup counts alone.*upload attempts and completions.*Stop before recommending a change/],
+    ["meta-ads", "launch", /still needs verification/, /original plan and token.*expect=PAUSED.*Do not create a duplicate.*separate launch approval/],
+    ["openai-ads", "optimize", /suggested edit with manual steps/, /own Ads Manager or you lack edit access.*manual steps.*Do not change anything.*Stop there/],
+  ];
+  for (const [slug, flow, outcome, limit] of cases) {
+    const page = await get(`out/solutions/${slug}/index.html`);
+    const panel = page.split(`id="steps-${flow}"`)[1].split("</noscript>")[0];
+    assert.match(panel.match(/What you get<\/span><p>(.*?)<\/p>/)[1], outcome, slug);
+    assert.match(panel.split("<noscript>")[1], limit, slug);
+  }
+});
+
 test("the Reddit solution has its own canonical page, breadcrumbs and sitemap entry", async () => {
   const page = await get("out/solutions/reddit-marketing/index.html");
   const url = site + "/solutions/reddit-marketing/";

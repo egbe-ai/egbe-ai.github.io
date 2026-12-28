@@ -3,9 +3,9 @@ import type { Story } from "./schema";
 export default {
   title: "Build a quiz funnel or free calculator for your site",
   headline: ["Turn a customer question", "into a free tool."],
-  pitch: "Egbe helps your agent find a question worth solving, build a quiz or calculator in your project and track what people do after the result.",
+  pitch: "Start with a customer question. Your agent can design a quiz or calculator, then build and test it with your permission once the project is ready.",
   heading: "How does a free tool lead to signups?",
-  workflow: "Egbe’s quiz tools connect personalized results to signup and track where people stop. For a calculator, your agent builds and tests your own formula.",
+  workflow: "Map each answer to a useful next step. For example, a buyer who knows their costs can estimate a budget. Someone who doesn’t can start with a cost checklist.",
   flows: [
     {
       id: "idea",
@@ -22,12 +22,12 @@ export default {
       id: "build",
       label: "Build a prototype",
       steps: [
-        { icon: "draft", method: "quiz", title: "Map the results", text: "Decide how each answer changes the recommendation a visitor sees." },
-        { icon: "tools", method: "build", title: "Build inside your site", text: "After approval, your agent turns the rules into an interactive preview." },
-        { icon: "check", method: "quiz", title: "Test the answers", text: "Try different inputs and confirm that each result leads to the right place." }
+        { icon: "draft", method: "quiz", title: "Map the results", text: "Pair each quiz answer with a next step. For a calculator, check the formula, units and a worked example." },
+        { icon: "tools", method: "build", title: "Check the project", text: "Without a working project, you get a specification and a list of checks still to run." },
+        { icon: "check", method: "quiz", title: "Test a private preview", text: "Once the project is ready and you approve the build, your agent can test each result and link." }
       ],
-      output: "A private quiz or calculator you can try, with test cases for each result.",
-      prompt: "Confirm a question, inputs, outcome rules and destination. For a calculator, ask for a verified formula and units. For a quiz, map answer combinations to outcomes. Show the plan first. After approval, build a private preview and test invalid inputs, boundary cases and links with synthetic data. Report gaps without publishing."
+      output: "A specification listing pending checks, or a private prototype with test results after an approved build.",
+      prompt: "Map each quiz answer to a result and next step. For a calculator, confirm the formula, units and a worked example. Show the specification first. Check for a working project and explicit permission to build. Design approval alone is insufficient. If either is missing, return the specification and list untested cases. Stop there. Otherwise build a private preview and test each branch, invalid inputs, boundary values and links with synthetic data. Report what passed, failed or remains untested. Do not publish."
     },
     {
       id: "review",
@@ -42,8 +42,8 @@ export default {
     }
   ],
   faq: [
-    ["Can I build a calculator instead?", "Yes. Give your agent the formula, units and a worked example. It can build a custom prototype and test boundary values with you."],
-    ["Where does the tool live?", "You choose a page on your site or in your product. The agent asks you to approve the plan before building a private prototype. You choose when to publish."],
+    ["Can I build a calculator instead?", "Yes. Share the formula, units and a worked example. For instance, 20 clicks at $2 per click cost $40. Your agent can use that example as a test case."],
+    ["Where does the tool live?", "You choose a page on your site or in your product. With a working project and your permission to build, your agent can create a private preview. You decide when to publish."],
     ["Do visitors have to sign up?", "You can show the full result first and ask people to sign up only when they want to save it."]
   ],
   closing: "Build a tool your buyers can use"
