@@ -1962,6 +1962,88 @@ test("All twenty solutions fit a narrow screen without JavaScript, even with ful
   }
 });
 
+test("solution events distinguish keyboard selection, clipboard outcomes and prompt signup", async t => {
+  const { page } = await openPage(t, { timezoneId: "Europe/Lisbon" });
+  await page.goto(base + "/solutions/google-search-ads/");
+  await page.getByRole("button", { name: "Accept" }).click();
+  await page.waitForFunction(() => window.umami);
+  await page.evaluate(() => {
+    window.events = [];
+    window.umami.track = (...args) => window.events.push(args);
+    Object.defineProperty(navigator, "clipboard", { value: {
+      writeText: () => new Promise((resolve, reject) => { window.write = { resolve, reject }; }),
+    } });
+  });
+  const events = () => page.evaluate(() => window.events);
+  const expected = action => ["sol_google-search-ads_launch_" + action];
+  await page.locator('#capabilities label[for="flow-plan"]').click();
+  assert.deepEqual(await events(), []);
+  await page.locator("#flow-plan").press("ArrowRight");
+  await page.locator("#steps-launch button").first().press("Enter");
+  const dialog = page.getByRole("dialog");
+  const copy = dialog.getByRole("button", { name: "Copy prompt" });
+  await dialog.getByLabel("Product website (optional)").fill("example.com/private?token=omitme");
+  await copy.click();
+  assert.deepEqual(await events(), [expected("select"), expected("open")]);
+  await page.evaluate(() => window.write.reject());
+  await dialog.getByText(/Text selected/).waitFor();
+  assert.ok(await dialog.locator("textarea").evaluate(el => el.selectionEnd === el.value.length));
+  await copy.click();
+  await page.evaluate(() => window.write.resolve());
+  await dialog.getByText(/Copied\. Paste/).waitFor();
+  const signup = dialog.getByRole("link", { name: "Sign up free" });
+  assert.equal(new URL(await signup.getAttribute("href")).origin, "https://dashboard.egbe.ai");
+  await signup.evaluate(link => link.addEventListener("click", e => e.preventDefault()));
+  await signup.press("Enter");
+  assert.deepEqual(await events(), ["select", "open", "failed", "copied", "signup"].map(expected));
+
+  // A pending write must not send its result after consent is withdrawn.
+  await copy.click();
+  await page.evaluate(() => {
+    window.egbeWebsiteTrackingAllowed = () => false;
+    window.write.reject();
+  });
+  await dialog.getByText(/Text selected/).waitFor();
+  assert.equal((await events()).length, 5);
+});
+
+test("Reddit uses fixed flow names and respects refusal even with a tracker present", async t => {
+  const { page } = await openPage(t, { timezoneId: "Europe/Lisbon" });
+  await page.goto(base + "/solutions/reddit-marketing/");
+  await page.getByRole("button", { name: "Decline" }).click();
+  const install = () => page.evaluate(() => {
+    window.events = [];
+    window.umami = { track: (...args) => window.events.push(args) };
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async () => {} } });
+  });
+  await install();
+  const input = page.locator("#reddit-url");
+  const useForm = async () => {
+    await input.fill("example.com/private?token=omitme");
+    await input.press("Enter");
+    await page.getByRole("button", { name: "Copy prompt" }).click();
+    await page.getByText(/Copied\. Paste/).waitFor();
+    await page.keyboard.press("Escape");
+  };
+  await useForm();
+  assert.deepEqual(await page.evaluate(() => window.events), []);
+  await page.getByRole("link", { name: "Cookie settings" }).click();
+  await page.getByRole("button", { name: "Accept" }).click();
+  await page.waitForFunction(() => window.umami?.identify);
+  await install();
+  await input.fill("file:///private");
+  await input.press("Enter");
+  await page.getByText(/Enter a website like/).waitFor();
+  await useForm();
+  await page.locator('label[for="flow-reply"]').click();
+  await page.locator("#steps-reply button").first().click();
+  assert.deepEqual(await page.evaluate(() => window.events), [
+    ["sol_reddit-marketing_site_select"], ["sol_reddit-marketing_site_open"],
+    ["sol_reddit-marketing_site_copied"], ["sol_reddit-marketing_reply_select"],
+    ["sol_reddit-marketing_reply_open"],
+  ]);
+});
+
 test("Every new solution has distinct workflows, private optional input and direct signup on mobile", async t => {
   const { page, outside } = await openPage(t, { viewport: { width: 390, height: 844 }, timezoneId: "Europe/Lisbon", reducedMotion: "reduce" });
   page.setDefaultTimeout(5000);
