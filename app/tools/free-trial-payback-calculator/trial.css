@@ -284,8 +284,8 @@
   margin-top: 22px;
 }
 @media (max-width: 850px) {
-  .sheet,
-  #handoff {
+  .payback .sheet,
+  .payback #handoff {
     display: block;
   }
   .payback #entry {
@@ -302,8 +302,8 @@
   }
 }
 @media (max-width: 540px) {
-  .tag,
-  #stage {
+  .payback .tag,
+  .payback #stage {
     font-size: 12px;
   }
   .payback h1 {
@@ -529,7 +529,7 @@
   resize: vertical;
 }
 @media (min-width: 971px) and (min-height: 760px) {
-  #advanced aside {
+  .payback #advanced aside {
     position: sticky;
     top: 12px;
     max-height: calc(100vh - 24px);
@@ -537,12 +537,12 @@
   }
 }
 @media (max-width: 970px) {
-  #advanced .columns {
+  .payback #advanced .columns {
     display: block;
   }
 }
 @media (max-width: 590px) {
-  #advanced .grid {
+  .payback #advanced .grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .payback #advanced section,
@@ -570,7 +570,7 @@
   font-weight: 600;
 }
 @media (max-width: 970px) {
-  #advanced .jump {
+  .payback #advanced .jump {
     display: inline-block;
   }
 }
@@ -626,7 +626,7 @@
   margin-inline: 0;
 }
 @media (max-width: 590px) {
-  #advanced fieldset {
+  .payback #advanced fieldset {
     padding: 10px;
   }
   .payback #advanced .jump {

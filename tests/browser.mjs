@@ -1527,6 +1527,9 @@ test("trial payback separates examples, first entry and consented interactions",
     page.on("request", r => requests.push(r.url()));
     const events = () => page.evaluate(() => window.events || []);
     assert.equal(await page.locator("#entry input:visible").count(), 3);
+    const entry = await page.locator("#entry").boundingBox();
+    const answer = await page.locator("#result").boundingBox();
+    assert.ok(answer.y >= entry.y + entry.height, "Stack the answer below the inputs on mobile");
     await page.locator("#demo").press("Enter");
     assert.equal(await page.innerText("#answer"), "$40.00 short");
     await page.fill("#spend", "160.01");
