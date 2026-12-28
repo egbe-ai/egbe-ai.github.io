@@ -2,9 +2,12 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { PromptDialog } from "../prompt";
-import { redditInfo as info } from "./brief-info";
+import { countFlow } from "../flow-events";
+import { redditInfo } from "./brief-info";
 import { publicPage } from "../public-page";
 import styles from "../solution.module.css";
+
+const info = { ...redditInfo, flow: "site" };
 
 const research = `Find recent Reddit discussions relevant to my customers. Use egbe-os-search if needed. Read the replies and community rules before recommending anything. Filter out irrelevant, closed or fully answered threads.
 
@@ -43,8 +46,12 @@ export function BriefBuilder() {
       input.current?.focus();
       return;
     }
+    if (!dialog.current) return;
     setTask(prompt);
-    dialog.current?.showModal();
+    // A valid submission is the explicit choice of the custom Reddit workflow.
+    void countFlow(info, "select");
+    dialog.current.showModal();
+    void countFlow(info, "open");
   }
 
   return (

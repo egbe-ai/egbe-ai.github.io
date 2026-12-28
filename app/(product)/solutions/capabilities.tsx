@@ -1,21 +1,22 @@
 import { Fragment } from "react";
 import { ActionIcon } from "./action-icon";
-import { TaskPrompt, type PromptInfo } from "./prompt";
+import { TaskPrompt, WorkflowChoice, type PromptInfo } from "./prompt";
 import { methods, type Flow } from "./stories/schema";
 import styles from "./capabilities.module.css";
 
 export function Capabilities({ name, flows, info }: {
   name: string;
   flows: readonly Flow[];
-  info: (flow: Flow) => PromptInfo;
+  info: (flow: Flow) => Omit<PromptInfo, "flow">;
 }) {
   return (
     <fieldset className={styles.flows} aria-label={name + " workflows"} data-count={flows.length}>
       {flows.map((flow, index) => {
         const { id, label, steps, output, prompt } = flow;
+        const task = { ...info(flow), flow: id };
         return (
           <Fragment key={id}>
-            <input type="radio" name="workflow" id={"flow-" + id} defaultChecked={index === 0} aria-controls={"steps-" + id} />
+            <WorkflowChoice event={task.event} flow={id} first={index === 0} />
             <label htmlFor={"flow-" + id}>{label}</label>
             <div className={styles.panel} id={"steps-" + id}>
               <ol>
@@ -34,7 +35,7 @@ export function Capabilities({ name, flows, info }: {
               <div className={styles.output}>
                 <span>What you get</span>
                 <p>{output}</p>
-                <TaskPrompt info={info(flow)} label={label} prompt={prompt} />
+                <TaskPrompt info={task} label={label} prompt={prompt} />
               </div>
             </div>
           </Fragment>

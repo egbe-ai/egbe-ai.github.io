@@ -2,12 +2,21 @@
 
 import { useRef, useState, type RefObject } from "react";
 import { dashboardUrl } from "../../../lib/site";
+import { countFlow, flowTracker, type FlowKey } from "./flow-events";
 import { publicPage } from "./public-page";
 import styles from "./solution.module.css";
 
 const setup = "If needed, connect Egbe first using the agent instructions at https://docs.egbe.ai/start/connect-agent.md. I’ll sign in when prompted.";
 
-export type PromptInfo = { name: string; event: string; instructions: string };
+export type PromptInfo = FlowKey & { name: string; instructions: string };
+
+export function WorkflowChoice({ event, flow, first }: FlowKey & { first: boolean }) {
+  return (
+    <input type="radio" name="workflow" id={"flow-" + flow} defaultChecked={first} aria-controls={"steps-" + flow}
+      onChange={() => countFlow({ event, flow }, "select")} />
+  );
+}
+
 export function PromptDialog({ dialog, task, info, label }: {
   dialog: RefObject<HTMLDialogElement | null>; task: string; info: PromptInfo; label?: string;
 }) {
@@ -27,14 +36,19 @@ export function PromptDialog({ dialog, task, info, label }: {
   ].filter(Boolean).join("\n\n");
 
   async function copy() {
+    // Require permission both at the click and when the asynchronous write settles.
+    const countResult = Boolean(flowTracker());
     try {
       await navigator.clipboard.writeText(prompt);
-      setStatus("Copied. Paste it into your agent to start.");
     } catch {
+      if (countResult) void countFlow(info, "failed");
       message.current?.focus();
       message.current?.select();
       setStatus("Text selected. Use your device’s copy command.");
+      return;
     }
+    if (countResult) void countFlow(info, "copied");
+    setStatus("Copied. Paste it into your agent to start.");
   }
 
   return (
@@ -68,7 +82,8 @@ export function PromptDialog({ dialog, task, info, label }: {
       <button className={styles.primary} type="button" disabled={invalid} onClick={copy} data-umami-event={"solutions_" + info.event + "_copy"}>Copy prompt</button>
       <small role="status">{status}</small>
       <div className={styles.promptSignup}>
-        New to Egbe? <a href={dashboardUrl} data-umami-event={"solutions_" + info.event + "_prompt_sign_up"}>Sign up free <span aria-hidden="true">→</span></a>
+        New to Egbe? <a href={dashboardUrl} onClick={() => countFlow(info, "signup")}
+          data-umami-event={"solutions_" + info.event + "_prompt_sign_up"}>Sign up free <span aria-hidden="true">→</span></a>
       </div>
     </dialog>
   );
@@ -79,7 +94,11 @@ export function TaskPrompt({ label, prompt, info }: { label: string; prompt: str
   return (
     <>
       <button className={styles.getPrompt} type="button" aria-label={"Get prompt for " + label}
-        onClick={() => dialog.current?.showModal()}>Get prompt <span aria-hidden="true">↗</span></button>
+        onClick={() => {
+          if (!dialog.current) return;
+          dialog.current.showModal();
+          void countFlow(info, "open");
+        }}>Get prompt <span aria-hidden="true">↗</span></button>
       <noscript><details><summary>Read prompt</summary><p>{setup} {prompt} {info.instructions}</p></details></noscript>
       <PromptDialog info={info} dialog={dialog} task={prompt} label={label} />
     </>
