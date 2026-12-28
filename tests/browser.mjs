@@ -1942,6 +1942,42 @@ test("See how it works shows the task, result and prompt together on mobile", as
   }
 });
 
+test("Solutions examples stay with their task and outside the prompt", async t => {
+  const { page } = await openPage(t, {
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+    timezoneId: "Europe/Lisbon", reducedMotion: "reduce",
+  });
+  for (const [slug, id, summary, detail] of [
+    ["google-search-ads", "plan", /QueueNote/, /\$2 per click/],
+    ["competitor-ads", "route", /14 days free on Pro only/, /card requirement is unknown/],
+    ["competitor-monitoring", "changes", /5 seats on Dec 21/, /requires annual billing/],
+  ]) {
+    await page.goto(base + "/solutions/" + slug + "/");
+    await page.getByRole("button", { name: "Decline" }).waitFor();
+    await page.getByRole("link", { name: "See how it works" }).tap();
+    await page.waitForURL(/#capabilities$/);
+    await page.locator('label[for="flow-' + id + '"]').tap();
+    const panel = page.locator("#steps-" + id);
+    const sample = panel.locator("small").filter({ hasText: summary });
+    const notes = panel.getByRole("complementary", { name: "Example details" });
+    assert.match(await sample.innerText(), /^Example/);
+    assert.match(await notes.innerText(), detail);
+    const button = panel.getByRole("button", { name: /Get prompt for/ });
+    const box = await button.boundingBox();
+    assert.ok((await sample.boundingBox()).y < box.y);
+    assert.ok(box.y + box.height <= (await page.locator("#egbe-consent").boundingBox()).y, slug);
+    assert.ok((await notes.boundingBox()).y >= box.y + box.height);
+    await button.tap();
+    const dialog = page.getByRole("dialog");
+    const prompt = await dialog.locator("textarea").inputValue();
+    assert.doesNotMatch(prompt, summary);
+    assert.doesNotMatch(prompt, detail);
+    await page.keyboard.press("Escape");
+    await page.locator("#flow-" + id).press("ArrowRight");
+    assert.equal(await page.locator('#capabilities aside:visible').count(), 0);
+  }
+});
+
 test("the mobile Solutions menu and tasks work without JavaScript", async (t) => {
   const { page } = await openPage(t, { javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   page.setDefaultTimeout(5000);
