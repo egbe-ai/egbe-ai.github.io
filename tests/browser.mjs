@@ -527,7 +527,10 @@ test("first entry credits only a consented, corroborated editorial publisher lin
     exported.push({ approval, cookie });
 
     if (approval.landingPath === calculator) {
-      await journeyCase.page.locator("#agent").click();
+      await journeyCase.page.fill("#risk", "125");
+      await journeyCase.page.fill("#net", "24.65");
+      await journeyCase.page.fill("#target", "4");
+      await journeyCase.page.click("#preview summary");
       await journeyCase.page.locator("#dashboard").click();
     } else await journeyCase.page.getByRole("link", { name: "Sign up" }).first().click();
     assert.doesNotMatch(journeyCase.page.url(), /egbe-editorial|editorial_fixture|reviewed-article/);
@@ -1230,12 +1233,30 @@ test("budget calculator works at phone width, with keyboard, rounding, missing c
   await page.locator('main a[href="' + budgetPath + '"]').click();
   await page.getByRole("button", { name: "Decline" }).click();
   const read = id => page.locator("#" + id).innerText();
-  await page.waitForFunction(() => document.getElementById("amount")?.textContent === "$22.72");
-  await page.locator("#jump").focus();
-  await page.keyboard.press("Enter");
-  await page.keyboard.press("Tab");
+  await page.locator("#tool").waitFor();
+  assert.equal(await page.locator("#entry input:visible").count(), 3);
+  const entry = await page.locator("#entry").boundingBox();
+  assert.ok((await page.locator("#result").boundingBox()).y >= entry.y + entry.height);
+  await page.fill("#risk", "125");
+  await page.locator("#risk").press("Enter");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "net");
+  await page.fill("#net", "24.65");
+  await page.fill("#target", "4");
+  await page.locator("#target").press("Enter");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "result");
+  assert.equal(await read("answer"), "$98.60");
+  await page.fill("#target", "6");
+  assert.equal(await read("answer"), "$125.00");
+  await page.fill("#net", "");
+  assert.equal(await page.inputValue("#task"), "");
+  assert.ok(await page.isHidden("#handoff"));
+  await page.locator("#advanced > summary").press("Enter");
+  await page.click("#sample");
+  assert.equal(await read("amount"), "$22.72");
+  await page.click("#sample");
+  await page.locator("#clear").press("Enter");
   assert.equal(await page.evaluate(() => document.activeElement.id), "sales");
-  const fields = ["buyers", "sales", "costs", "reserve", "risk", "target", "setup", "rate", "base", "limit"];
+  const fields = ["buyers", "sales", "costs", "reserve", "fullRisk", "fullTarget", "setup", "rate", "base", "control"];
   for (const [values, cap, amount, fee, status, next] of [
     [[4,136,60,3,50,3,7,8,"media","total"], "$48.00", "$37.96", "$3.04", "Draft only", "$48.01"],
     [[6,198,90,2,55,3,8,9,"both","total"], "$48.00", "$36.03", "$3.97", "Draft only", "$48.01"],
@@ -1254,15 +1275,21 @@ test("budget calculator works at phone width, with keyboard, rounding, missing c
     assert.deepEqual(await Promise.all(["cap", "amount", "charge", "badge"].map(read)), [cap, amount, fee, status]);
     if (next) assert.ok((await read("check")).includes("total to " + next));
     const brief = await page.locator("#brief").inputValue();
-    assert.match(brief, /Do not access accounts, change settings, launch or spend/);
-    if (!next) assert.doesNotMatch(brief, /Ad ceiling/);
-    if (values[8] === "unknown") assert.equal(brief.split("Check what the fee applies to.").length, 2);
-    if (values[7] === "") assert.equal(brief.split("Fee rate missing.").length, 2);
+    if (next) {
+      assert.match(brief, /Do not access accounts, claim to verify a cap, change settings, launch or spend/);
+      assert.ok(brief.includes("Ad ceiling " + amount));
+    } else {
+      assert.equal(brief, "");
+      assert.ok(await page.isHidden("#agent"));
+    }
+    const errors = await read("errors");
+    if (values[8] === "unknown") assert.equal(errors.split("Check what the fee applies to.").length, 2);
+    if (values[7] === "") assert.equal(errors.split("Fee rate missing.").length, 2);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }
   await page.locator("#clear").click();
   assert.equal(await read("amount"), "Not available");
-  await page.locator("#reset").click();
+  await page.click("#sample");
   assert.equal(await read("amount"), "$22.72");
 });
 
@@ -1308,10 +1335,18 @@ test("tools only count consented events, keep inputs local and preserve the firs
     const address = page.url();
     const requests = [];
     page.on("request", r => requests.push(r.url()));
-    await page.locator("#sales").fill("835.17");
-    await page.locator("#sales").fill("835.18");
-    await page.locator("#agent").click();
-    await page.locator("#brief").waitFor();
+    await page.click("#demo");
+    await page.fill("#risk", "835.17");
+    assert.ok(await page.isHidden("#handoff"));
+    assert.deepEqual(await page.evaluate(() => window.events || []), decline ? [] : [[]]);
+    await page.click("#demo");
+    assert.equal(await page.inputValue("#risk"), "");
+    await page.fill("#risk", "835.18");
+    await page.fill("#net", "24.65");
+    assert.deepEqual(await page.evaluate(() => window.events || []), decline ? [] : [[], ["tools_ads_start"]]);
+    await page.fill("#target", "4");
+    await page.click("#preview summary");
+    assert.match(await page.inputValue("#task"), /98\.60/);
     assert.equal(page.url(), address);
     // The attribution script adds the handoff during the click, not at render.
     // Block navigation so this never reaches a real account.
@@ -1321,7 +1356,7 @@ test("tools only count consented events, keep inputs local and preserve the firs
     if (decline) assert.equal(href, "https://dashboard.egbe.ai/");
     else assert.equal(JSON.parse(new URL(href).searchParams.get("egbe_entry")).landing_path, landing.slice(0,-1));
     const saved = await page.evaluate(() => JSON.stringify([localStorage, sessionStorage, document.cookie, location.href, Array.from(document.links, a => a.href)]));
-    assert.doesNotMatch(saved + href, /835\.1[78]|22\.72|Review this Google Ads test/);
+    assert.doesNotMatch(saved + href, /835\.1[78]|24\.65|98\.60|22\.72|Review this Google Ads test/);
     assert.deepEqual(requests, []);
     assert.deepEqual(await page.evaluate(() => window.events || []), decline ? [] :
       [[], ["tools_ads_start"], ["tools_ads_calculate"], ["tools_ads_brief"], ["tools_ads_dashboard"]]);
@@ -1332,7 +1367,8 @@ test("tools only count consented events, keep inputs local and preserve the firs
 test("budget example and method remain usable without JavaScript", async t => {
   const { page } = await openPage(t, { javaScriptEnabled: false });
   await page.goto(base + budgetPath);
-  assert.ok(await page.getByText("Work it out by hand").isVisible());
+  await page.getByText("How to check by hand", { exact: true }).press("Enter");
+  assert.ok(await page.getByText(/entire test could cost at most/).isVisible());
   assert.ok(await page.getByText(/One more cent takes you/).isVisible());
   const source = page.locator(".method").getByRole("link", { name: /method, code and tests in Egbe Labs/ });
   assert.ok(await source.isVisible());
@@ -1340,7 +1376,7 @@ test("budget example and method remain usable without JavaScript", async t => {
     await source.getAttribute("href"),
     "https://github.com/egbe-ai/egbe-labs/tree/38ace1e3f860bc3c848a08c51e39ad9116e2addb/tools/google-ads-budget-calculator"
   );
-  assert.equal(await page.locator("#inputs").isVisible(), false);
+  assert.equal(await page.locator("#tool").isVisible(), false);
 });
 
 test("blog cards stack covers above full-width titles and use right-hand thumbnails on phones", async (t) => {

@@ -4,7 +4,7 @@ export const budgetTool = {
   title: "Google Ads budget calculator",
   href: catalogPath + "google-ads-budget-calculator/",
   description:
-    "Use your first sales, costs and loss limit to see how much you can set aside for clicks after setup and fees.",
+    "Compare your loss limit with what your first sales could cover. Check how much remains for ads after setup and fees.",
   action: "Calculate a budget",
   preview: "budget",
 } as const;

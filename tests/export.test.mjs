@@ -180,7 +180,10 @@ test("tools have static discovery, calculation guidance and no session recorder"
     assert.match(html, /name="description"/);
   }
   assert.ok(tool.includes('href="/tools/"'));
-  assert.ok(tool.includes("Work it out by hand") && tool.includes("$22.72") && tool.includes("$30.01"));
+  assert.ok(tool.includes("How to check by hand") && tool.includes("$22.72") && tool.includes("$30.01"));
+  for (const id of ["loss-limit-and-sales", "buyers-on-different-plans", "two-separate-fees"]) {
+    assert.ok(tool.includes('id="' + id + '"'));
+  }
   assert.equal(await get("out/tools/ads-budget.js"), await get("public/tools/ads-budget.js"));
 });
 
