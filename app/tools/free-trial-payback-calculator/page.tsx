@@ -380,10 +380,9 @@ export default function TrialPayback() {
         </p>
 
         <p>
-          <a href="https://github.com/egbe-ai/egbe-labs/tree/8c5274194ecf59f5a0b8610d4a20a8ac9cad7160/tools/free-trial-payback-calculator">
-            Detailed calculation code and eight examples on GitHub (v2)
+          <a href="https://github.com/egbe-ai/egbe-labs/tree/e554265e1e3971de2c695fd852798f1bf4c75ed3/tools/free-trial-payback-calculator">
+            Code for both modes and 20 examples on GitHub (v3)
           </a>
-          . This earlier version covers the detailed model only.
         </p>
       </details>
       <Script src="/tools/trial-payback.js?v=3" strategy="afterInteractive" />
