@@ -167,7 +167,7 @@ test("tools have static discovery, calculation guidance and no session recorder"
   assert.ok(hub.includes('href="' + trial + '"'));
   assert.ok(payback.includes('href="/tools/"'));
   assert.match(payback, /How to check by hand/);
-  assert.ok(payback.includes("The $60 left covers the bill exactly"));
+  assert.ok(payback.includes("That covers 80% with $40 still to go"));
   assert.equal(await get("out/tools/trial-payback.js"), await get("public/tools/trial-payback.js"));
   assert.match(home, /href="\/tools\/">Free tools/);
   assert.ok(hub.includes('href="' + calculator + '"'));

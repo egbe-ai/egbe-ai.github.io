@@ -13,7 +13,7 @@ export const trialTool = {
   title: "Free trial payback calculator",
   href: catalogPath + "free-trial-payback-calculator/",
   description:
-    "Check whether first payments after free trials covered your ad costs. Account for refunds, fees and ad credits.",
+    "Enter three numbers to see how much of your ad spend first payments covered. Check different plans and refunds in detail.",
   action: "Check payback",
   preview: "trial",
 } as const;
