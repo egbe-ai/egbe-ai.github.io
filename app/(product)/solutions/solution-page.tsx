@@ -126,7 +126,7 @@ export function SolutionPage({
           <h2>{closing}</h2>
           <div className={styles.actions}>
             <Signup placement="closing" />
-            <a className={styles.secondary} href={isReddit ? "#reddit-url" : "#capabilities"}>{isReddit ? "Start with your site" : "Choose a task"} <span aria-hidden="true">↑</span></a>
+            <a className={styles.secondary} href={isReddit ? "#reddit-url" : "#capabilities"}>{isReddit ? "Start with your site" : solution.id === "pricing-research" ? "Review the task" : "Choose a task"} <span aria-hidden="true">↑</span></a>
           </div>
         </section>
       </main>

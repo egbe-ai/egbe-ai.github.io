@@ -46,7 +46,10 @@ type Entry = {
 const entries: Record<string, Entry> = {
   "weekly-competitor-price-monitoring": {
     topic: "market-research", format: "Egbe Guides", tags: ["GTM", "Marketing", "Competitors", "Pricing"],
-    solutions: { "competitor-monitoring": { step: "apply", relevance: "direct", previewOnly: true } },
+    solutions: {
+      "competitor-monitoring": { step: "apply", relevance: "direct", previewOnly: true },
+      "pricing-research": { step: "apply", relevance: "supporting", previewOnly: true },
+    },
     next: ["check-competitor-reviews-by-version", "review-an-ai-marketing-experiment"],
   },
   "check-an-ai-market-research-claim": {
@@ -93,12 +96,14 @@ const entries: Record<string, Entry> = {
   "compare-second-purchases-over-the-same-window": {
     topic: "growth-marketing", tags: ["Marketing", "Analytics", "Audience"],
     solutions: {
+      "pricing-research": { step: "measure", relevance: "supporting", previewOnly: true },
       "growth-review": { step: "measure", relevance: "supporting", title: "Compare groups after the same number of days", previewOnly: true },
     },
     next: ["market-research-for-founders", "marketing-stack-for-ai-agents"],
   },
   "count-paid-subscription-renewals": {
     topic: "growth-marketing", tags: ["Analytics", "Marketing"],
+    solutions: { "pricing-research": { step: "measure", relevance: "supporting", previewOnly: true } },
     next: ["check-subscription-payback-from-collected-payments", "marketing-stack-for-ai-agents"],
   },
   "flat-fee-or-commission-for-an-app-demo": {
@@ -121,6 +126,7 @@ const entries: Record<string, Entry> = {
   },
   "do-lifetime-sales-prove-subscription-demand": {
     topic: "growth-marketing", tags: ["Marketing", "App stores", "Analytics"],
+    solutions: { "pricing-research": { step: "start", relevance: "supporting", previewOnly: true } },
     next: ["next-acquisition-channel", "ai-agent-google-ads"],
   },
   "compare-acquisition-costs-including-founder-time": {

@@ -1,0 +1,22 @@
+.example {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(24px, 5vw, 72px);
+  margin-top: 40px;
+  padding-top: 36px;
+  border-top: 1px solid var(--edge);
+}
+.example h3 { font-size: clamp(24px, 2.4vw, 32px); line-height: 1.15; font-weight: 500; letter-spacing: -.025em; }
+.example p { margin-top: 16px; }
+.example a { color: var(--accent-2); text-decoration: underline; }
+.example table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.example caption { text-align: left; font-weight: 600; padding-bottom: 12px; }
+.example th, .example td { border-bottom: 1px solid var(--edge); padding: 12px 8px; text-align: right; }
+.example th:first-child { text-align: left; }
+.example tbody th { font-weight: 400; }
+.example strong { color: var(--accent-2); }
+.example blockquote { margin: 12px 0 0; padding: 16px 20px; border-radius: 16px; background: var(--alt); font-size: 18px; line-height: 1.4; }
+@media (max-width: 860px) {
+  .example { grid-template-columns: 1fr; }
+  .example th, .example td { padding-inline: 5px; }
+}

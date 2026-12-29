@@ -18,6 +18,7 @@ import customerReviews from "./customer-reviews";
 import keywordResearch from "./keyword-research";
 import marketExpansion from "./market-expansion";
 import competitorMonitoring from "./competitor-monitoring";
+import pricingResearch from "./pricing-research";
 import growthReview from "./growth-review";
 
 export const stories = {
@@ -40,4 +41,5 @@ export const stories = {
   "market-expansion": marketExpansion,
   "competitor-monitoring": competitorMonitoring,
   "growth-review": growthReview,
+  "pricing-research": pricingResearch,
 } satisfies Record<Exclude<SolutionId, "reddit-marketing">, Story>;

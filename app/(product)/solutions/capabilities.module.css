@@ -9,6 +9,7 @@
   padding: 0;
   column-gap: 8px;
 }
+.flows[data-count="1"] { --tasks: 1; }
 .flows[data-count="4"] { --tasks: 4; }
 .flows > input {
   position: absolute;
