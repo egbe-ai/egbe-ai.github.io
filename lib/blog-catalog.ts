@@ -44,6 +44,11 @@ type Entry = {
 
 // Keep editorial links out of the browser search index.
 const entries: Record<string, Entry> = {
+  "weekly-competitor-price-monitoring": {
+    topic: "market-research", format: "Egbe Guides", tags: ["GTM", "Marketing", "Competitors", "Pricing"],
+    solutions: { "competitor-monitoring": { step: "apply", relevance: "direct", previewOnly: true } },
+    next: ["check-competitor-reviews-by-version", "review-an-ai-marketing-experiment"],
+  },
   "check-an-ai-market-research-claim": {
     topic: "market-research", tags: ["GTM", "Audience"],
     next: ["market-research-for-founders", "find-more-customers-like-your-first-buyers"],
@@ -317,6 +322,7 @@ export const formats = [...new Set(cards.map(card => card.format).filter(Boolean
 // Only reviewed articles may introduce or receive new links. Use the approved
 // alternatives when a preferred destination is outside the current rollout.
 const alternatives: Record<string, [string, string]> = {
+  "weekly-competitor-price-monitoring": ["check-competitor-reviews-by-version", "review-an-ai-marketing-experiment"],
   "check-an-ai-market-research-claim": ["recruit-customer-interview-participants", "check-competitor-reviews-by-version"],
   "when-to-automate-a-weekly-marketing-report": ["check-ai-marketing-report-date-ranges", "review-an-ai-marketing-experiment"],
   "cost-of-one-ai-marketing-task": ["review-an-ai-marketing-experiment", "check-competitor-reviews-by-version"],

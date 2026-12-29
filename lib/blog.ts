@@ -1,3 +1,4 @@
+import { weeklyPrices } from "../content/blog/weekly-competitor-price-monitoring";
 import { researchClaim } from "../content/blog/check-an-ai-market-research-claim";
 import { taskEstimate } from "../content/blog/cost-of-one-ai-marketing-task";
 import { reportTime } from "../content/blog/when-to-automate-a-weekly-marketing-report";
@@ -52,7 +53,7 @@ export type Post = {
 };
 
 export const previewDrafts = process.env.NODE_ENV === "development" || process.env.BLOG_PREVIEW_DRAFTS === "1";
-export const posts: readonly Post[] = [researchClaim, reportTime, taskEstimate, checkoutDay, orderLists, reportDates, purchaseGoals, repeatWindow, paidRenewals, creatorQuotes, featuringNomination, storeLocalization, lifetimeSales, founderTime, cohortPayback, storeKeywords, waitlistBatch, directoryChoice, planReview, newsletterSwap, reviewVersion, posterLocation, referralLimit, newsletterQuote, creatorDemo, interviewSample, experimentReview, nextChannel, repeatCampaign, findCommunities, adsBudget, paymentSources, polsiaAlternatives, polsiaMigration, marketResearch, onePlan, byoa].filter((post) => post.publishedAt || previewDrafts);
+export const posts: readonly Post[] = [weeklyPrices, researchClaim, reportTime, taskEstimate, checkoutDay, orderLists, reportDates, purchaseGoals, repeatWindow, paidRenewals, creatorQuotes, featuringNomination, storeLocalization, lifetimeSales, founderTime, cohortPayback, storeKeywords, waitlistBatch, directoryChoice, planReview, newsletterSwap, reviewVersion, posterLocation, referralLimit, newsletterQuote, creatorDemo, interviewSample, experimentReview, nextChannel, repeatCampaign, findCommunities, adsBudget, paymentSources, polsiaAlternatives, polsiaMigration, marketResearch, onePlan, byoa].filter((post) => post.publishedAt || previewDrafts);
 
 export function postPath(post: Pick<Post, "slug">) {
   return `/blog/${post.slug}/`;
