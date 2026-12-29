@@ -29,6 +29,7 @@ export const solutions = [
   { id: "market-expansion", goal: "research", title: "Market Expansion", hint: "Choose a country to test" },
   { id: "competitor-monitoring", goal: "research", title: "Competitor Monitoring", hint: "Catch changes worth acting on" },
   { id: "growth-review", goal: "research", title: "Growth Review", hint: "Find where signups get stuck" },
+  { id: "pricing-research", goal: "research", title: "Pricing Research", hint: "Compare pay per use with a subscription" },
 ] as const satisfies readonly { id: string; goal: keyof typeof goals; title: string; hint: string }[];
 
 export type Solution = typeof solutions[number];

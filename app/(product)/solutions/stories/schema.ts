@@ -97,7 +97,7 @@ export type Story = {
   pitch: string;
   heading: string;
   workflow: string;
-  flows: [Flow, Flow, Flow] | [Flow, Flow, Flow, Flow];
+  flows: [Flow] | [Flow, Flow, Flow] | [Flow, Flow, Flow, Flow];
   faq: [string, string][];
   closing: string;
 };

@@ -1654,7 +1654,7 @@ test("trial payback separates examples, first entry and consented interactions",
   }
 });
 
-test("the short Solutions menu and the filtered catalog lead to all twenty pages", async (t) => {
+test("the short Solutions menu and the filtered catalog lead to all 21 pages", async (t) => {
   const { page } = await openPage(t, { timezoneId: "Europe/Lisbon", reducedMotion: "reduce" });
   page.setDefaultTimeout(5000);
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: base });
@@ -1670,7 +1670,7 @@ test("the short Solutions menu and the filtered catalog lead to all twenty pages
   await trigger.click();
   assert.equal(await header.locator('.egbe-group a[href^="/solutions/"]').count(), 12);
   assert.equal(await header.getByRole("link", { name: "Free tools" }).getAttribute("href"), "/tools/");
-  await header.getByRole("link", { name: "All 20 solutions" }).click();
+  await header.getByRole("link", { name: "All 21 solutions" }).click();
   assert.equal(page.url(), base + "/solutions/");
   await trigger.click();
   await header.getByRole("link", { name: /Google Search Ads/ }).click();
@@ -1683,7 +1683,7 @@ test("the short Solutions menu and the filtered catalog lead to all twenty pages
     ["reddit-marketing","free-tools","tiktok-reels","youtube-videos","x-threads","seo-content"]);
   await page.evaluate(() => { location.hash = "competitor-ads"; });
   await page.locator("#competitor-ads:focus").waitFor();
-  assert.equal(await page.locator("main :is(details, a)[id]:visible").count(), 20);
+  assert.equal(await page.locator("main :is(details, a)[id]:visible").count(), 21);
   assert.equal(await header.locator("details[open]").count(), 0);
   await trigger.click();
   await page.locator("main").click({ position: { x: 1, y: 1 } });
@@ -1720,12 +1720,12 @@ test("the footer keeps direct solution links and keyboard controls across screen
     } else {
       assert.equal(await groups.count(), 0);
     }
-    assert.equal(await links.count(), 20);
+    assert.equal(await links.count(), 21);
     assert.ok(await footer.evaluate(el => el.scrollWidth <= el.clientWidth));
   }
   await page.setViewportSize({ width: 1280, height: 850 });
   await groups.first().waitFor({ state: "hidden" });
-  assert.equal(await links.count(), 20);
+  assert.equal(await links.count(), 21);
   await footer.getByRole("link", { name: "LinkedIn Ads", exact: true }).click();
   assert.equal(page.url(), base + "/solutions/linkedin-ads/");
   await page.setViewportSize({ width: 390, height: 844 });
@@ -1741,7 +1741,7 @@ test("footer destinations stay usable on mobile without client scripts", async t
     await page.goto(base + path);
     const footer = page.getByRole("contentinfo");
     assert.equal(await footer.getByRole("button").count(), 0);
-    assert.equal(await footer.locator('a[href^="/solutions/"]:visible').count(), 21);
+    assert.equal(await footer.locator('a[href^="/solutions/"]:visible').count(), 22);
     assert.ok(await footer.evaluate(el => el.scrollWidth <= el.clientWidth));
     await footer.getByRole("link", { name: "Google Search Ads", exact: true }).click();
     assert.equal(page.url(), base + "/solutions/google-search-ads/");
@@ -1910,6 +1910,7 @@ const adChecks = {
 
 function solutionTaskCount(path) {
   const id = path.split("/").at(-2);
+  if (id === "pricing-research") return 1;
   return id === "reddit-marketing" || Object.hasOwn(adChecks, id) ? 4 : 3;
 }
 
@@ -1920,7 +1921,7 @@ test("See how it works shows the task, result and prompt together on mobile", as
   });
   await page.goto(base + "/solutions/");
   const paths = await page.locator('main a[href^="/solutions/"]').evaluateAll(links => links.map(a => a.pathname));
-  assert.equal(paths.length, 20);
+  assert.equal(paths.length, 21);
   for (const path of paths) {
     await page.goto(base + path);
     await page.getByRole("button", { name: "Decline" }).waitFor();
@@ -2004,11 +2005,11 @@ test("the mobile Solutions menu and tasks work without JavaScript", async (t) =>
   assert.equal(page.url(), base + "/tools/google-ads-budget-calculator/");
 });
 
-test("All twenty solutions fit a narrow screen without JavaScript, even with full prompts", async t => {
+test("All 21 solutions fit a narrow screen without JavaScript, even with full prompts", async t => {
   const { page } = await openPage(t, { javaScriptEnabled: false, viewport: { width: 320, height: 640 } });
   await page.goto(base + "/solutions/");
   const paths = await page.locator('main a[href^="/solutions/"]').evaluateAll(links => links.map(a => a.pathname));
-  assert.equal(paths.length, 20);
+  assert.equal(paths.length, 21);
   for (const path of paths) {
     await page.goto(base + path);
     page.setDefaultTimeout(4500);
@@ -2116,7 +2117,7 @@ test("Every new solution has distinct workflows, private optional input and dire
   await page.goto(base + "/solutions/");
   await page.getByRole("button", { name: "Decline" }).click();
   const pages = await page.locator('main a[href^="/solutions/"]').evaluateAll(links => links.map(a => a.pathname));
-  assert.equal(pages.length, 20);
+  assert.equal(pages.length, 21);
   for (const path of pages.filter(p => !p.endsWith("/reddit-marketing/"))) {
     await page.goto(base + path);
     const main = page.locator("main");
@@ -2429,4 +2430,35 @@ test("Reddit Marketing and its starter task are available without JavaScript", a
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.getByText("Will my agent post on Reddit?").click();
   await page.getByText(/You post from your own account/).waitFor();
+});
+
+test("Pricing Research compares the same usage and keeps the example out of the buyer’s prompt", async t => {
+  const { page } = await openPage(t, { timezoneId: "Europe/Lisbon", reducedMotion: "reduce" });
+  await page.goto(base + "/solutions/");
+  await page.getByRole("button", { name: "Accept" }).click();
+  await page.getByRole("button", { name: "Choose your next channel" }).click();
+  assert.equal(await page.locator("header #pricing-research, header a[href='/solutions/pricing-research/']").count(), 0);
+  await page.locator("main #pricing-research").press("Enter");
+  await page.waitForURL(base + "/solutions/pricing-research/");
+  await page.waitForFunction(() => window.umami);
+  const rows = page.locator("main tbody tr");
+  assert.deepEqual(await rows.evaluateAll(items => items.map(row => Array.from(row.cells, cell => cell.textContent))), [
+    ["5 in one month", "$45", "$49"], ["6 in one month", "$54", "$49"], ["6, then 0 over two months", "$54", "$98"],
+  ]);
+  assert.equal(await page.locator("main a[href^='https://siteory.co/']").count(), 3);
+  await page.evaluate(() => {
+    window.events = [];
+    window.umami.track = (...args) => window.events.push(args);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: async () => { throw Error("blocked"); } } });
+  });
+  await page.locator("#flow-compare").press("Space");
+  await page.getByRole("button", { name: "Get prompt for Compare two plans" }).press("Enter");
+  const dialog = page.getByRole("dialog");
+  const prompt = await dialog.locator("textarea").inputValue();
+  assert.doesNotMatch(prompt, /Siteory|\$49|\$98/);
+  assert.match(prompt, /explicit approval.*If I decline/);
+  await dialog.getByRole("button", { name: "Copy prompt" }).click();
+  await dialog.getByText(/Text selected/).waitFor();
+  assert.deepEqual(await page.evaluate(() => window.events),
+    [["sol_pricing-research_compare_open"], ["sol_pricing-research_compare_failed"]]);
 });

@@ -74,7 +74,7 @@ test("every page exports one shared footer with crawlable links to all solutions
   const solutions = [...new Set(directory((await get("out/solutions/index.html")).match(/<main\b[\s\S]*?<\/main>/)[0]))];
   const canonical = html => html.replaceAll("blog_footer", "footer").replaceAll("<!-- -->", "");
   const reference = canonical(home.match(/<footer\b[\s\S]*?<\/footer>/)[0]);
-  assert.equal(new Set(solutions).size, 20);
+  assert.equal(new Set(solutions).size, 21);
   assert.deepEqual(directory(reference), solutions);
   const profiles = {
     LinkedIn: "https://www.linkedin.com/company/egbe-ai/",
@@ -254,7 +254,7 @@ test("the Solutions menu, static catalog and structured data agree on every dest
   const collection = structuredData(hub).find(data => data["@type"] === "CollectionPage");
   assert.equal(collection.url, url);
   const items = collection.mainEntity.itemListElement;
-  assert.equal(items.length, 20);
+  assert.equal(items.length, 21);
   const sitemap = await get("out/sitemap.xml");
   const headings = new Set();
   const descriptions = new Set();
@@ -283,7 +283,7 @@ test("the Solutions menu, static catalog and structured data agree on every dest
     titles.add(schema.name);
     assert.ok(schema.name.endsWith(" | Egbe"));
     for (const [, result] of main.matchAll(/>What you get<\/span><p>([^<]+)<\/p>/g)) results.add(result);
-    const count = id === "reddit-marketing" || channels.includes(id) ? 4 : 3;
+    const count = id === "pricing-research" ? 1 : id === "reddit-marketing" || channels.includes(id) ? 4 : 3;
     assert.ok(main.includes('href="#capabilities"'));
     assert.equal((main.match(/aria-controls="steps-/g) || []).length, count, id);
     assert.equal((main.match(/>What you get<\/span>/g) || []).length, count, id);
@@ -299,6 +299,7 @@ test("the Solutions menu, static catalog and structured data agree on every dest
       "customer-reviews": "reviews",
       "keyword-research": "keywords",
       "market-expansion": "markets",
+      "pricing-research": "pricing",
       "seo-content": "keywords",
     }[id];
     if (workflow) assert.ok(main.includes('data-method="' + workflow + '"'), id);
@@ -315,10 +316,10 @@ test("the Solutions menu, static catalog and structured data agree on every dest
       assert.doesNotMatch(page, /<a [^>]*data-install-open[^>]*data-umami-event/);
     }
   }
-  assert.equal(headings.size, 20);
-  assert.equal(descriptions.size, 20);
-  assert.equal(titles.size, 20);
-  assert.equal(results.size, 66);
+  assert.equal(headings.size, 21);
+  assert.equal(descriptions.size, 21);
+  assert.equal(titles.size, 21);
+  assert.equal(results.size, 67);
   for (const [, path] of hub.matchAll(/href="(\/(?:blog|tools)\/[^"]*)"/g)) {
     await get(`out${path}index.html`);
   }

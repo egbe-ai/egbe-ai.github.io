@@ -4,6 +4,7 @@ import { solutionPath, solutions } from "../../../../lib/solutions";
 import { stories } from "../stories";
 import { methods, type Flow, type Story } from "../stories/schema";
 import { SolutionPage } from "../solution-page";
+import { PricingExample } from "../pricing-example";
 import { Capabilities } from "../capabilities";
 
 // Only an explicit launch task on a supported channel may request activation.
@@ -74,6 +75,8 @@ export default async function Page({ params }: Props) {
     <SolutionPage {...{ solution, title, description, pitch, heading, workflow, closing }}
       headline={<>{headline[0]} <span>{headline[1]}</span></>}
       capabilities={<Capabilities name={solution.title} flows={flows} info={promptInfo} />}
-      questions={questions} />
+      questions={questions}>
+      {solution.id === "pricing-research" && <PricingExample />}
+    </SolutionPage>
   );
 }
