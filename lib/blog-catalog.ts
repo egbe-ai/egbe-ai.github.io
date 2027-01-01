@@ -90,7 +90,7 @@ const entries: Record<string, Entry> = {
     topic: "growth-marketing", tags: ["Marketing", "Analytics", "Advertising"],
     solutions: {
       "growth-review": { step: "apply", relevance: "supporting", title: "Check for incomplete days before comparing groups" },
-      "ad-spend": { step: "start", relevance: "supporting", title: "Check which days both reports cover", previewOnly: true },
+      "ad-spend": { step: "start", relevance: "supporting", title: "Check which days both reports cover" },
     },
     next: ["marketing-stack-for-ai-agents", "ai-agent-google-ads"],
   },
