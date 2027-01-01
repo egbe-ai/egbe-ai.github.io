@@ -44,6 +44,10 @@ type Entry = {
 
 // Keep editorial links out of the browser search index.
 const entries: Record<string, Entry> = {
+  "ga4-session-source-vs-purchase-credit": {
+    topic: "growth-marketing", tags: ["Marketing", "Analytics", "Newsletters"],
+    next: ["marketing-stack-for-ai-agents", "newsletter-sponsorship-calculator"],
+  },
   "small-list-subject-line-test": {
     topic: "growth-marketing", tags: ["Marketing", "Experiments", "Newsletters"],
     next: ["claude-code-for-marketing", "next-acquisition-channel"],
@@ -332,6 +336,7 @@ export const formats = [...new Set(cards.map(card => card.format).filter(Boolean
 // Only reviewed articles may introduce or receive new links. Use the approved
 // alternatives when a preferred destination is outside the current rollout.
 const alternatives: Record<string, [string, string]> = {
+  "ga4-session-source-vs-purchase-credit": ["compare-shopify-and-ga4-orders-when-totals-match", "check-ai-marketing-report-date-ranges"],
   "small-list-subject-line-test": ["size-your-first-waitlist-invite-batch", "review-an-ai-marketing-experiment"],
   "weekly-competitor-price-monitoring": ["check-competitor-reviews-by-version", "review-an-ai-marketing-experiment"],
   "check-an-ai-market-research-claim": ["recruit-customer-interview-participants", "check-competitor-reviews-by-version"],
