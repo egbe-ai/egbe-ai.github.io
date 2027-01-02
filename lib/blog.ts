@@ -1,3 +1,4 @@
+import { appleKeywordGroup } from "../content/blog/apple-ads-category-vs-competitor-keywords";
 import { ga4PurchaseCredit } from "../content/blog/ga4-session-source-vs-purchase-credit";
 import { subjectSplit } from "../content/blog/small-list-subject-line-test";
 import { weeklyPrices } from "../content/blog/weekly-competitor-price-monitoring";
@@ -55,7 +56,7 @@ export type Post = {
 };
 
 export const previewDrafts = process.env.NODE_ENV === "development" || process.env.BLOG_PREVIEW_DRAFTS === "1";
-export const posts: readonly Post[] = [ga4PurchaseCredit, subjectSplit, weeklyPrices, researchClaim, reportTime, taskEstimate, checkoutDay, orderLists, reportDates, purchaseGoals, repeatWindow, paidRenewals, creatorQuotes, featuringNomination, storeLocalization, lifetimeSales, founderTime, cohortPayback, storeKeywords, waitlistBatch, directoryChoice, planReview, newsletterSwap, reviewVersion, posterLocation, referralLimit, newsletterQuote, creatorDemo, interviewSample, experimentReview, nextChannel, repeatCampaign, findCommunities, adsBudget, paymentSources, polsiaAlternatives, polsiaMigration, marketResearch, onePlan, byoa].filter((post) => post.publishedAt || previewDrafts);
+export const posts: readonly Post[] = [appleKeywordGroup, ga4PurchaseCredit, subjectSplit, weeklyPrices, researchClaim, reportTime, taskEstimate, checkoutDay, orderLists, reportDates, purchaseGoals, repeatWindow, paidRenewals, creatorQuotes, featuringNomination, storeLocalization, lifetimeSales, founderTime, cohortPayback, storeKeywords, waitlistBatch, directoryChoice, planReview, newsletterSwap, reviewVersion, posterLocation, referralLimit, newsletterQuote, creatorDemo, interviewSample, experimentReview, nextChannel, repeatCampaign, findCommunities, adsBudget, paymentSources, polsiaAlternatives, polsiaMigration, marketResearch, onePlan, byoa].filter((post) => post.publishedAt || previewDrafts);
 
 export function postPath(post: Pick<Post, "slug">) {
   return `/blog/${post.slug}/`;

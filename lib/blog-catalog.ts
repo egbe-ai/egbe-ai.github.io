@@ -44,6 +44,10 @@ type Entry = {
 
 // Keep editorial links out of the browser search index.
 const entries: Record<string, Entry> = {
+  "apple-ads-category-vs-competitor-keywords": {
+    topic: "growth-marketing", tags: ["Marketing", "Advertising", "App stores"],
+    next: ["next-acquisition-channel", "check-competitor-reviews-by-version"],
+  },
   "ga4-session-source-vs-purchase-credit": {
     topic: "growth-marketing", tags: ["Marketing", "Analytics", "Newsletters"],
     next: ["marketing-stack-for-ai-agents", "newsletter-sponsorship-calculator"],
@@ -336,6 +340,7 @@ export const formats = [...new Set(cards.map(card => card.format).filter(Boolean
 // Only reviewed articles may introduce or receive new links. Use the approved
 // alternatives when a preferred destination is outside the current rollout.
 const alternatives: Record<string, [string, string]> = {
+  "apple-ads-category-vs-competitor-keywords": ["group-app-store-keywords-by-buyer-intent", "localize-app-store-screenshots-or-text-first"],
   "ga4-session-source-vs-purchase-credit": ["compare-shopify-and-ga4-orders-when-totals-match", "check-ai-marketing-report-date-ranges"],
   "small-list-subject-line-test": ["size-your-first-waitlist-invite-batch", "review-an-ai-marketing-experiment"],
   "weekly-competitor-price-monitoring": ["check-competitor-reviews-by-version", "review-an-ai-marketing-experiment"],
